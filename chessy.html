@@ -1372,7 +1372,7 @@ function showToast(icon, title, subtitle) {
 // ----------------------------------------------------------------------------
 const AI_BOTS = [
   {
-    id: 'botty', name: 'Botty', rating: 400, avatar: '🐣', depth: 1, timeMs: 60, blunderRate: 0.42, useBook: false,
+    id: 'botty', name: 'Botty', rating: 400, avatar: '🐣', depth: 1, timeMs: 25, blunderRate: 0.42, useBook: false,
     tagline: 'Cheerful beginner bot who loves pushing pawns and hanging pieces!',
     advice: 'Keep your pieces protected and wait for Botty to leave a piece undefended.',
     quotes: {
@@ -1385,7 +1385,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'bear', name: 'BlunderBear', rating: 850, avatar: '🐻', depth: 2, timeMs: 110, blunderRate: 0.22, useBook: true,
+    id: 'bear', name: 'BlunderBear', rating: 850, avatar: '🐻', depth: 2, timeMs: 45, blunderRate: 0.22, useBook: true,
     tagline: 'Aggressive club novice who charges forward without looking back.',
     advice: 'Stay calm when BlunderBear attacks early—defend cleanly and counter-attack!',
     quotes: {
@@ -1398,7 +1398,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'tina', name: 'TacticalTina', rating: 1350, avatar: '🤖', depth: 3, timeMs: 180, blunderRate: 0.08, useBook: true,
+    id: 'tina', name: 'TacticalTina', rating: 1350, avatar: '🤖', depth: 2, timeMs: 70, blunderRate: 0.08, useBook: true,
     tagline: 'Sharp tactician who spots 2-move forks, pins, and back-rank mates.',
     advice: 'Never leave two pieces on the same Knight fork geometry or an unguarded back rank.',
     quotes: {
@@ -1411,7 +1411,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'greg', name: 'GambitGreg', rating: 1750, avatar: '🦊', depth: 4, timeMs: 260, blunderRate: 0.03, useBook: true,
+    id: 'greg', name: 'GambitGreg', rating: 1750, avatar: '🦊', depth: 3, timeMs: 95, blunderRate: 0.03, useBook: true,
     tagline: 'Daring attacking stylist who sacrifices pawns for blazing open lines.',
     advice: 'Accept gambits cautiously, return a pawn to complete development, and trade Queens!',
     quotes: {
@@ -1424,7 +1424,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'sofia', name: 'IM Sofia', rating: 2100, avatar: '👩‍🎓', depth: 5, timeMs: 360, blunderRate: 0.01, useBook: true,
+    id: 'sofia', name: 'IM Sofia', rating: 2100, avatar: '👩‍🎓', depth: 3, timeMs: 120, blunderRate: 0.01, useBook: true,
     tagline: 'International Master with deep opening prep and surgical endgames.',
     advice: 'Avoid structural pawn weaknesses—IM Sofia will target isolated pawns in the endgame.',
     quotes: {
@@ -1437,7 +1437,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'magnus', name: 'GM Magnus-Bot', rating: 2500, avatar: '👑', depth: 5, timeMs: 480, blunderRate: 0.0, useBook: true,
+    id: 'magnus', name: 'GM Magnus-Bot', rating: 2500, avatar: '👑', depth: 4, timeMs: 145, blunderRate: 0.0, useBook: true,
     tagline: 'World Champion silicon mind—squeezes water from stone.',
     advice: 'Play with 95%+ accuracy, fight for every central square, and look for dynamic counterplay.',
     quotes: {
@@ -1450,7 +1450,7 @@ const AI_BOTS = [
     }
   },
   {
-    id: 'stockfish', name: 'Stockfish-Lite', rating: 2800, avatar: '⚡', depth: 6, timeMs: 620, blunderRate: 0.0, useBook: true,
+    id: 'stockfish', name: 'Stockfish-Lite', rating: 2800, avatar: '⚡', depth: 4, timeMs: 170, blunderRate: 0.0, useBook: true,
     tagline: 'Relentless silicon boss engine. Zero mercy, pure calculation.',
     advice: 'Only Legendary & Grandmaster moves can crack Stockfish-Lite!',
     quotes: {
@@ -2057,13 +2057,13 @@ class ChessEngine {
 
   quiesce(alpha, beta, maximizing, variant, qDepth = 0) {
     this.nodes++;
-    if ((this.nodes & 511) === 0 && performance.now() > this.deadline) {
+    if ((this.nodes & 63) === 0 && performance.now() > this.deadline) {
       this.searchAborted = true;
       return this.evaluate(variant);
     }
 
     const standPat = this.evaluate(variant);
-    if (qDepth >= 4) return standPat;
+    if (qDepth >= 2) return standPat;
 
     if (maximizing) {
       if (standPat >= beta) return beta;
@@ -2096,7 +2096,7 @@ class ChessEngine {
 
   alphaBeta(depth, alpha, beta, maximizing, variant, ply = 0) {
     this.nodes++;
-    if ((this.nodes & 511) === 0 && performance.now() > this.deadline) {
+    if ((this.nodes & 63) === 0 && performance.now() > this.deadline) {
       this.searchAborted = true;
       return this.evaluate(variant);
     }
@@ -3282,8 +3282,8 @@ function executeMove(move, isPlayer) {
   const evalBefore = engine.evaluate(gameState.variant);
   const sanHistoryBefore = gameState.history.map(h => h.san);
 
-  // Fast 2-ply reference search (capped at 45ms so UI never freezes)
-  const refSearch = engine.searchBestMove(2, gameState.variant, 45, sanHistoryBefore, false);
+  // Fast 2-ply reference search (capped at 22ms so UI never freezes)
+  const refSearch = engine.searchBestMove(2, gameState.variant, 22, sanHistoryBefore, false);
   const bestRefMove = refSearch.move;
   const bestRefEval = refSearch.ranked && refSearch.ranked.length > 0 ? refSearch.ranked[0].eval : evalBefore;
   const secondBestEval = refSearch.ranked && refSearch.ranked.length > 1 ? refSearch.ranked[1].eval : null;
@@ -3299,7 +3299,7 @@ function executeMove(move, isPlayer) {
   const givesCheck = engine.inCheck(oppColor);
   if (givesCheck) engine.checksGiven[moverColor]++;
 
-  engine.deadline = performance.now() + 30;
+  engine.deadline = performance.now() + 14;
   engine.searchAborted = false;
   const evalAfter = engine.quiesce(-99999, 99999, oppColor === 'w', gameState.variant, 0);
   const moveIndex = gameState.history.length;
@@ -3358,7 +3358,9 @@ function executeMove(move, isPlayer) {
   }
 
   const fenAfter = exportCurrentFen();
-  const bestSan = bestRefMove ? engine.moveToSan(bestRefMove, legalBefore) : san;
+  const bestSan = (bestRefMove && moveKey(bestRefMove) !== moveKey(move))
+    ? (bestRefMove.castle === 'K' ? 'O-O' : bestRefMove.castle === 'Q' ? 'O-O-O' : `${bestRefMove.piece === 'p' ? '' : bestRefMove.piece.toUpperCase()}${bestRefMove.captured ? 'x' : ''}${coordsToSq(bestRefMove.to.r, bestRefMove.to.c)}`)
+    : san;
 
   gameState.history.push({
     san, move, color: moverColor, fen: fenAfter,
@@ -3649,7 +3651,7 @@ function triggerAiMove() {
   badge.classList.remove('hidden');
   badge.classList.add('flex');
 
-  const delay = Math.min(260, 110 + gameState.bot.depth * 25);
+  const delay = Math.min(90, 35 + gameState.bot.depth * 10);
   gameState.aiTimerId = setTimeout(() => {
     let chosenMove = null;
     try {
@@ -3661,8 +3663,8 @@ function triggerAiMove() {
       // Superfast Bullet / Low-Time Turbo Mode: keep search depth brisk when clocks are fast
       const isBulletMode = gameState.timeControl.initial > 0 && gameState.timeControl.initial <= 60;
       const isEmergencyClock = gameState.timeControl.initial > 0 && gameState.clocks[engine.turn] <= 12;
-      const effectiveDepth = isEmergencyClock ? Math.min(2, bot.depth) : (isBulletMode ? Math.min(3, bot.depth) : bot.depth);
-      const effectiveBudget = isEmergencyClock ? 75 : (isBulletMode ? Math.min(130, bot.timeMs) : bot.timeMs);
+      const effectiveDepth = isEmergencyClock ? 2 : (isBulletMode ? Math.min(2, bot.depth) : bot.depth);
+      const effectiveBudget = isEmergencyClock ? 30 : (isBulletMode ? Math.min(50, bot.timeMs) : bot.timeMs);
 
       if (Math.random() < bot.blunderRate) {
         chosenMove = legal[Math.floor(Math.random() * legal.length)];
