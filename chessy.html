@@ -261,6 +261,36 @@
       100% { transform: translateY(-16px) scale(0.95); opacity: 0; }
     }
     .toast-anim { animation: slideToast 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Move Quality Corner Badge on Board */
+    .move-badge-corner {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 18;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+      border: 1.5px solid #1e1e1e;
+      pointer-events: none;
+    }
+
+    @keyframes legendaryPulse {
+      0%, 100% { box-shadow: 0 0 8px #c084fc, 0 0 18px #facc15; transform: scale(1); }
+      50% { box-shadow: 0 0 16px #e879f9, 0 0 28px #fde047; transform: scale(1.12); }
+    }
+    .badge-legendary {
+      background: linear-gradient(135deg, #9333ea 0%, #eab308 100%);
+      color: #ffffff;
+      animation: legendaryPulse 1.4s infinite ease-in-out;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -286,7 +316,7 @@
           <span class="font-extrabold text-xl tracking-tight text-white">Chessy</span>
           <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#81b64c]/20 text-[#95cc5c] border border-[#81b64c]/30">Grandmaster Edition</span>
         </div>
-        <p class="text-[11px] text-neutral-400 hidden xl:block">Drag & Click • Premove Scheduler • 9-Tier Analysis</p>
+        <p class="text-[11px] text-neutral-400 hidden xl:block">Bullet & Ultrabullet • Checkmate Radar • 10-Tier Analysis</p>
       </div>
     </div>
 
@@ -552,13 +582,49 @@
         </div>
       </div>
 
-      <!-- Move History & 9-Tier Classification Table -->
-      <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl flex flex-col overflow-hidden shadow-md h-[250px] sm:h-[275px]">
+      <!-- IN-DEPTH STRATEGY, OPENING & CHECKMATE PATTERN RADAR -->
+      <div class="bg-[#302e2b] border border-amber-500/35 rounded-xl p-3 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">🧭</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Strategy & Checkmate Radar</span>
+          </div>
+          <span id="radarPhaseTag" class="text-[10px] mono font-bold px-2 py-0.5 rounded bg-[#211f1c] text-neutral-300 border border-[#45423e]">Opening Phase</span>
+        </div>
+
+        <!-- Opening & Variation Recognition -->
+        <div class="bg-[#211f1c] border border-[#383632] rounded-lg p-2.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">📖 Opening & Variation</span>
+            <span id="radarEcoTag" class="text-[10px] mono font-bold text-[#95cc5c]">A00 • Starting</span>
+          </div>
+          <div id="radarOpeningTitle" class="text-xs font-bold text-white">Uncommitted Opening</div>
+          <p id="radarOpeningPlan" class="text-[11px] text-neutral-300 mt-0.5 leading-snug">Occupy e4/d4, develop Knights toward the center, and castle early.</p>
+        </div>
+
+        <!-- Checkmate Pattern & Mating Net Detector -->
+        <div class="bg-[#211f1c] border border-[#383632] rounded-lg p-2.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">👑 Checkmate Pattern You're Building</span>
+            <span id="radarMateConfidence" class="text-[10px] mono font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">Scanning...</span>
+          </div>
+          <div id="radarMateName" class="text-xs font-extrabold text-amber-300">Developing Attacking Geometry</div>
+          <p id="radarMateDesc" class="text-[11px] text-neutral-300 mt-0.5 leading-snug">Coordinate your Queen, Rooks, and minor pieces toward the enemy King to unlock mating patterns.</p>
+        </div>
+
+        <!-- Active Tactical Motifs & Positional Features -->
+        <div id="radarMotifsList" class="flex flex-wrap gap-1.5">
+          <span class="text-[10px] px-2 py-0.5 rounded-md bg-[#211f1c] border border-[#3e3c38] text-neutral-300">⚖️ Balanced Center</span>
+        </div>
+      </div>
+
+      <!-- Move History & 10-Tier Classification Table -->
+      <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl flex flex-col overflow-hidden shadow-md h-[230px] sm:h-[250px]">
         <div class="bg-[#211f1c] px-3.5 py-2 border-b border-[#383632] flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="font-bold text-xs uppercase tracking-wider text-neutral-300">Moves</span>
             <span id="moveCountBadge" class="text-[11px] mono bg-[#302e2b] text-neutral-400 px-2 py-0.5 rounded">0 plies</span>
-            <button onclick="openAcademyModal('moves')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-amber-300 border border-[#45423e]" title="View 9-Tier Move Type Legend">
+            <button onclick="openAcademyModal('moves')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-amber-300 border border-[#45423e]" title="View 10-Tier Move Type Legend">
               ? Legend
             </button>
             <button onclick="copyGamePgn()" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-sky-300 border border-[#45423e]" title="Copy PGN to Clipboard">
@@ -579,9 +645,10 @@
           </div>
         </div>
 
-        <!-- Compact 9-Tier Move Legend Bar -->
-        <div onclick="openAcademyModal('moves')" class="cursor-pointer bg-[#211f1c] hover:bg-[#2a2824] px-2.5 py-1.5 border-t border-[#3e3c38] flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-neutral-400 transition" title="Click to open full 9-Tier Move Type Legend">
-          <span><strong class="text-purple-400">👑</strong> GM</span>
+        <!-- Compact 10-Tier Move Legend Bar -->
+        <div onclick="openAcademyModal('moves')" class="cursor-pointer bg-[#211f1c] hover:bg-[#2a2824] px-2.5 py-1.5 border-t border-[#3e3c38] flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-neutral-400 transition" title="Click to open full 10-Tier Move Type Legend">
+          <span><strong class="text-fuchsia-400">⚡</strong> Leg</span>
+          <span><strong class="text-amber-400">👑</strong> GM</span>
           <span><strong class="text-cyan-400">!!</strong> Bril</span>
           <span><strong class="text-blue-400">!</strong> Great</span>
           <span><strong class="text-[#95cc5c]">★</strong> Best</span>
@@ -679,13 +746,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">3. Time Control</label>
-            <div class="grid grid-cols-5 gap-1.5" id="timeGrid">
-              <button type="button" data-time="60|0" onclick="selectTime('60|0')" class="time-btn py-2 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">1+0</button>
-              <button type="button" data-time="180|2" onclick="selectTime('180|2')" class="time-btn py-2 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">3+2</button>
-              <button type="button" data-time="300|0" onclick="selectTime('300|0')" class="time-btn py-2 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">5+0</button>
-              <button type="button" data-time="600|0" onclick="selectTime('600|0')" class="time-btn py-2 rounded-lg text-xs font-bold bg-[#81b64c]/20 border border-[#81b64c] text-white">10+0</button>
-              <button type="button" data-time="0|0" onclick="selectTime('0|0')" class="time-btn py-2 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">∞</button>
+            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">3. Time Control (Bullet & Standard)</label>
+            <div class="grid grid-cols-3 gap-1.5" id="timeGrid">
+              <button type="button" data-time="30|0" onclick="selectTime('30|0')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-amber-300">⚡ 0.5+0 Ultra</button>
+              <button type="button" data-time="60|0" onclick="selectTime('60|0')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-orange-300">🔥 1+0 Bullet</button>
+              <button type="button" data-time="60|1" onclick="selectTime('60|1')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-orange-300">🔥 1+1 Bullet</button>
+              <button type="button" data-time="180|2" onclick="selectTime('180|2')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">⚡ 3+2 Blitz</button>
+              <button type="button" data-time="600|0" onclick="selectTime('600|0')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#81b64c]/20 border border-[#81b64c] text-white">⏱️ 10+0 Rapid</button>
+              <button type="button" data-time="0|0" onclick="selectTime('0|0')" class="time-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#302e2b] border border-[#3e3c38] text-neutral-300">∞ Unlimited</button>
             </div>
           </div>
 
@@ -716,7 +784,7 @@
           <span class="text-2xl">📚</span>
           <div>
             <h2 class="font-extrabold text-lg text-white">Chessy Academy & Legends</h2>
-            <p class="text-xs text-neutral-400">Decode your Elo, master the 9 Move Badges, Openings & Checkmate Patterns</p>
+            <p class="text-xs text-neutral-400">Decode your Elo, master the 10 Move Badges (including Legendary ⚡), Openings & Checkmate Patterns</p>
           </div>
         </div>
         <button onclick="closeModal('academyModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
@@ -724,7 +792,7 @@
 
       <div class="bg-[#211f1c] px-4 py-2 border-b border-[#383632] flex flex-wrap gap-1.5 shrink-0">
         <button onclick="switchAcademyTab('elo')" id="tabBtn-elo" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#81b64c] text-white">⚡ Elo Key & Decoder</button>
-        <button onclick="switchAcademyTab('moves')" id="tabBtn-moves" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">🏅 9-Tier Move Legend</button>
+        <button onclick="switchAcademyTab('moves')" id="tabBtn-moves" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">🏅 10-Tier Move Legend</button>
         <button onclick="switchAcademyTab('openings')" id="tabBtn-openings" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">📖 Opening Families</button>
         <button onclick="switchAcademyTab('checkmates')" id="tabBtn-checkmates" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">👑 Checkmate Patterns</button>
       </div>
@@ -896,7 +964,7 @@
 
           <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl overflow-hidden">
             <div class="bg-[#211f1c] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400 border-b border-[#383632] grid grid-cols-3 text-center">
-              <span class="text-left">Move Classification (9 Tiers)</span>
+              <span class="text-left">Move Classification (10 Tiers)</span>
               <span>White</span>
               <span>Black</span>
             </div>
@@ -1027,6 +1095,17 @@ class SoundFX {
         gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.start(now); osc.stop(now + 0.17);
+      } else if (type === 'legendary') {
+        [587.33, 880, 1174.66, 1567.98, 2093.0].forEach((freq, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = i % 2 === 0 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(freq, now + i * 0.045);
+          g.gain.setValueAtTime(0.18, now + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.34);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.045); o.stop(now + i * 0.045 + 0.35);
+        });
       } else if (type === 'brilliant' || type === 'trophy') {
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const o = this.ctx.createOscillator();
@@ -1062,352 +1141,200 @@ class SoundFX {
 const sfx = new SoundFX();
 
 // ----------------------------------------------------------------------------
-// 3. 7 DISTINCT AI BOT PERSONALITIES (400 -> 2800 ENGINE GOD, FAST TIME CAPS)
-// ----------------------------------------------------------------------------
-const AI_BOTS = [
-  {
-    id: 'botty',
-    name: 'Botty',
-    rating: 400,
-    avatar: '🐣',
-    depth: 1,
-    timeMs: 80,
-    useBook: false,
-    blunderRate: 0.44,
-    tagline: 'Cheerful rookie who moves pawns randomly and cheers you on.',
-    advice: 'Keep all your pieces defended and take free pieces when Botty leaves them hanging!',
-    quotes: {
-      start: "Hiya! I just learned how the horsey jumps in an L-shape. Let's have fun!",
-      capture: "Ooh, shiny piece! Can I keep it?",
-      captured: "Hey! I was saving that piece for later!",
-      check: "Check! Wait... does that mean I'm winning?",
-      blunder: "Oopsie, my finger slipped on the mouse...",
-      brilliant: "Whoa!! How did you even see that move?!"
-    }
-  },
-  {
-    id: 'bear',
-    name: 'BlunderBear',
-    rating: 850,
-    avatar: '🐻',
-    depth: 2,
-    timeMs: 120,
-    useBook: false,
-    blunderRate: 0.22,
-    tagline: 'Aggressive brawler who brings his Queen out early and trash-talks.',
-    advice: 'Develop your Knights and Bishops with tempo against his early Queen, castle quickly, and punish overextensions.',
-    quotes: {
-      start: "ROAR! Prepare for my unstoppable early Queen rampage!",
-      capture: "CRUNCH! Bear hungry for material!",
-      captured: "Grrr! Lucky trade, human!",
-      check: "Nowhere to hide! Run, little King!",
-      blunder: "Bear was distracted by honey. Doesn't count!",
-      brilliant: "Wait a second... you're actually strong!"
-    }
-  },
-  {
-    id: 'tina',
-    name: 'TacticalTina',
-    rating: 1350,
-    avatar: '🤖',
-    depth: 3,
-    timeMs: 180,
-    useBook: true,
-    blunderRate: 0.05,
-    tagline: 'Sharp club player who plays real opening theory and spots 2-move forks.',
-    advice: 'Never leave pieces undefended on the same rank/file or knight-fork distance. Look for pins along open diagonals!',
-    quotes: {
-      start: "Let's play a clean, principled game. Watch your loose pieces!",
-      capture: "Thank you! Always punish undefended pieces.",
-      captured: "Clean exchange. Let's see how the structure holds up.",
-      check: "Check! Mind your king safety.",
-      blunder: "Hmm, I miscalculated that tactical sequence.",
-      brilliant: "Brilliant!! A true tactical masterstroke!"
-    }
-  },
-  {
-    id: 'greg',
-    name: 'GambitGreg',
-    rating: 1750,
-    avatar: '🦊',
-    depth: 3,
-    timeMs: 240,
-    useBook: true,
-    blunderRate: 0.015,
-    tagline: 'Swashbuckling tactician who plays sharp gambits and attacks relentlessly.',
-    advice: 'Accept his gambit pawn only if you can consolidate, or return the extra pawn to trade Queens into a winning endgame.',
-    quotes: {
-      start: "Who needs pawns when you have initiative and open files?!",
-      capture: "Into the fire we go! Attack!",
-      captured: "A mere pawn! My pieces are surging forward!",
-      check: "Feel the heat! Your King is in the crosshairs!",
-      blunder: "Even the boldest gambiteer overpresses sometimes!",
-      brilliant: "Magnificent! Sacrifices and brilliance—my kind of chess!"
-    }
-  },
-  {
-    id: 'sofia',
-    name: 'IM Sofia',
-    rating: 2100,
-    avatar: '👩‍🎓',
-    depth: 4,
-    timeMs: 300,
-    useBook: true,
-    blunderRate: 0.0,
-    tagline: 'Positional International Master using PVS + Null-Move pruning & endgame tables.',
-    advice: 'Avoid creating permanent pawn weaknesses (doubled/isolated pawns) and fight for control of open files and outposts.',
-    quotes: {
-      start: "Control the key squares, improve your worst piece, and be patient.",
-      capture: "A small structural concession is all I need to convert.",
-      captured: "Solid decision, though my bishop pair remains active.",
-      check: "Precision is mandatory in positions like this.",
-      blunder: "An intriguing resource—let's see if it holds.",
-      brilliant: "Superb calculation! That deserves an exclamation mark."
-    }
-  },
-  {
-    id: 'magnus',
-    name: 'GM Magnus-Bot',
-    rating: 2500,
-    avatar: '👑',
-    depth: 5,
-    timeMs: 360,
-    useBook: true,
-    blunderRate: 0.0,
-    tagline: 'Ruthless Grandmaster engine with deep Quiescence search & King Safety evaluation.',
-    advice: 'To challenge a 2500 GM, play active piece play, avoid passive defense, and calculate forcing checks/captures 4+ plies deep.',
-    quotes: {
-      start: "Every square matters. Show me your best preparation.",
-      capture: "Clinical. I will grind this advantage down to the endgame.",
-      captured: "Accurate. Let's test your endgame technique.",
-      check: "There is no fortress against accurate calculation.",
-      blunder: "Interesting... you found the only move.",
-      brilliant: "Impressive. That was Grandmaster-level calculation."
-    }
-  },
-  {
-    id: 'stockfish',
-    name: 'Stockfish-Lite',
-    rating: 2800,
-    avatar: '⚡',
-    depth: 6,
-    timeMs: 420,
-    useBook: true,
-    blunderRate: 0.0,
-    tagline: 'Maximum-depth PVS + LMR + Transposition Table silicon calculator.',
-    advice: 'Zero mercy! Aim for 95%+ accuracy, keep your King shielded, and look for tactical counter-strikes.',
-    quotes: {
-      start: "Evaluation initialized at +0.18. Show me perfection.",
-      capture: "Material advantage confirmed. Conversion sequence initiated.",
-      captured: "Forced recapture within expected centipawn margin.",
-      check: "King exposure penalty detected.",
-      blunder: "Anomaly detected in evaluation tree.",
-      brilliant: "Remarkable! You matched the top principal variation."
-    }
-  }
-];
-
-// ----------------------------------------------------------------------------
-// 4. OPENING & STRATEGY ENCYCLOPEDIA (45+ OPENINGS)
+// 3. OPENING BOOK & STRATEGY DATABASE (ECO CODES + PLANS)
 // ----------------------------------------------------------------------------
 const OPENINGS_DB = [
-  { eco: "C20", family: "Open Games (1.e4 e5)", name: "King's Pawn Game", moves: ["e4"], wdl: "W 38% • D 32% • B 30%", strategy: "Claims central space and opens diagonals for the Queen and light-squared Bishop.", plan: ["Control d5 & f5", "Develop Knights to f3/c3", "Castle Kingside"] },
-  { eco: "C20", family: "Open Games (1.e4 e5)", name: "Open Game", moves: ["e4", "e5"], wdl: "W 38% • D 33% • B 29%", strategy: "Symmetrical central claim leading to rapid piece development and open tactical lines.", plan: ["Attack e5 with Nf3", "Defend e5 with Nc6 or Nf6", "Fight for d4 break"] },
-  { eco: "C20", family: "Gambits & Traps", name: "Bongcloud Attack", moves: ["e4", "e5", "Ke2"], wdl: "W 18% • D 12% • B 70%", strategy: "Legendary meme opening! Forfeits castling rights immediately for psychological dominance.", plan: ["Survive the opening", "Tuck King on e1/f2 later", "Confuse opponent"] },
-  { eco: "C40", family: "Open Games (1.e4 e5)", name: "King's Knight Opening", moves: ["e4", "e5", "Nf3"], wdl: "W 39% • D 33% • B 28%", strategy: "Develops a piece toward the center while immediately attacking Black's e5 pawn.", plan: ["Develop Bishop to c4 or b5", "Prepare O-O", "Strike center with d4"] },
-  { eco: "C50", family: "Open Games (1.e4 e5)", name: "Italian Game", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"], wdl: "W 39% • D 33% • B 28%", strategy: "Targets the vulnerable f7 square and prepares rapid castling and d3/c3 central buildup.", plan: ["Target f7 weakness", "Build center with c3 & d4", "Develop Dark Bishop"] },
-  { eco: "C53", family: "Open Games (1.e4 e5)", name: "Giuoco Piano", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"], wdl: "W 39% • D 34% • B 27%", strategy: "Classical 'Quiet Game' building a strong pawn center with c3 and d4.", plan: ["Play c3 and d4", "Castle Kingside", "Maneuver Nbd2-f1-g3"] },
-  { eco: "C51", family: "Gambits & Traps", name: "Evans Gambit", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "b4"], wdl: "W 44% • D 24% • B 32%", strategy: "Sacrifices the b-pawn to gain rapid tempo with c3 and d4, seizing a massive center!", plan: ["Push c3 & d4 with tempo", "Open a3-f8 diagonal", "Attack f7 relentlessly"] },
-  { eco: "C55", family: "Open Games (1.e4 e5)", name: "Two Knights Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"], wdl: "W 38% • D 31% • B 31%", strategy: "Black counter-attacks e4 immediately instead of passive defense.", plan: ["Ng5 Fried Liver threat", "d4 central break", "Castle quickly"] },
-  { eco: "C57", family: "Gambits & Traps", name: "Fried Liver Attack", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5"], wdl: "W 46% • D 22% • B 32%", strategy: "Hyper-aggressive strike on f7! Black must play d5 to block the Bishop.", plan: ["Strike f7 with Knight & Bishop", "Sacrifice Knight on f7 if allowed", "Keep Black's King in center"] },
-  { eco: "C60", family: "Open Games (1.e4 e5)", name: "Ruy Lopez (Spanish Game)", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"], wdl: "W 40% • D 35% • B 25%", strategy: "Applies long-term pressure on Black's defender of e5 and builds a dominant center.", plan: ["Pressure Nc6", "Castle & play Re1", "Push c3 and d4"] },
-  { eco: "C65", family: "Open Games (1.e4 e5)", name: "Ruy Lopez: Berlin Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6"], wdl: "W 33% • D 45% • B 22%", strategy: "The 'Berlin Wall'—ultra-solid counter-attack aiming for a technical endgame.", plan: ["Castle Kingside", "Trade Queens on d8", "Use Bishop pair in endgame"] },
-  { eco: "C44", family: "Open Games (1.e4 e5)", name: "Scotch Game", moves: ["e4", "e5", "Nf3", "Nc6", "d4"], wdl: "W 41% • D 31% • B 28%", strategy: "Immediately blasts open the center for active piece play and open lines.", plan: ["Open central files", "Develop Bishops actively", "Seize space advantage"] },
-  { eco: "C42", family: "Open Games (1.e4 e5)", name: "Petrov's Defense", moves: ["e4", "e5", "Nf3", "Nf6"], wdl: "W 36% • D 42% • B 22%", strategy: "Symmetrical counter-attack aiming to neutralize White's initiative.", plan: ["Maintain central symmetry", "Trade safely", "Target overextended pawns"] },
-  { eco: "C25", family: "Open Games (1.e4 e5)", name: "Vienna Game", moves: ["e4", "e5", "Nc3"], wdl: "W 40% • D 30% • B 30%", strategy: "Supports e4 flexibly while keeping the f4 pawn break in reserve.", plan: ["Prepare f4 King's attack", "Control d5 square", "Develop Bc4"] },
-  { eco: "C30", family: "Gambits & Traps", name: "King's Gambit", moves: ["e4", "e5", "f4"], wdl: "W 43% • D 23% • B 34%", strategy: "Romantic era gambit! Sacrifices the f-pawn to deflect e5 and open the f-file.", plan: ["Open f-file for Rook", "Dominate center with d4", "All-out Kingside attack"] },
-  { eco: "C20", family: "Gambits & Traps", name: "Scholar's Mate Setup", moves: ["e4", "e5", "Qh5"], wdl: "W 30% • D 20% • B 50%", strategy: "Early Queen sortie threatening f7 and e5. Easily refuted by Nc6 then g6!", plan: ["Defend e5 with Nc6", "Kick Queen with g6 & Nf6", "Gain huge lead in development"] },
-  { eco: "B20", family: "Semi-Open (1.e4)", name: "Sicilian Defense", moves: ["e4", "c5"], wdl: "W 36% • D 31% • B 33%", strategy: "Asymmetrical fight for d4! Black trades a flank pawn for a center pawn for rich counterplay.", plan: ["White attacks Kingside", "Black pushes Queenside (a6/b5)", "Control the half-open c-file"] },
-  { eco: "B30", family: "Semi-Open (1.e4)", name: "Open Sicilian", moves: ["e4", "c5", "Nf3", "Nc6", "d4"], wdl: "W 38% • D 31% • B 31%", strategy: "White opens the center immediately for rapid development and Kingside attacking chances.", plan: ["Recapture Nxd4", "Control d5 outpost", "Develop Bc4 or Be2"] },
-  { eco: "B70", family: "Semi-Open (1.e4)", name: "Sicilian Dragon", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "g6"], wdl: "W 39% • D 27% • B 34%", strategy: "Fire-breathing fianchetto on g7 aiming right down the h8-a1 diagonal!", plan: ["Fianchetto Bg7", "Opposite-side castling race", "Exchange sac on c3"] },
-  { eco: "B90", family: "Semi-Open (1.e4)", name: "Sicilian Najdorf", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"], wdl: "W 37% • D 32% • B 31%", strategy: "Bobby Fischer & Garry Kasparov's favorite weapon. Controls b5 and prepares e5!", plan: ["Prevent Bb5/Nb5", "Expand with b5 & Bb7", "Strike center with e5"] },
-  { eco: "B22", family: "Semi-Open (1.e4)", name: "Sicilian: Alapin Variation", moves: ["e4", "c5", "c3"], wdl: "W 39% • D 33% • B 28%", strategy: "Solid anti-Sicilian preparing a strong d4 pawn center without sharp Najdorf theory.", plan: ["Establish d4 + e4 duo", "Keep clean pawn structure", "Avoid messy tactical lines"] },
-  { eco: "B21", family: "Gambits & Traps", name: "Sicilian: Smith-Morra Gambit", moves: ["e4", "c5", "d4", "cxd4", "c3"], wdl: "W 44% • D 23% • B 33%", strategy: "White sacrifices a pawn for lightning-fast development and open c/d files.", plan: ["Place Rooks on c1 & d1", "Target f7 & d6", "Never let Black finish developing"] },
-  { eco: "B10", family: "Semi-Open (1.e4)", name: "Caro-Kann Defense", moves: ["e4", "c6"], wdl: "W 37% • D 35% • B 28%", strategy: "Rock-solid defense preparing d5 while keeping the light-squared Bishop free.", plan: ["Challenge center with d5", "Develop Bf5 before e6", "Aim for superior endgame structure"] },
-  { eco: "B12", family: "Semi-Open (1.e4)", name: "Caro-Kann: Advance Variation", moves: ["e4", "c6", "d4", "d5", "e5"], wdl: "W 39% • D 33% • B 28%", strategy: "White grabs space on e5; Black develops Bf5 and undermines d4 with c5.", plan: ["Develop Bf5 then e6", "Strike White's base with c5", "White expands on Kingside"] },
-  { eco: "C00", family: "Semi-Open (1.e4)", name: "French Defense", moves: ["e4", "e6"], wdl: "W 38% • D 33% • B 29%", strategy: "Resilient counter-attacking setup challenging White's center with d5 and c5.", plan: ["Strike White's chain with c5 & f6", "Activate light Bishop later", "White pushes e5 for Kingside space"] },
-  { eco: "C02", family: "Semi-Open (1.e4)", name: "French: Advance Variation", moves: ["e4", "e6", "d4", "d5", "e5"], wdl: "W 38% • D 32% • B 30%", strategy: "Locks the central pawn chain; Black attacks d4 with c5, Nc6, and Qb6.", plan: ["Pile up pressure on d4", "White defends d4 with c3 & Nf3", "Watch Kingside sacrifices"] },
-  { eco: "B01", family: "Semi-Open (1.e4)", name: "Scandinavian Defense", moves: ["e4", "d5"], wdl: "W 41% • D 29% • B 30%", strategy: "Immediately challenges White's e4 pawn on move 1 to open central lines.", plan: ["Develop light Bishop outside pawn chain", "Castle Queenside", "Solidify with c6 & e6"] },
-  { eco: "B07", family: "Semi-Open (1.e4)", name: "Pirc Defense", moves: ["e4", "d6"], wdl: "W 41% • D 30% • B 29%", strategy: "Hypermodern setup letting White build a big center first, then undermining it.", plan: ["Fianchetto Bishop on g7", "Strike center with c5 or e5", "Counter-attack overextended pawns"] },
-  { eco: "B02", family: "Semi-Open (1.e4)", name: "Alekhine's Defense", moves: ["e4", "Nf6"], wdl: "W 42% • D 29% • B 29%", strategy: "Provokes White's pawns forward so Black can attack and topple them later.", plan: ["Lure e5 & d4 pawns forward", "Undermine with d6 & c5", "Target overextended center"] },
-  { eco: "D00", family: "Closed Games (1.d4)", name: "Queen's Pawn Game", moves: ["d4"], wdl: "W 39% • D 34% • B 27%", strategy: "Leads to strategic, positional battles with strong central control and long-term plans.", plan: ["Control e5 & c5", "Develop c4 or Bf4", "Keep Queen's Rook active"] },
-  { eco: "D06", family: "Closed Games (1.d4)", name: "Queen's Gambit", moves: ["d4", "d5", "c4"], wdl: "W 40% • D 35% • B 25%", strategy: "Offers the c-pawn to lure Black's central d5 pawn away from the center.", plan: ["Pressure d5", "Control e4 square", "Use open c-file for minority attack"] },
-  { eco: "D20", family: "Closed Games (1.d4)", name: "Queen's Gambit Accepted", moves: ["d4", "d5", "c4", "dxc4"], wdl: "W 41% • D 34% • B 25%", strategy: "Black surrenders the center temporarily to gain free piece development.", plan: ["Recapture c4 with Bishop", "Build strong e4+d4 center", "Black strikes back with c5"] },
-  { eco: "D30", family: "Closed Games (1.d4)", name: "Queen's Gambit Declined", moves: ["d4", "d5", "c4", "e6"], wdl: "W 39% • D 37% • B 24%", strategy: "Classical, rock-solid defense maintaining a central stronghold on d5.", plan: ["Free light Bishop with c5/b6", "Castle Kingside", "Fight for e4/c5 breaks"] },
-  { eco: "D10", family: "Closed Games (1.d4)", name: "Slav Defense", moves: ["d4", "d5", "c4", "c6"], wdl: "W 38% • D 37% • B 25%", strategy: "Supports d5 without blocking the c8 Bishop. Very resilient and tactical.", plan: ["Develop Bf5 cleanly", "Capture dxc4 at the right moment", "Prepare e5 break"] },
-  { eco: "D02", family: "Closed Games (1.d4)", name: "London System", moves: ["d4", "d5", "Bf4"], wdl: "W 39% • D 33% • B 28%", strategy: "Reliable pyramid setup (d4, e3, c3, Bf4) focusing on piece harmony over memorization.", plan: ["Build pawn pyramid d4-e3-c3", "Plant Knight on e5", "Launch Kingside attack"] },
-  { eco: "E60", family: "Indian Defenses", name: "King's Indian Defense", moves: ["d4", "Nf6", "c4", "g6"], wdl: "W 40% • D 30% • B 30%", strategy: "Dynamic hypermodern defense! Black concedes the center then launches a fierce Kingside storm.", plan: ["Fianchetto Bg7 & castle", "Push e5 then f5-f4", "All-out attack on White's King"] },
-  { eco: "E20", family: "Indian Defenses", name: "Nimzo-Indian Defense", moves: ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4"], wdl: "W 36% • D 38% • B 26%", strategy: "Pins White's Knight to control e4 and threaten doubled c-pawns.", plan: ["Control e4 square", "Double White's c-pawns", "Play flexibly with c5/d5"] },
-  { eco: "E00", family: "Indian Defenses", name: "Catalan Opening", moves: ["d4", "Nf6", "c4", "e6", "g3"], wdl: "W 41% • D 36% • B 23%", strategy: "Combines Queen's Gambit space with a lethal fianchettoed Bishop on g2.", plan: ["Dominate long h1-a8 diagonal", "Apply Queenside pressure", "Maintain structural edge"] },
-  { eco: "A45", family: "Indian Defenses", name: "Indian Defense", moves: ["d4", "Nf6"], wdl: "W 38% • D 34% • B 28%", strategy: "Flexible hypermodern response preventing e4 without committing central pawns yet.", plan: ["Control e4", "Choose between g6 or e6 setups", "Counter-strike the center"] },
-  { eco: "A80", family: "Flank & Hypermodern", name: "Dutch Defense", moves: ["d4", "f5"], wdl: "W 42% • D 28% • B 30%", strategy: "Combative asymmetrical defense fighting for e4 and launching a Kingside attack.", plan: ["Control e4 square", "Lift Rook via f6 to g6/h6", "Watch weakened e8-h5 diagonal"] },
-  { eco: "A10", family: "Flank & Hypermodern", name: "English Opening", moves: ["c4"], wdl: "W 39% • D 35% • B 26%", strategy: "Flank opening controlling d5 from the side, often transposing into rich positional games.", plan: ["Fianchetto Bg2", "Control d5", "Expand on Queenside with b4"] },
-  { eco: "A04", family: "Flank & Hypermodern", name: "Réti Opening", moves: ["Nf3"], wdl: "W 39% • D 36% • B 25%", strategy: "Flexible hypermodern opening controlling e5 and d4 with pieces before moving pawns.", plan: ["Fianchetto g3 & Bg2", "Strike center with c4", "Keep options open"] },
-  { eco: "A02", family: "Flank & Hypermodern", name: "Bird's Opening", moves: ["f4"], wdl: "W 38% • D 29% • B 33%", strategy: "Aggressive flank opening clamping down on the e5 square from move one.", plan: ["Control e5 with Nf3 & b3/Bb2", "Build Kingside attack", "Watch weak e1-h4 diagonal"] }
+  { eco: 'A00', family: 'Uncommitted', name: 'Starting Position', moves: [], wdl: 'W 38% • D 32% • B 30%', strategy: 'Control the center (e4/d4), develop Knights before Bishops, and castle early!', plan: ['Occupy e4/d4', 'Develop Knights & Bishops', 'Castle King safely'] },
+  { eco: 'C20', family: 'Open Games (1.e4 e5)', name: "King's Pawn Game", moves: ['e4', 'e5'], wdl: 'W 39% • D 33% • B 28%', strategy: 'Both sides claim central space and open diagonals for the Queen and King’s Bishop.', plan: ['Develop Nf3 attacking e5', 'Prepare Bc4 or Bb5', 'Castle kingside'] },
+  { eco: 'C42', family: 'Open Games (1.e4 e5)', name: "Petrov's Defense", moves: ['e4', 'e5', 'Nf3', 'Nf6'], wdl: 'W 37% • D 41% • B 22%', strategy: 'Symmetrical counter-attack on e4; solid and hard to crack.', plan: ['Capture Nxe5 or play d4', 'Keep central pawns fluid', 'Fight for open e-file'] },
+  { eco: 'C50', family: 'Open Games (1.e4 e5)', name: 'Italian Game', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'], wdl: 'W 40% • D 32% • B 28%', strategy: 'Targets the vulnerable f7 square while preparing rapid castling and c3-d4.', plan: ['Aim Bishop at f7', 'Castle kingside', 'Build d4 pawn center'] },
+  { eco: 'C53', family: 'Open Games (1.e4 e5)', name: 'Giuoco Piano', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3'], wdl: 'W 41% • D 33% • B 26%', strategy: 'Classical Italian buildup: White prepares d4 with tempo against Black’s c5 Bishop.', plan: ['Push d4 to seize center', 'Route Nb1-d2-f1-g3', 'Control the a2-g8 diagonal'] },
+  { eco: 'C55', family: 'Open Games (1.e4 e5)', name: 'Two Knights Defense', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6'], wdl: 'W 41% • D 31% • B 28%', strategy: 'Sharp tactical battle where Black counter-attacks e4 immediately.', plan: ['Consider Ng5 attacking f7 or d3', 'Castle quickly', 'Punish premature raids'] },
+  { eco: 'C60', family: 'Open Games (1.e4 e5)', name: 'Ruy Lopez (Spanish Game)', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'], wdl: 'W 42% • D 33% • B 25%', strategy: 'Puts long-term pressure on Black’s e5 defender and prepares a deep positional squeeze.', plan: ['Castle kingside', 'Play c3 and d4', 'Maneuver Nb1-d2-f1-g3'] },
+  { eco: 'C65', family: 'Open Games (1.e4 e5)', name: 'Ruy Lopez: Berlin Defense', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'Nf6'], wdl: 'W 38% • D 42% • B 20%', strategy: 'Ultra-solid grandmaster wall popularized by Kramnik and Carlsen.', plan: ['Castle and play d3 or Re1', 'Target Black’s queenside pawn structure', 'Outplay in technical endgames'] },
+  { eco: 'C44', family: 'Open Games (1.e4 e5)', name: 'Scotch Game', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4'], wdl: 'W 41% • D 32% • B 27%', strategy: 'Immediately blasts open the center for active piece play.', plan: ['Recapture Nxd4', 'Develop Bc4/Be3', 'Launch kingside initiative'] },
+  { eco: 'C30', family: 'Open Games (1.e4 e5)', name: "King's Gambit", moves: ['e4', 'e5', 'f4'], wdl: 'W 43% • D 24% • B 33%', strategy: 'Swashbuckling romantic gambit sacrificing the f-pawn to open the f-file and dominate the center!', plan: ['Play Nf3 and Bc4', 'Control d4', 'Attack f7 with Rook + Bishop'] },
+  { eco: 'B20', family: 'Semi-Open (1.e4)', name: 'Sicilian Defense', moves: ['e4', 'c5'], wdl: 'W 37% • D 32% • B 31%', strategy: 'Asymmetrical counter-attack! Black fights for d4 from the flank and plays for the semi-open c-file.', plan: ['Open center with Nf3 and d4', 'Use semi-open c-file (Black)', 'Opposite-side castling attacks'] },
+  { eco: 'B21', family: 'Semi-Open (1.e4)', name: 'Sicilian: Smith-Morra / Grand Prix', moves: ['e4', 'c5', 'Nc3'], wdl: 'W 39% • D 31% • B 30%', strategy: 'Closed/Grand Prix setup aiming for f4 and a kingside mating storm.', plan: ['Fianchetto g3-Bg2 or push f4', 'Avoid early d4 trades', 'Attack on the kingside'] },
+  { eco: 'B30', family: 'Semi-Open (1.e4)', name: 'Sicilian: Rossolimo / Open', moves: ['e4', 'c5', 'Nf3', 'Nc6'], wdl: 'W 38% • D 33% • B 29%', strategy: 'Flexible Sicilian battleground leading to Najdorf, Sveshnikov, or Rossolimo structures.', plan: ['Play d4 cxd4 Nxd4 or Bb5', 'Control d5 outpost', 'Coordinate active minor pieces'] },
+  { eco: 'B50', family: 'Semi-Open (1.e4)', name: 'Open Sicilian', moves: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4'], wdl: 'W 40% • D 31% • B 29%', strategy: 'Rich, double-edged middlegame with blazing tactical chances for both armies.', plan: ['Develop Nc3, Be3, f3, Qd2', 'Castle queenside for a pawn storm', 'Counter on the queenside (Black)'] },
+  { eco: 'C00', family: 'Semi-Open (1.e4)', name: 'French Defense', moves: ['e4', 'e6'], wdl: 'W 40% • D 32% • B 28%', strategy: 'Solid pawn chain (e6-d5) challenging White’s e4 pawn immediately.', plan: ['Advance d4-e5 or trade exd5', 'Attack White’s center with ...c5 (Black)', 'Activate light-squared Bishop'] },
+  { eco: 'B10', family: 'Semi-Open (1.e4)', name: 'Caro-Kann Defense', moves: ['e4', 'c6'], wdl: 'W 39% • D 34% • B 27%', strategy: 'Rock-solid structure supporting ...d5 while keeping Black’s light-squared Bishop free.', plan: ['Play d4 d5', 'Develop Bf5/Bg4 before ...e6 (Black)', 'Grind down White in the endgame'] },
+  { eco: 'B01', family: 'Semi-Open (1.e4)', name: 'Scandinavian Defense', moves: ['e4', 'd5'], wdl: 'W 43% • D 29% • B 28%', strategy: 'Immediate central challenge forcing White to clarify e4 on move 1.', plan: ['Capture exd5 and gain tempo with Nc3', 'Retreat Qd8/Qa5 safely (Black)', 'Develop rapidly'] },
+  { eco: 'B07', family: 'Semi-Open (1.e4)', name: 'Pirc / Modern Defense', moves: ['e4', 'd6', 'd4', 'Nf6'], wdl: 'W 42% • D 30% • B 28%', strategy: 'Hypermodern strategy: Black invites White to build a big center and then undermines it.', plan: ['Fianchetto ...g6 and ...Bg7', 'Strike center with ...c5 or ...e5', 'White aims for f4-Be3-Qd2'] },
+  { eco: 'D00', family: "Queen's Pawn (1.d4)", name: "Queen's Pawn Opening", moves: ['d4', 'd5'], wdl: 'W 40% • D 35% • B 25%', strategy: 'Classical closed game emphasizing long-term structure, outposts, and strategic maneuvering.', plan: ['Offer c4 Queen’s Gambit or London Bf4', 'Control e5 outpost', 'Develop Queenside harmoniously'] },
+  { eco: 'D02', family: "Queen's Pawn (1.d4)", name: 'London System', moves: ['d4', 'd5', 'Nf3', 'Nf6', 'Bf4'], wdl: 'W 40% • D 35% • B 25%', strategy: 'Ultra-reliable pyramid setup (d4-e3-c3 + Bf4) resilient against almost any Black setup.', plan: ['Build e3-c3 pawn pyramid', 'Plant Knight on e5', 'Launch kingside attack with Bd3 & Ne5'] },
+  { eco: 'D06', family: "Queen's Pawn (1.d4)", name: "Queen's Gambit", moves: ['d4', 'd5', 'c4'], wdl: 'W 42% • D 34% • B 24%', strategy: 'White offers the flank c-pawn to deflect Black’s central d5 pawn and seize e4.', plan: ['Pressure d5 with Nc3 and Bg5', 'Control the c-file', 'Execute minority attack on queenside'] },
+  { eco: 'D30', family: "Queen's Pawn (1.d4)", name: "Queen's Gambit Declined", moves: ['d4', 'd5', 'c4', 'e6'], wdl: 'W 41% • D 36% • B 23%', strategy: 'Classical fortress: Black holds d5 firmly and prepares ...Nf6, ...Be7, and ...c5.', plan: ['Develop Nc3, Nf3, Bg5', 'Break with ...c5 or ...e5 (Black)', 'Maintain central tension'] },
+  { eco: 'D20', family: "Queen's Pawn (1.d4)", name: "Queen's Gambit Accepted", moves: ['d4', 'd5', 'c4', 'dxc4'], wdl: 'W 42% • D 33% • B 25%', strategy: 'Black surrenders the center temporarily to gain free piece development and ...c5 breaks.', plan: ['Recover pawn via e3 and Bxc4', 'Occupy e4 with tempo', 'Counter-strike with ...c5 (Black)'] },
+  { eco: 'D10', family: "Queen's Pawn (1.d4)", name: 'Slav Defense', moves: ['d4', 'd5', 'c4', 'c6'], wdl: 'W 40% • D 36% • B 24%', strategy: 'Supports d5 with a pawn while keeping the c8-h3 diagonal open for Black’s Bishop.', plan: ['Develop Nf3 and Nc3', 'Bring Black’s Bishop to f5/g4', 'Fight for e4/e5'] },
+  { eco: 'E60', family: 'Indian Defenses (1.d4 Nf6)', name: "King's Indian Defense", moves: ['d4', 'Nf6', 'c4', 'g6'], wdl: 'W 41% • D 30% • B 29%', strategy: 'Dynamic hypermodern counter-attack: Black fianchettoes on g7 and launches a fierce ...f5 kingside storm!', plan: ['Castle kingside and push ...e5 then ...f5', 'White expands on queenside with c5-b4', 'Race on opposite wings'] },
+  { eco: 'E20', family: 'Indian Defenses (1.d4 Nf6)', name: 'Nimzo-Indian Defense', moves: ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4'], wdl: 'W 38% • D 36% • B 26%', strategy: 'Pins White’s c3 Knight immediately to control e4 and inflict doubled c-pawns.', plan: ['Control e4 dark squares', 'Castle quickly and strike with ...c5/...d5', 'White fights for the Bishop pair'] },
+  { eco: 'A10', family: 'Flank & Hypermodern', name: 'English Opening', moves: ['c4'], wdl: 'W 41% • D 34% • B 25%', strategy: 'Controls d5 from the flank and often leads to reversed Sicilian battles with an extra tempo.', plan: ['Fianchetto g3-Bg2', 'Control d5 with Nc3 and e3/Nf3', 'Expand on the queenside with b4'] },
+  { eco: 'A04', family: 'Flank & Hypermodern', name: 'Réti Opening', moves: ['Nf3'], wdl: 'W 40% • D 35% • B 25%', strategy: 'Flexible hypermodern development keeping central pawn commitments open.', plan: ['Fianchetto kingside (g3-Bg2)', 'Strike center with c4 or d4 later', 'Maintain maximum flexibility'] }
 ];
 
 // ----------------------------------------------------------------------------
-// 5. 9-TIER MOVE CLASSIFICATION LEGEND & ELO LADDER DATA
+// 3B. ELO DECODER, 10-TIER MOVE LEGEND, CHECKMATE PATTERNS, PUZZLES, SHOP & TROPHIES
 // ----------------------------------------------------------------------------
-const MOVE_TIERS_LEGEND = [
-  { key: 'gm',        code: '👑', label: 'Grandmaster',       color: 'text-purple-400', bg: 'bg-purple-500/20 border-purple-500/40', threshold: '0.0% Win% loss + Deep Tactical/Positional Find', reward: '+15 🪙 • +25 XP', desc: 'A rare, computer-top move in a razor-sharp position where only one move maintains or seizes the winning edge.' },
-  { key: 'brilliant', code: '!!', label: 'Brilliant',         color: 'text-cyan-400',   bg: 'bg-cyan-500/20 border-cyan-500/40',     threshold: 'Sacrifice or Forcing Strike (+8% Win% swing)',     reward: '+12 🪙 • +20 XP', desc: 'A dazzling tactical sacrifice, check, or promotion that blows open the enemy position.' },
-  { key: 'great',     code: '!',  label: 'Great Move',        color: 'text-blue-400',   bg: 'bg-blue-500/20 border-blue-500/40',     threshold: '0–1.5% Win% loss (Only good move)',              reward: '+5 🪙 • +10 XP',  desc: 'Finds the sole critical move that punishes an opponent’s mistake or saves a difficult defense.' },
-  { key: 'best',      code: '★',  label: 'Best Move',         color: 'text-[#95cc5c]',bg: 'bg-[#81b64c]/20 border-[#81b64c]/40', threshold: '≤ 2.5% Win% loss vs Engine Top Move',            reward: '+2 XP',           desc: 'Matches the engine’s top-ranked choice, improving piece activity and keeping optimal control.' },
-  { key: 'book',      code: '📖', label: 'Book Move',         color: 'text-amber-300',  bg: 'bg-amber-500/20 border-amber-500/40',   threshold: 'Established Opening Theory (Moves 1–10)',        reward: '+2 XP',           desc: 'A standard theoretical move from master-level opening databases.' },
-  { key: 'inaccurate',code: '?!', label: 'Inaccurate',        color: 'text-yellow-400', bg: 'bg-yellow-500/20 border-yellow-500/40', threshold: '2.6% – 6.5% Win% loss',                          reward: '—',               desc: 'Not an immediate disaster, but concedes tempo, weakens a square, or lets the opponent equalize.' },
-  { key: 'mistake',   code: '?',  label: 'Mistake',           color: 'text-orange-400', bg: 'bg-orange-500/20 border-orange-500/40', threshold: '6.6% – 14.0% Win% loss',                         reward: '—',               desc: 'A significant strategic or tactical slip that drops a pawn or hands over the initiative.' },
-  { key: 'blunder',   code: '??', label: 'Blunder',           color: 'text-red-500',    bg: 'bg-red-500/20 border-red-500/40',       threshold: '14.1% – 26.0% Win% loss',                        reward: '—',               desc: 'A major oversight that hangs a piece or walks into a decisive tactical combination.' },
-  { key: 'costly',    code: '💀', label: 'Game-Costing Move', color: 'text-rose-500',   bg: 'bg-rose-600/25 border-rose-500/50',     threshold: '> 26.0% Win% loss (Flips winning/equal game)',   reward: '—',               desc: 'The fatal turning point! Turns a winning or drawn position directly into a forced loss or mate.' }
-];
-
 const ELO_LADDER = [
-  { min: 0,    max: 599,  title: 'Novice & Casual',       badge: '🌱', bot: 'Botty (400)',         strengths: 'Knows piece movements, captures undefended pieces.', weaknesses: 'Frequently leaves pieces hanging; misses 1-move mates.', focus: 'Check every move for hanging pieces and basic back-rank mates.' },
-  { min: 600,  max: 999,  title: 'Developing Beginner',   badge: '🐣', bot: 'BlunderBear (850)',   strengths: 'Controls the center, castles, spots basic 1-move threats.', weaknesses: 'Falls for early Queen attacks, forks, and pins.', focus: 'Follow opening principles: develop Knights/Bishops before moving the Queen.' },
-  { min: 1000, max: 1399, title: 'Club Contender',        badge: '⚔️', bot: 'TacticalTina (1350)', strengths: 'Executes 2-move forks/skewers, knows basic opening setups.', weaknesses: 'Struggles in closed middlegames and King+Pawn endgames.', focus: 'Solve daily tactical puzzles and learn opposition in King endgames.' },
-  { min: 1400, max: 1799, title: 'Tournament Tactician',  badge: '🦊', bot: 'GambitGreg (1750)',   strengths: 'Calculates 3–4 moves deep, plays sharp gambits & sacrifices.', weaknesses: 'Overpresses positions and neglects long-term pawn structure.', focus: 'Study pawn structures, weak squares, and positional prophylaxis.' },
-  { min: 1800, max: 2199, title: 'Candidate / IM Level',  badge: '🎓', bot: 'IM Sofia (2100)',     strengths: 'Deep opening repertoire, strong endgame conversion, few blunders.', weaknesses: 'Occasional inaccuracies in complex time-trouble endgames.', focus: 'Master Rook endgames, minority attacks, and deep calculation.' },
-  { min: 2200, max: 2599, title: 'Grandmaster (GM)',      badge: '👑', bot: 'GM Magnus-Bot (2500)',strengths: 'Near-zero blunders, clinical positional squeezing & endgame precision.', weaknesses: 'Only vulnerable to deep computer preparation.', focus: 'Deep theoretical novelty and multi-phase strategic planning.' },
-  { min: 2600, max: 3200, title: 'Super-GM / Engine God', badge: '⚡', bot: 'Stockfish-Lite (2800)',strengths: 'Silicon-level tactical calculation and flawless defense.', weaknesses: 'None—requires 96%+ accuracy to draw or win!', focus: 'Pure precision and creative dynamic imbalances.' }
+  { min: 0, max: 699, badge: '🌱', title: 'Novice Explorer', bot: 'Botty (400)', strengths: 'Learning piece movement and basic checkmates.', weaknesses: 'Frequently leaves pieces undefended (one-move blunders).', focus: 'Check every square before moving to ensure your piece is guarded.' },
+  { min: 700, max: 999, badge: '⚔️', title: 'Club Beginner', bot: 'BlunderBear (850)', strengths: 'Develops pieces toward the center and castles kingside.', weaknesses: 'Falls for 2-move Knight forks, pins, and back-rank mates.', focus: 'Always scan opponent checks, captures, and threats before playing.' },
+  { min: 1000, max: 1399, badge: '🎯', title: 'Tactical Contender', bot: 'TacticalTina (1350)', strengths: 'Spots forks, skewers, and basic opening principles.', weaknesses: 'Overextends pawns and misses quiet defensive moves.', focus: 'Solve 5 tactical puzzles daily and connect your Rooks early.' },
+  { min: 1400, max: 1799, badge: '🔥', title: 'Tournament Tactician', bot: 'GambitGreg (1750)', strengths: 'Calculates 3-4 ply combinations and thrives in open attacks.', weaknesses: 'Can over-sacrifice material or weaken endgame pawn structure.', focus: 'Convert material advantages by trading pieces into winning endgames.' },
+  { min: 1800, max: 2199, badge: '🎓', title: 'Candidate / IM Level', bot: 'IM Sofia (2100)', strengths: 'Deep opening repertoire, outposts, and technical endgame precision.', weaknesses: 'Subtle prophylaxis and prophylaxis against opponent counterplay.', focus: 'Master Rook endgames and prophylactic king/pawn moves.' },
+  { min: 2200, max: 2599, badge: '👑', title: 'Grandmaster Tier', bot: 'GM Magnus-Bot (2500)', strengths: 'Near-zero blunders, positional squeezing, and dynamic sacrifices.', weaknesses: 'Only top-engine depth finds flaws in your calculation.', focus: 'Refine deep endgame tablebase intuition and complex imbalances.' },
+  { min: 2600, max: 3200, badge: '⚡', title: 'Silicon Overlord', bot: 'Stockfish-Lite (2800)', strengths: 'Superhuman tactical and positional mastery across all phases.', weaknesses: 'None—pure precision.', focus: 'Maintain 98%+ accuracy to defeat Stockfish-Lite.' }
+];
+
+const MOVE_TIERS_LEGEND = [
+  { key: 'legendary', code: '⚡', label: 'Legendary', threshold: 'Unique +16% Win% Surge / Mate Strike', reward: '+25 🪙 • +40 XP', color: 'text-fuchsia-300', bg: 'bg-purple-950/50 border-fuchsia-400/50', desc: 'An earth-shattering, game-flipping masterstroke or forced mate strike that leaves every alternative move far behind.' },
+  { key: 'gm', code: '👑', label: 'Grandmaster', threshold: 'Sole Top Move (≥13.5% Gap)', reward: '+15 🪙 • +25 XP', color: 'text-amber-400', bg: 'bg-amber-950/35 border-amber-500/40', desc: 'Found the single razor-sharp engine move in a critical position where all other moves lose substantial advantage.' },
+  { key: 'brilliant', code: '!!', label: 'Brilliant', threshold: 'Tactical / Sacrifice Strike (≥7.5% Gap)', reward: '+12 🪙 • +20 XP', color: 'text-cyan-400', bg: 'bg-cyan-950/35 border-cyan-500/40', desc: 'A daring tactical blow, check, promotion, or piece sacrifice that crushes the opponent’s defense.' },
+  { key: 'great', code: '!', label: 'Great Move', threshold: 'Strong Only-Move (≥5.5% Gap)', reward: '+5 🪙 • +10 XP', color: 'text-blue-400', bg: 'bg-blue-950/35 border-blue-500/40', desc: 'A crucial turning-point move that punishes an opponent error or secures a clear advantage.' },
+  { key: 'best', code: '★', label: 'Best Move', threshold: '0% – 2.5% Win% Loss', reward: '+2 XP', color: 'text-[#95cc5c]', bg: 'bg-[#81b64c]/15 border-[#81b64c]/40', desc: 'The engine’s top-rated continuation, maintaining optimal piece coordination and evaluation.' },
+  { key: 'book', code: '📖', label: 'Book Move', threshold: 'Established Opening Theory', reward: 'Theory', color: 'text-amber-300', bg: 'bg-amber-900/20 border-amber-500/30', desc: 'A recognized grandmaster opening move from our ECO Opening Encyclopedia.' },
+  { key: 'inaccurate', code: '?!', label: 'Inaccurate', threshold: '2.5% – 6.5% Win% Loss', reward: '0 🪙', color: 'text-yellow-400', bg: 'bg-yellow-950/30 border-yellow-500/30', desc: 'A playable move that concedes a bit of initiative or lets a slightly stronger continuation slip.' },
+  { key: 'mistake', code: '?', label: 'Mistake', threshold: '6.5% – 14% Win% Loss', reward: '0 🪙', color: 'text-orange-400', bg: 'bg-orange-950/30 border-orange-500/30', desc: 'A clear tactical or positional error that noticeably worsens your position.' },
+  { key: 'blunder', code: '??', label: 'Blunder', threshold: '14% – 26% Win% Loss', reward: '0 🪙', color: 'text-red-500', bg: 'bg-red-950/35 border-red-500/40', desc: 'A severe oversight that drops material or allows a decisive enemy attack.' },
+  { key: 'costly', code: '💀', label: 'Game-Costing Move', threshold: '> 26% Win% Loss', reward: '0 🪙', color: 'text-rose-500', bg: 'bg-rose-950/40 border-rose-600/50', desc: 'A catastrophic move that immediately swings a winning or equal game into a forced loss.' }
 ];
 
 const CHECKMATE_PATTERNS = [
-  { name: 'Back Rank Mate', difficulty: 'Essential', desc: 'A Rook or Queen delivers checkmate on the 8th (or 1st) rank while the enemy King is trapped behind its own unmoved pawns.', howToSpot: 'Look for a King on g8/h8 with pawns on f7, g7, h7 and no defenders guarding the 8th rank.', fen: '3R2k1/5ppp/8/8/8/8/5PPP/6K1' },
-  { name: "Scholar's Mate (4-Move Mate)", difficulty: 'Beginner Trap', desc: 'Queen and Bishop team up to attack the vulnerable f7 (or f2) square, which is only defended by the enemy King at the start.', howToSpot: 'White plays Bc4 + Qh5/Qf3 targeting f7. Easily stopped with ...g6 or ...Nf6!', fen: 'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR' },
-  { name: "Fool's Mate (2-Move Mate)", difficulty: 'Beginner Trap', desc: 'The fastest possible checkmate in chess! Weakening the f- and g-pawns opens the fatal e1-h4 diagonal for the enemy Queen.', howToSpot: 'Never push both f3 and g4 early before castling!', fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR' },
-  { name: 'Smothered Mate', difficulty: 'Tactical Gem', desc: 'A lone Knight delivers checkmate because the enemy King is completely surrounded ("smothered") by its own friendly pieces!', howToSpot: 'Often preceded by a Queen sacrifice on g8/h7 forcing Rook takes, sealing the King in.', fen: '6rk/5Npp/8/8/8/8/6PP/6K1' },
-  { name: 'Arabian Mate', difficulty: 'Classic Pattern', desc: 'A Rook and Knight work in harmony in the corner: the Knight covers the escape square and protects the Rook delivering mate.', howToSpot: 'Cornered King on h8 + Knight on f6 + Rook on h7.', fen: '7k/7R/5N2/8/8/8/8/6K1' },
-  { name: "Anastasia's Mate", difficulty: 'Intermediate', desc: 'A Knight on e7 traps the enemy King on the h-file while a Rook slides onto the open h-file for checkmate.', howToSpot: 'Knight on e7 covers g8 and g6; Black’s own g7 pawn blocks escape.', fen: '7k/4N1pp/8/7R/8/8/8/6K1' },
-  { name: 'Queen & King Kiss of Death', difficulty: 'Endgame Essential', desc: 'The Queen steps directly in front of the enemy King on the edge of the board, protected by her own King.', howToSpot: 'Drive the lone enemy King to the edge, bring your King within 2 squares, and place Queen adjacent.', fen: '6k1/6Q1/6K1/8/8/8/8/8' },
-  { name: 'Two Rooks Ladder Mate', difficulty: 'Endgame Essential', desc: 'Two Rooks alternate ranks (or files), rolling step-by-step like a lawnmower to push the enemy King to the edge.', howToSpot: 'Keep Rooks on adjacent files/ranks so one cuts off escape while the other delivers check.', fen: '6k1/R7/1R6/8/8/8/8/6K1' }
+  { name: 'Back-Rank Mate', difficulty: 'Essential', fen: '6k1/5ppp/8/8/8/8/8/R5K1', desc: 'A Rook or Queen delivers checkmate along the 8th (or 1st) rank while the enemy King is trapped behind its own unmoved pawns.', howToSpot: 'Look for a King on g8/b8 with pawns on f7-g7-h7 and no "luft" escape square.' },
+  { name: 'Smothered Mate', difficulty: 'Tactical Classic', fen: '6rk/5Npp/8/8/8/8/8/6K1', desc: 'A Knight checkmates a cornered King that is completely surrounded ("smothered") by its own pieces.', howToSpot: 'Often preceded by a Queen sacrifice on g8 forcing ...Rxg8 before Nf7#!' },
+  { name: "Scholar's / f7 Battery", difficulty: 'Opening Trap', fen: 'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR', desc: 'Queen and Bishop team up on the weakest starting square (f7 for Black, f2 for White) protected only by the King.', howToSpot: 'Defend f7 with ...Qe7, ...Nf6, or ...g6 before the Queen lands on f7!' },
+  { name: 'Arabian Mate', difficulty: 'Endgame Motif', fen: '7k/7R/5N2/8/8/8/8/6K1', desc: 'A Rook on the edge of the board delivers checkmate supported diagonally by a Knight two squares away.', howToSpot: 'The Knight simultaneously guards the Rook and covers the King’s diagonal escape.' },
+  { name: "Boden's Mate", difficulty: 'Master Pattern', fen: '2kr4/pp1p4/2p5/8/5B2/2B5/8/6K1', desc: 'Two Bishops criss-cross on adjacent diagonals to slice off every escape square of a queenside-castled King.', howToSpot: 'Often unlocked by sacrificing a Queen on c6 to rip open the a6-c8 diagonal.' },
+  { name: 'Queen & Knight Kiss', difficulty: 'Attacking Net', fen: '6k1/5pQp/6N1/8/8/8/8/6K1', desc: 'The Knight controls the King’s retreat square (f8/h8) while the Queen lands right next to the King for mate.', howToSpot: 'Any Knight on g6/f6/e7 creates deadly contact mate threats for your Queen.' },
+  { name: 'Rolling Ladder Mate', difficulty: 'Endgame Basic', fen: '4k3/R7/1R6/8/8/8/8/6K1', desc: 'Two Rooks (or Queen + Rook) alternate checks rank-by-rank to push a lone King to the edge of the board.', howToSpot: 'Keep your Rooks on adjacent files so they protect each other as they advance.' },
+  { name: 'Anastasia’s Mate', difficulty: 'Intermediate', fen: '5rk1/4Nppp/8/7R/8/8/8/6K1', desc: 'A Knight on e7 traps the King on the h-file while a Rook sweeps down the h-file for checkmate.', howToSpot: 'Sacrifice on h7 to open the h-file once your Knight reaches e7!' }
 ];
 
-// ----------------------------------------------------------------------------
-// 6. CURATED TACTICAL PUZZLES
-// ----------------------------------------------------------------------------
 const TACTICAL_PUZZLES = [
-  { fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", solution: { from: "d1", to: "d8" }, theme: "Back Rank Mate", rating: 600, prompt: "White to move! Black's King is trapped behind its own pawns." },
-  { fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", solution: { from: "h5", to: "f7" }, theme: "Scholar's Mate", rating: 650, prompt: "White to move! Deliver checkmate on the weakest square." },
-  { fen: "4k3/8/8/8/3N4/8/8/4K2q b - - 0 1", solution: { from: "h1", to: "e4" }, theme: "Royal Queen Fork", rating: 850, prompt: "Black to move! Win White's Knight with a double attack." },
-  { fen: "5rk1/pp4pp/2p5/2b1N3/8/2P5/PP4PP/4R1K1 w - - 0 1", solution: { from: "e5", to: "d7" }, theme: "Knight Fork", rating: 950, prompt: "White to move! Fork the Rook and the Bishop with your Knight!" },
-  { fen: "r2q1rk1/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/R1BQ1RK1 w - - 0 9", solution: { from: "c4", to: "d5" }, theme: "Winning Free Piece", rating: 1000, prompt: "White to move! Spot the undefended Knight in the center." },
-  { fen: "3r2k1/5ppp/8/8/8/2B5/5PPP/6K1 w - - 0 1", solution: { from: "c3", to: "a5" }, theme: "Diagonal Skewer", rating: 1050, prompt: "White to move! Attack the Rook along the diagonal." },
-  { fen: "6k1/5ppp/8/8/8/2N5/5PPP/4r1K1 b - - 0 1", solution: { from: "e1", to: "c1" }, theme: "Pin & Win", rating: 1100, prompt: "Black to move! Pin the Knight to White's King on the back rank." },
-  { fen: "5r1k/6pp/7N/8/8/8/6PP/6K1 w - - 0 1", solution: { from: "h6", to: "f7" }, theme: "Smothered Mate Prep", rating: 1250, prompt: "White to move! Fork King and Rook—if Rook takes, back rank mate!" },
-  { fen: "r4rk1/ppp2ppp/2n5/3q4/3P4/2P2N2/PP3PPP/R2Q1RK1 b - - 0 1", solution: { from: "f8", to: "e8" }, theme: "Seizing the Open File", rating: 1300, prompt: "Black to move! Claim the only open file with tempo." },
-  { fen: "2r3k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", solution: { from: "b2", to: "b8" }, theme: "Back Rank Strike", rating: 800, prompt: "White to move! Deliver an instant back-rank checkmate." },
-  { fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7", solution: { from: "c1", to: "g5" }, theme: "Absolute Pin", rating: 1050, prompt: "White to move! Pin Black's f6 Knight to the Queen." },
-  { fen: "7k/5Npp/8/8/8/8/6PP/6K1 w - - 0 1", solution: { from: "f7", to: "h6" }, theme: "Smothered Corner", rating: 1350, prompt: "White to move! Reposition the Knight for a smothered mate!" }
+  { fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', theme: 'Back-Rank Mate', rating: 850, prompt: 'White to move and deliver a classic Back-Rank Checkmate!', solution: { from: 'a1', to: 'a8' } },
+  { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', theme: "Scholar's Mate", rating: 800, prompt: 'Strike the vulnerable f7 square for immediate checkmate!', solution: { from: 'h5', to: 'f7' } },
+  { fen: 'r1b1k2r/ppppqppp/2n5/4P3/2B5/5N2/PPP2PPP/RN1Q1RK1 b kq - 0 8', theme: 'Knight Fork', rating: 1150, prompt: 'Black to move: win material with a central fork or tactic!', solution: { from: 'c6', to: 'e5' } },
+  { fen: '5rk1/5ppp/8/8/8/5N2/5PPP/3R2K1 w - - 0 1', theme: 'Back-Rank Strike', rating: 950, prompt: 'White to move and win on the 8th rank!', solution: { from: 'd1', to: 'd8' } },
+  { fen: '6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1', theme: 'Smothered Mate', rating: 1250, prompt: 'White to move: deliver a textbook Smothered Checkmate!', solution: { from: 'h6', to: 'f7' } },
+  { fen: '7k/8/5N2/8/8/8/7R/6K1 w - - 0 1', theme: 'Arabian Mate', rating: 1300, prompt: 'Coordinate Rook and Knight for an Arabian Checkmate!', solution: { from: 'h2', to: 'h7' } },
+  { fen: 'r2qk2r/ppp2ppp/2np1n2/2b1p1B1/2B1P1b1/2NP1N2/PPP2PPP/R2Q1RK1 w kq - 0 7', theme: 'Pin & Pressure', rating: 1350, prompt: 'Exploit the pin on f6 by jumping into d5!', solution: { from: 'c3', to: 'd5' } },
+  { fen: '3r2k1/5ppp/8/8/8/2B5/5PPP/3R2K1 w - - 0 1', theme: 'Deflection / Back Rank', rating: 1400, prompt: 'White to move: challenge the open d-file with decisive force!', solution: { from: 'd1', to: 'd8' } }
 ];
 
-// ----------------------------------------------------------------------------
-// 7. MULTI-ACCOUNT SYSTEM, SHOP REWARDS & 12 TROPHIES
-// ----------------------------------------------------------------------------
 const SHOP_BOARDS = [
-  { id: 'theme-green',    name: 'Classic Tournament', price: 0,   c1: '#ebecd0', c2: '#779556' },
-  { id: 'theme-walnut',   name: 'Grandmaster Walnut', price: 0,   c1: '#f0d9b5', c2: '#b58863' },
-  { id: 'theme-blue',     name: 'Icy Fjord',          price: 80,  c1: '#dee3e6', c2: '#8ca2ad' },
-  { id: 'theme-pink',     name: 'Sakura Blossom',     price: 120, c1: '#f7e4ec', c2: '#c97b9c' },
-  { id: 'theme-emerald',  name: 'Emerald Isle',       price: 180, c1: '#d1fae5', c2: '#059669' },
-  { id: 'theme-cyber',    name: 'Midnight Neon',      price: 250, c1: '#353b48', c2: '#1e272e' },
-  { id: 'theme-royal',    name: 'Royal Amethyst',     price: 320, c1: '#ede9fe', c2: '#6d28d9' },
-  { id: 'theme-obsidian', name: 'Obsidian Gold',      price: 450, c1: '#52525b', c2: '#18181b' }
+  { id: 'theme-green', name: 'Tournament Green', price: 0, c1: '#ebecd0', c2: '#779556' },
+  { id: 'theme-walnut', name: 'Classic Walnut', price: 0, c1: '#f0d9b5', c2: '#b58863' },
+  { id: 'theme-blue', name: 'Ice Blue', price: 80, c1: '#dee3e6', c2: '#8ca2ad' },
+  { id: 'theme-emerald', name: 'Emerald Jade', price: 120, c1: '#d1fae5', c2: '#059669' },
+  { id: 'theme-pink', name: 'Sakura Rose', price: 150, c1: '#f7e4ec', c2: '#c97b9c' },
+  { id: 'theme-royal', name: 'Royal Amethyst', price: 200, c1: '#ede9fe', c2: '#6d28d9' },
+  { id: 'theme-cyber', name: 'Cyber Neon', price: 250, c1: '#353b48', c2: '#1e272e' },
+  { id: 'theme-obsidian', name: 'Obsidian Gold', price: 350, c1: '#52525b', c2: '#18181b' }
 ];
 
 const SHOP_PIECES = [
-  { id: 'pieces-neo',   name: 'Neo Standard',  price: 0,   icon: '♟️' },
-  { id: 'pieces-glass', name: 'Crystal Glass', price: 140, icon: '💎' },
-  { id: 'pieces-retro', name: '8-Bit Arcade',  price: 200, icon: '👾' },
-  { id: 'pieces-gold',  name: '24K Champion',  price: 400, icon: '👑' }
+  { id: 'pieces-neo', name: 'Neo Pro', price: 0, icon: '♞' },
+  { id: 'pieces-glass', name: 'Crystal Glass', price: 120, icon: '💎' },
+  { id: 'pieces-retro', name: 'Arcade Retro', price: 180, icon: '👾' },
+  { id: 'pieces-gold', name: '24K Grandmaster', price: 320, icon: '👑' }
 ];
 
 const ACHIEVEMENTS_LIST = [
-  { id: 'first_win',       icon: '🥇', title: 'First Victory',     reward: 50,  desc: 'Win your first match against any AI bot.' },
-  { id: 'brilliant_mind',  icon: '💎', title: 'Brilliant Mind (!!)',reward: 75,  desc: 'Play a Brilliant move (!!) in a live game.' },
-  { id: 'gm_move',         icon: '👑', title: 'Grandmaster Find',  reward: 120, desc: 'Play a Grandmaster-tier move (👑).' },
-  { id: 'tactical_slayer', icon: '🤖', title: 'Circuit Breaker',   reward: 80,  desc: 'Defeat TacticalTina (1350).' },
-  { id: 'gambit_tamer',    icon: '🦊', title: 'Gambit Tamer',      reward: 120, desc: 'Defeat GambitGreg (1750).' },
-  { id: 'im_slayer',       icon: '👩‍🎓', title: 'IM Conqueror',      reward: 200, desc: 'Defeat IM Sofia (2100).' },
-  { id: 'gm_slayer',       icon: '🏆', title: 'Magnus Slayer',     reward: 350, desc: 'Defeat GM Magnus-Bot (2500) or Stockfish-Lite!' },
-  { id: 'puzzle_streak',   icon: '🧩', title: 'Tactical Sharpness',reward: 90,  desc: 'Solve 5 tactical puzzles.' },
-  { id: 'hill_king',       icon: '⛰️', title: 'Monarch of the Hill',reward: 80, desc: 'Win a game in King of the Hill mode.' },
-  { id: 'triple_threat',   icon: '⚡', title: 'Triple Threat',     reward: 80,  desc: 'Win a game in Three-Check mode.' },
-  { id: 'elo_1200',        icon: '📈', title: '1200 Club Player',  reward: 150, desc: 'Climb to 1200+ honest Elo.' },
-  { id: 'collector',       icon: '🛍️', title: 'Board Collector',   reward: 100, desc: 'Unlock a custom board theme in the Shop.' }
+  { id: 'first_win', icon: '🥇', title: 'First Victory', desc: 'Win your first match against any AI bot.', reward: 50 },
+  { id: 'brilliant_mind', icon: '💎', title: 'Brilliant Tactician', desc: 'Play a Brilliant (!!) move in a game.', reward: 40 },
+  { id: 'gm_move', icon: '👑', title: 'Grandmaster Spark', desc: 'Find a rare Grandmaster (👑) only-move.', reward: 75 },
+  { id: 'legendary_god', icon: '⚡', title: 'Mythic Legend', desc: 'Unleash a Legendary (⚡) game-flipping strike.', reward: 150 },
+  { id: 'puzzle_streak', icon: '🧩', title: 'Tactics Machine', desc: 'Solve 5 tactical puzzles.', reward: 60 },
+  { id: 'tactical_slayer', icon: '🤖', title: 'Outsmarted Tina', desc: 'Defeat TacticalTina (1350).', reward: 80 },
+  { id: 'gambit_tamer', icon: '🦊', title: 'Gambit Tamer', desc: 'Defeat GambitGreg (1750).', reward: 120 },
+  { id: 'im_slayer', icon: '👩‍🎓', title: 'Master Norm', desc: 'Defeat IM Sofia (2100).', reward: 200 },
+  { id: 'gm_slayer', icon: '🏆', title: 'Giant Killer', desc: 'Defeat GM Magnus-Bot (2500) or Stockfish-Lite.', reward: 500 },
+  { id: 'hill_king', icon: '⛰️', title: 'King of the Hill', desc: 'Win a King of the Hill match.', reward: 60 },
+  { id: 'triple_threat', icon: '⚡', title: 'Triple Threat', desc: 'Win a Three-Check variant match.', reward: 60 },
+  { id: 'elo_1200', icon: '📈', title: '1200 Club', desc: 'Climb to an official rating of 1200+ Elo.', reward: 100 },
+  { id: 'collector', icon: '🎨', title: 'Board Collector', desc: 'Unlock a custom board theme in the Shop.', reward: 30 }
 ];
 
-let accountsStore = {
-  activeId: 'guest',
-  users: {
-    guest: {
-      id: 'guest',
-      name: 'Guest',
-      avatar: '😎',
-      pin: '',
-      elo: 800,
-      coins: 150,
-      xp: 0,
-      wins: 0,
-      losses: 0,
-      draws: 0,
-      puzzlesSolved: 0,
-      unlockedTrophies: [],
-      ownedBoards: ['theme-green', 'theme-walnut'],
-      ownedPieces: ['pieces-neo'],
-      activeBoard: 'theme-green',
-      activePieces: 'pieces-neo',
-      matchLog: []
-    }
-  }
-};
+// ----------------------------------------------------------------------------
+// 3C. MULTI-ACCOUNT STORAGE, TROPHIES & TOASTS
+// ----------------------------------------------------------------------------
+const STORAGE_KEY = 'chessy_gm_accounts_v2';
+let accountsStore = { activeId: 'guest', users: {} };
 
-function getActiveUser() {
-  return accountsStore.users[accountsStore.activeId] || Object.values(accountsStore.users)[0];
+function createDefaultUser(id = 'guest', name = 'Guest', avatar = '😎') {
+  return {
+    id, name, avatar, pin: '',
+    elo: 800,
+    coins: 150,
+    xp: 0,
+    wins: 0, losses: 0, draws: 0, puzzlesSolved: 0,
+    unlockedTrophies: [],
+    ownedBoards: ['theme-green', 'theme-walnut'],
+    ownedPieces: ['pieces-neo'],
+    activeBoard: 'theme-green',
+    activePieces: 'pieces-neo',
+    matchLog: []
+  };
 }
 
 function loadAccounts() {
   try {
-    const raw = localStorage.getItem('chessy_accounts_v4');
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.users && Object.keys(parsed.users).length > 0) accountsStore = parsed;
+      if (parsed && parsed.users && Object.keys(parsed.users).length > 0) {
+        accountsStore = parsed;
+      }
     }
   } catch (e) {}
+  if (!accountsStore.users[accountsStore.activeId]) {
+    accountsStore.users.guest = createDefaultUser('guest', 'Guest', '😎');
+    accountsStore.activeId = 'guest';
+  }
   syncAccountUI();
 }
 
 function saveAccounts() {
   try {
-    localStorage.setItem('chessy_accounts_v4', JSON.stringify(accountsStore));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(accountsStore));
   } catch (e) {}
   syncAccountUI();
 }
 
+function getActiveUser() {
+  if (!accountsStore.users[accountsStore.activeId]) {
+    accountsStore.users.guest = createDefaultUser();
+    accountsStore.activeId = 'guest';
+  }
+  return accountsStore.users[accountsStore.activeId];
+}
+
 function syncAccountUI() {
   const u = getActiveUser();
-  document.getElementById('headerAvatar').textContent = u.avatar;
-  document.getElementById('headerUsername').textContent = u.name;
-  document.getElementById('headerPlayerElo').textContent = u.elo;
-  document.getElementById('headerCoins').textContent = u.coins;
-  document.getElementById('navTrophyCount').textContent = `${u.unlockedTrophies.length}/${ACHIEVEMENTS_LIST.length}`;
+  const elCoins = document.getElementById('headerCoins');
+  const elAvatar = document.getElementById('headerAvatar');
+  const elUser = document.getElementById('headerUsername');
+  const elElo = document.getElementById('headerPlayerElo');
+  const elTrophy = document.getElementById('navTrophyCount');
 
-  document.getElementById('statElo').textContent = u.elo;
-  const totalGames = u.wins + u.losses + u.draws;
-  document.getElementById('statRecord').textContent = `${u.wins} / ${totalGames}`;
-  document.getElementById('statPuzzles').textContent = u.puzzlesSolved;
+  if (elCoins) elCoins.textContent = u.coins;
+  if (elAvatar) elAvatar.textContent = u.avatar;
+  if (elUser) elUser.textContent = u.name;
+  if (elElo) elElo.textContent = u.elo;
+  if (elTrophy) elTrophy.textContent = `${u.unlockedTrophies.length}/${ACHIEVEMENTS_LIST.length}`;
+
+  const statElo = document.getElementById('statElo');
+  const statRec = document.getElementById('statRecord');
+  const statPuz = document.getElementById('statPuzzles');
+  if (statElo) statElo.textContent = u.elo;
+  if (statRec) statRec.textContent = `${u.wins} / ${u.wins + u.losses + u.draws}`;
+  if (statPuz) statPuz.textContent = u.puzzlesSolved;
 
   const wrapper = document.getElementById('boardWrapper');
-  if (wrapper) wrapper.className = `flex-1 relative ${u.activeBoard} ${u.activePieces}`;
+  if (wrapper) {
+    wrapper.className = `flex-1 relative ${u.activeBoard || 'theme-green'} ${u.activePieces || 'pieces-neo'}`;
+  }
   updatePlayerHeaders();
 }
 
@@ -1416,24 +1343,24 @@ function unlockAchievement(id) {
   if (u.unlockedTrophies.includes(id)) return;
   const ach = ACHIEVEMENTS_LIST.find(a => a.id === id);
   if (!ach) return;
-
   u.unlockedTrophies.push(id);
   u.coins += ach.reward;
-  u.xp += 50;
+  u.xp += ach.reward;
   saveAccounts();
   sfx.play('trophy');
   showToast(ach.icon, `Trophy Unlocked: ${ach.title}`, `${ach.desc} (+${ach.reward} 🪙)`);
 }
 
-function showToast(icon, title, desc) {
+function showToast(icon, title, subtitle) {
   const container = document.getElementById('toastContainer');
+  if (!container) return;
   const toast = document.createElement('div');
-  toast.className = 'toast-anim bg-[#211f1c] border-2 border-amber-400 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 max-w-xs';
+  toast.className = 'toast-anim bg-[#211f1c] border border-[#81b64c] rounded-xl px-4 py-3 shadow-2xl flex items-center gap-3 max-w-xs';
   toast.innerHTML = `
-    <div class="text-2xl">${icon}</div>
-    <div>
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">${title}</div>
-      <div class="text-[11px] text-neutral-200 mt-0.5">${desc}</div>
+    <span class="text-2xl shrink-0">${icon}</span>
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold text-white truncate">${title}</div>
+      <div class="text-[11px] text-neutral-300 leading-snug mt-0.5">${subtitle}</div>
     </div>
   `;
   container.appendChild(toast);
@@ -1441,197 +1368,187 @@ function showToast(icon, title, desc) {
 }
 
 // ----------------------------------------------------------------------------
-// 8. CHESS RULES & NON-BLOCKING PVS / ALPHA-BETA ENGINE
+// 4. CHARISMATIC AI OPPONENT PERSONALITIES
 // ----------------------------------------------------------------------------
-const PIECE_VALUES_MG = { p: 82, n: 337, b: 365, r: 477, q: 1025, k: 20000 };
-const PIECE_VALUES_EG = { p: 94, n: 281, b: 297, r: 512, q: 936,  k: 20000 };
-const PHASE_WEIGHTS   = { p: 0,  n: 1,   b: 1,   r: 2,   q: 4,    k: 0 };
-
-const PST_MG = {
-  p: [
-      0,   0,   0,   0,   0,   0,   0,   0,
-     98, 134,  61,  95,  68, 126,  34, -11,
-     -6,   7,  26,  31,  65,  56,  25, -20,
-    -14,  13,   6,  21,  23,  12,  17, -23,
-    -27,  -2,  -5,  12,  17,   6,  10, -25,
-    -26,  -4,  -4, -10,   3,   3,  33, -12,
-    -35,  -1, -20, -23, -15,  24,  38, -22,
-      0,   0,   0,   0,   0,   0,   0,   0
-  ],
-  n: [
-   -167, -89, -34, -49,  61, -97, -15,-107,
-    -73, -41,  72,  36,  23,  62,   7, -17,
-    -47,  60,  37,  65,  84, 129,  73,  44,
-     -9,  17,  19,  53,  37,  69,  18,  22,
-    -13,   4,  16,  13,  28,  19,  21,  -8,
-    -23,  -9,  12,  10,  19,  17,  25, -16,
-    -29, -53, -12,  -3,  -1,  18, -14, -19,
-   -105, -21, -58, -33, -17, -28, -19, -23
-  ],
-  b: [
-    -29,   4, -82, -37, -25, -42,   7,  -8,
-    -26,  16, -18, -13,  30,  59,  18, -47,
-    -16,  37,  43,  40,  35,  50,  37,  -2,
-     -4,   5,  19,  50,  37,  37,   7,  -2,
-     -6,  13,  13,  26,  34,  12,  10,   4,
-      0,  15,  15,  15,  14,  27,  18,  10,
-      4,  15,  16,   0,  7,  21,  33,   1,
-    -33,  -3, -14, -21, -13, -12, -39, -21
-  ],
-  r: [
-     32,  42,  32,  51,  63,   9,  31,  43,
-     27,  32,  58,  62,  80,  67,  26,  44,
-     -5,  19,  26,  36,  17,  45,  61,  16,
-    -24, -11,   7,  26,  24,  35,  -8, -20,
-    -36, -26, -12,  -1,   9,  -7,   6, -23,
-    -45, -25, -16, -17,   3,   0,  -5, -33,
-    -44, -16, -20,  -9,  -1,  11,  -6, -71,
-    -19, -13,   1,  17,  16,   7, -37, -26
-  ],
-  q: [
-    -28,   0,  29,  12,  59,  44,  43,  45,
-    -24, -39,  -5,   1, -16,  57,  28,  54,
-    -13, -17,   7,   8,  29,  56,  47,  57,
-    -27, -27, -16, -16,  -1,  17,  -2,   1,
-     -9, -26,  -9, -10,  -2,  -4,   3,  -3,
-    -14,   2, -11,  -2,  -5,   2,  14,   5,
-    -35,  -8,  11,   2,   8,  15,  -3,   1,
-     -1, -18,  -9,  10, -15, -25, -31, -50
-  ],
-  k: [
-    -65,  23,  16, -15, -56, -34,   2,  13,
-     29,  -1, -20,  -7,  -8,  -4, -38, -29,
-     -9,  24,   2, -16, -20,   6,  22, -22,
-    -17, -20, -12, -27, -30, -25, -14, -36,
-    -49,  -1, -27, -39, -46, -44, -33, -51,
-    -14, -14, -22, -46, -44, -30, -15, -27,
-      1,   7,  -8, -64, -43, -16,   9,   8,
-    -15,  36,  12, -54,   8, -28,  24,  14
-  ]
-};
-
-const PST_EG = {
-  p: [
-      0,   0,   0,   0,   0,   0,   0,   0,
-    178, 173, 158, 134, 147, 132, 165, 187,
-     94, 100,  85,  67,  56,  53,  82,  84,
-     32,  24,  13,   5,  -2,   4,  17,  17,
-     13,   9,  -3,  -7,  -7,  -8,   3,  -1,
-      4,   7,  -6,   1,   0,  -5,  -1,  -8,
-     13,   8,   8,  10,  13,   0,   2,  -7,
-      0,   0,   0,   0,   0,   0,   0,   0
-  ],
-  n: [
-    -58, -38, -13, -28, -31, -27, -63, -99,
-    -25,  -8, -25,  -2,  -9, -25, -24, -52,
-    -24, -20,  10,   9,  -1,  -9, -19, -41,
-    -17,   3,  22,  22,  22,  11,   8, -18,
-    -18,  -6,  16,  25,  16,  17,   4, -18,
-    -23,  -3,  -1,  15,  10,  -3, -20, -22,
-    -42, -20, -10,  -5,  -2, -20, -23, -44,
-    -29, -51, -23, -15, -22, -18, -50, -64
-  ],
-  b: [
-    -14, -21, -11,  -8,  -7,  -9, -17, -24,
-     -8,  -4,   7, -12,  -3, -13,  -4, -14,
-      2,  -8,   0,  -1,  -2,   6,   0,   4,
-     -3,   9,  12,   9,  14,  10,   3,   2,
-     -6,   3,  13,  19,   7,  10,  -3,  -9,
-    -12,  -3,   8,  10,  13,   3,  -7, -15,
-    -14, -18,  -7,  -1,   4,  -9, -15, -27,
-    -23,  -9, -23,  -5,  -9, -16,  -5, -17
-  ],
-  r: [
-     13,  10,  18,  15,  12,  12,   8,   5,
-     11,  13,  13,  11,  -3,   3,   8,   3,
-      7,   7,   7,   5,   4,  -3,  -5,  -3,
-      4,   3,  13,   1,   2,   1,  -1,   2,
-      3,   5,   8,   4,  -5,  -6,  -8, -11,
-     -4,   0,  -5,  -1,  -7, -12,  -8, -16,
-     -6,  -6,   0,   2,  -9,  -9, -11,  -3,
-     -9,   2,   3,  -1,  -5, -13,   4, -20
-  ],
-  q: [
-     -9,  22,  22,  27,  27,  19,  10,  20,
-    -17,  20,  32,  41,  58,  25,  30,   0,
-    -20,   6,   9,  49,  47,  35,  19,   9,
-      3,  22,  24,  45,  57,  40,  57,  36,
-    -18,  28,  19,  47,  31,  34,  39,  23,
-    -16, -27,  15,   6,   9,  17,  10,   5,
-    -22, -23, -30, -16, -16, -23, -36, -32,
-    -33, -28, -22, -43,  -5, -32, -20, -41
-  ],
-  k: [
-    -74, -35, -18, -18, -11,  15,   4, -17,
-    -12,  17,  14,  17,  17,  38,  23,  11,
-     10,  17,  23,  15,  20,  45,  44,  13,
-     -8,  22,  24,  27,  26,  33,  26,   3,
-    -18,  -4,  21,  24,  27,  23,   9, -11,
-    -19,  -3,  11,  21,  23,  16,   7,  -9,
-    -27, -11,   4,  13,  14,   4,  -5, -17,
-    -53, -34, -21, -11, -28, -14, -24, -43
-  ]
-};
-
-const OPENING_BOOK_REPLIES = {
-  "": ["e4", "d4", "c4", "Nf3"],
-  "e4": ["e5", "c5", "e6", "c6", "d5"],
-  "e4 e5": ["Nf3", "Nc3", "Bc4"],
-  "e4 e5 Nf3": ["Nc6", "Nf6"],
-  "e4 e5 Nf3 Nc6": ["Bb5", "Bc4", "d4"],
-  "e4 e5 Nf3 Nc6 Bc4": ["Bc5", "Nf6"],
-  "e4 e5 Nf3 Nc6 Bc4 Bc5": ["c3", "d3", "O-O"],
-  "e4 e5 Nf3 Nc6 Bc4 Nf6": ["d3", "Ng5", "Nc3"],
-  "e4 e5 Nf3 Nc6 Bb5": ["a6", "Nf6"],
-  "e4 e5 Nf3 Nc6 Bb5 a6": ["Ba4", "Bxc6"],
-  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4": ["Nf6", "b5"],
-  "e4 c5": ["Nf3", "Nc3", "c3"],
-  "e4 c5 Nf3": ["d6", "Nc6", "e6"],
-  "e4 c5 Nf3 d6": ["d4", "Bb5+"],
-  "e4 c5 Nf3 d6 d4": ["cxd4"],
-  "e4 c5 Nf3 d6 d4 cxd4": ["Nxd4"],
-  "e4 c5 Nf3 d6 d4 cxd4 Nxd4": ["Nf6"],
-  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6": ["Nc3"],
-  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3": ["a6", "g6", "e6"],
-  "e4 e6": ["d4"],
-  "e4 e6 d4": ["d5"],
-  "e4 e6 d4 d5": ["Nc3", "Nd2", "e5"],
-  "e4 c6": ["d4"],
-  "e4 c6 d4": ["d5"],
-  "e4 c6 d4 d5": ["Nc3", "Nd2", "e5"],
-  "d4": ["d5", "Nf6", "f5"],
-  "d4 d5": ["c4", "Bf4", "Nf3"],
-  "d4 d5 c4": ["e6", "c6", "dxc4"],
-  "d4 d5 c4 e6": ["Nc3", "Nf3"],
-  "d4 d5 c4 e6 Nc3": ["Nf6", "Be7"],
-  "d4 d5 c4 c6": ["Nf3", "Nc3"],
-  "d4 Nf6": ["c4", "Nf3", "Bf4"],
-  "d4 Nf6 c4": ["e6", "g6", "c5"],
-  "d4 Nf6 c4 g6": ["Nc3", "Nf3"],
-  "d4 Nf6 c4 g6 Nc3": ["Bg7"],
-  "d4 Nf6 c4 g6 Nc3 Bg7": ["e4", "Nf3"],
-  "d4 Nf6 c4 e6": ["Nc3", "Nf3", "g3"],
-  "d4 Nf6 c4 e6 Nc3": ["Bb4", "d5"],
-  "c4": ["e5", "Nf6", "c5", "e6"],
-  "Nf3": ["d5", "Nf6", "c5"]
-};
-
-const ZOBRIST = (() => {
-  const rand32 = () => (Math.random() * 0x100000000) >>> 0;
-  const pieces = {};
-  const types = ['wp','wn','wb','wr','wq','wk','bp','bn','bb','br','bq','bk'];
-  for (const t of types) {
-    pieces[t] = Array.from({ length: 64 }, () => [rand32(), rand32()]);
+const AI_BOTS = [
+  {
+    id: 'botty', name: 'Botty', rating: 400, avatar: '🐣', depth: 1, timeMs: 60, blunderRate: 0.42, useBook: false,
+    tagline: 'Cheerful beginner bot who loves pushing pawns and hanging pieces!',
+    advice: 'Keep your pieces protected and wait for Botty to leave a piece undefended.',
+    quotes: {
+      start: "Hiya! I just learned how the horsey moves. Let's have fun!",
+      capture: "Ooh, shiny piece! Can I keep it?",
+      captured: "Hey! I was using that piece!",
+      check: "Check! Did I do that right?",
+      blunder: "Oopsie-daisy! I think I forgot to guard that square...",
+      brilliant: "Whoa!! How did you even see that move?!"
+    }
+  },
+  {
+    id: 'bear', name: 'BlunderBear', rating: 850, avatar: '🐻', depth: 2, timeMs: 110, blunderRate: 0.22, useBook: true,
+    tagline: 'Aggressive club novice who charges forward without looking back.',
+    advice: 'Stay calm when BlunderBear attacks early—defend cleanly and counter-attack!',
+    quotes: {
+      start: "Grrr! I'm charging straight at your King!",
+      capture: "CHOMP! One less defender in my way!",
+      captured: "Grrr, lucky trade!",
+      check: "ROAR! Check! Nowhere to hide!",
+      blunder: "Wait... why is my Queen suddenly trapped?!",
+      brilliant: "Grrr! Even a bear respects a move that sharp!"
+    }
+  },
+  {
+    id: 'tina', name: 'TacticalTina', rating: 1350, avatar: '🤖', depth: 3, timeMs: 180, blunderRate: 0.08, useBook: true,
+    tagline: 'Sharp tactician who spots 2-move forks, pins, and back-rank mates.',
+    advice: 'Never leave two pieces on the same Knight fork geometry or an unguarded back rank.',
+    quotes: {
+      start: "Systems online. Scanning board for forks, pins, and skewers!",
+      capture: "Material advantage calculated and secured.",
+      captured: "Acceptable exchange. Recalculating tactical lines.",
+      check: "Check. Your King's mobility is now restricted.",
+      blunder: "Warning: Suboptimal heuristic detected in my last move.",
+      brilliant: "ERROR 404: Genius move exceeds my tactical horizon!"
+    }
+  },
+  {
+    id: 'greg', name: 'GambitGreg', rating: 1750, avatar: '🦊', depth: 4, timeMs: 260, blunderRate: 0.03, useBook: true,
+    tagline: 'Daring attacking stylist who sacrifices pawns for blazing open lines.',
+    advice: 'Accept gambits cautiously, return a pawn to complete development, and trade Queens!',
+    quotes: {
+      start: "Who needs pawns when you have initiative and open diagonals?",
+      capture: "Snatched! Now watch my pieces swarm your position.",
+      captured: "Take the bait—my attack is only getting faster!",
+      check: "Check! Feel the heat on your King!",
+      blunder: "Haha, I overcooked that sacrifice! Well spotted.",
+      brilliant: "Magnificent! A sacrifice worthy of Mikhail Tal himself!"
+    }
+  },
+  {
+    id: 'sofia', name: 'IM Sofia', rating: 2100, avatar: '👩‍🎓', depth: 5, timeMs: 360, blunderRate: 0.01, useBook: true,
+    tagline: 'International Master with deep opening prep and surgical endgames.',
+    advice: 'Avoid structural pawn weaknesses—IM Sofia will target isolated pawns in the endgame.',
+    quotes: {
+      start: "Welcome! Let's see how well you handle deep positional pressure.",
+      capture: "A clean positional gain. Every endgame is closer now.",
+      captured: "Well played—you maintained exact structural balance.",
+      check: "Check. Notice how every square around your King is controlled.",
+      blunder: "A rare oversight on my part. Convert this advantage cleanly!",
+      brilliant: "Master-class calculation! That move deserves an exclamation mark."
+    }
+  },
+  {
+    id: 'magnus', name: 'GM Magnus-Bot', rating: 2500, avatar: '👑', depth: 5, timeMs: 480, blunderRate: 0.0, useBook: true,
+    tagline: 'World Champion silicon mind—squeezes water from stone.',
+    advice: 'Play with 95%+ accuracy, fight for every central square, and look for dynamic counterplay.',
+    quotes: {
+      start: "Let's play. I don't need tricks—just tiny advantages that grow forever.",
+      capture: "Thank you. Conversion is now a matter of technique.",
+      captured: "Solid. You're holding the balance well.",
+      check: "Check. Precision is mandatory here.",
+      blunder: "Hmm. That wasn't my cleanest move.",
+      brilliant: "Extraordinary! Even I had to double-check that variation."
+    }
+  },
+  {
+    id: 'stockfish', name: 'Stockfish-Lite', rating: 2800, avatar: '⚡', depth: 6, timeMs: 620, blunderRate: 0.0, useBook: true,
+    tagline: 'Relentless silicon boss engine. Zero mercy, pure calculation.',
+    advice: 'Only Legendary & Grandmaster moves can crack Stockfish-Lite!',
+    quotes: {
+      start: "Evaluation: +0.20. Show me your best preparation.",
+      capture: "Evaluation shifts decisively in my favor.",
+      captured: "Within expected engine variance.",
+      check: "Check. Forced sequence initiated.",
+      blunder: "Horizon anomaly detected.",
+      brilliant: "Tablebase-level brilliance! Respect."
+    }
   }
-  return { pieces, side: [rand32(), rand32()] };
-})();
+];
+
+// ----------------------------------------------------------------------------
+// 8. FULL CHESS RULES & PVS / ALPHA-BETA ENGINE
+// ----------------------------------------------------------------------------
+const PIECE_VALUES_MG = { p: 100, n: 320, b: 330, r: 500, q: 920, k: 20000 };
+const PIECE_VALUES_EG = { p: 120, n: 310, b: 340, r: 520, q: 940, k: 20000 };
+
+const PST_PAWN = [
+  [0,  0,  0,  0,  0,  0,  0,  0],
+  [50, 50, 50, 50, 50, 50, 50, 50],
+  [10, 10, 20, 32, 32, 20, 10, 10],
+  [5,  5, 10, 27, 27, 10,  5,  5],
+  [0,  0,  0, 24, 24,  0,  0,  0],
+  [5, -5,-10,  0,  0,-10, -5,  5],
+  [5, 10, 10,-22,-22, 10, 10,  5],
+  [0,  0,  0,  0,  0,  0,  0,  0]
+];
+const PST_KNIGHT = [
+  [-50,-40,-30,-30,-30,-30,-40,-50],
+  [-40,-20,  0,  0,  0,  0,-20,-40],
+  [-30,  0, 12, 16, 16, 12,  0,-30],
+  [-30,  5, 16, 22, 22, 16,  5,-30],
+  [-30,  0, 16, 22, 22, 16,  0,-30],
+  [-30,  5, 12, 16, 16, 12,  5,-30],
+  [-40,-20,  0,  5,  5,  0,-20,-40],
+  [-50,-40,-30,-30,-30,-30,-40,-50]
+];
+const PST_BISHOP = [
+  [-20,-10,-10,-10,-10,-10,-10,-20],
+  [-10,  0,  0,  0,  0,  0,  0,-10],
+  [-10,  0,  8, 12, 12,  8,  0,-10],
+  [-10,  6,  6, 12, 12,  6,  6,-10],
+  [-10,  0, 12, 12, 12, 12,  0,-10],
+  [-10, 10, 10, 10, 10, 10, 10,-10],
+  [-10,  6,  0,  0,  0,  0,  6,-10],
+  [-20,-10,-10,-10,-10,-10,-10,-20]
+];
+const PST_ROOK = [
+  [0,  0,  0,  0,  0,  0,  0,  0],
+  [6, 12, 12, 12, 12, 12, 12,  6],
+  [-5, 0,  0,  0,  0,  0,  0, -5],
+  [-5, 0,  0,  0,  0,  0,  0, -5],
+  [-5, 0,  0,  0,  0,  0,  0, -5],
+  [-5, 0,  0,  0,  0,  0,  0, -5],
+  [-5, 0,  0,  0,  0,  0,  0, -5],
+  [0,  0,  0,  6,  6,  0,  0,  0]
+];
+const PST_QUEEN = [
+  [-20,-10,-10, -5, -5,-10,-10,-20],
+  [-10,  0,  0,  0,  0,  0,  0,-10],
+  [-10,  0,  6,  6,  6,  6,  0,-10],
+  [ -5,  0,  6,  6,  6,  6,  0, -5],
+  [  0,  0,  6,  6,  6,  6,  0, -5],
+  [-10,  6,  6,  6,  6,  6,  0,-10],
+  [-10,  0,  6,  0,  0,  0,  0,-10],
+  [-20,-10,-10, -5, -5,-10,-10,-20]
+];
+const PST_KING_MG = [
+  [-30,-40,-40,-50,-50,-40,-40,-30],
+  [-30,-40,-40,-50,-50,-40,-40,-30],
+  [-30,-40,-40,-50,-50,-40,-40,-30],
+  [-30,-40,-40,-50,-50,-40,-40,-30],
+  [-20,-30,-30,-40,-40,-30,-30,-20],
+  [-10,-20,-20,-20,-20,-20,-20,-10],
+  [ 20, 20,  0,  0,  0,  0, 20, 20],
+  [ 20, 32, 10,  0,  0, 10, 32, 20]
+];
+const PST_KING_EG = [
+  [-50,-40,-30,-20,-20,-30,-40,-50],
+  [-30,-20,-10,  0,  0,-10,-20,-30],
+  [-30,-10, 20, 30, 30, 20,-10,-30],
+  [-30,-10, 30, 40, 40, 30,-10,-30],
+  [-30,-10, 30, 40, 40, 30,-10,-30],
+  [-30,-10, 20, 30, 30, 20,-10,-30],
+  [-30,-30,  0,  0,  0,  0,-30,-30],
+  [-50,-30,-30,-30,-30,-30,-30,-50]
+];
+
+function coordsToSq(r, c) {
+  return String.fromCharCode(97 + c) + (8 - r);
+}
 
 function sqToCoords(sq) {
   return { r: 8 - parseInt(sq[1], 10), c: sq.charCodeAt(0) - 97 };
 }
-function coordsToSq(r, c) {
-  return String.fromCharCode(97 + c) + (8 - r);
-}
+
 function moveKey(m) {
   return `${m.from.r},${m.from.c}-${m.to.r},${m.to.c}${m.promotion || ''}`;
 }
@@ -1640,101 +1557,66 @@ class ChessEngine {
   constructor() {
     this.tt = new Map();
     this.killers = Array.from({ length: 16 }, () => [null, null]);
-    this.historyTable = {};
-    this.nodesSearched = 0;
+    this.deadline = Infinity;
     this.searchAborted = false;
-    this.deadline = 0;
+    this.nodes = 0;
     this.reset();
   }
 
-  reset(customFen = null) {
-    this.board = Array.from({ length: 8 }, () => Array(8).fill(null));
-    this.turn = 'w';
-    this.castling = { wK: true, wQ: true, bK: true, bQ: true };
-    this.rookCols = { wQ: 0, wK: 7, bQ: 0, bK: 7 };
-    this.kingStartCol = { w: 4, b: 4 };
-    this.epSquare = null;
-    this.halfMoveClock = 0;
-    this.fullMoveNumber = 1;
-    this.checksGiven = { w: 0, b: 0 };
+  reset(fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1') {
+    this.loadFen(fen);
     this.positionCounts = {};
+    this.checksGiven = { w: 0, b: 0 };
     this.tt.clear();
-    this.historyTable = {};
-
-    if (customFen) this.loadFen(customFen);
-    else this.loadFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     this.recordPosition();
+  }
+
+  generateChess960Fen() {
+    const back = new Array(8).fill('');
+    const darkCols = [1, 3, 5, 7];
+    const lightCols = [0, 2, 4, 6];
+    back[darkCols[Math.floor(Math.random() * 4)]] = 'b';
+    back[lightCols[Math.floor(Math.random() * 4)]] = 'b';
+    const empty1 = back.map((v, i) => v === '' ? i : -1).filter(i => i >= 0);
+    back[empty1.splice(Math.floor(Math.random() * empty1.length), 1)[0]] = 'q';
+    back[empty1.splice(Math.floor(Math.random() * empty1.length), 1)[0]] = 'n';
+    back[empty1.splice(Math.floor(Math.random() * empty1.length), 1)[0]] = 'n';
+    // Remaining 3 squares get R, K, R in left-to-right order so King sits between Rooks
+    back[empty1[0]] = 'r';
+    back[empty1[1]] = 'k';
+    back[empty1[2]] = 'r';
+    const blackRank = back.join('');
+    const whiteRank = blackRank.toUpperCase();
+    return `${blackRank}/pppppppp/8/8/8/8/PPPPPPPP/${whiteRank} w - - 0 1`;
   }
 
   loadFen(fen) {
     const parts = fen.trim().split(/\s+/);
     const rows = parts[0].split('/');
     this.board = Array.from({ length: 8 }, () => Array(8).fill(null));
-
     for (let r = 0; r < 8; r++) {
       let c = 0;
       for (const ch of rows[r]) {
-        if (/\d/.test(ch)) c += parseInt(ch, 10);
-        else {
+        if (/\d/.test(ch)) {
+          c += parseInt(ch, 10);
+        } else {
           const color = ch === ch.toUpperCase() ? 'w' : 'b';
-          const type = ch.toLowerCase();
-          this.board[r][c] = { color, type };
-          if (type === 'k') this.kingStartCol[color] = c;
+          this.board[r][c] = { color, type: ch.toLowerCase() };
           c++;
         }
       }
     }
-
     this.turn = parts[1] || 'w';
-    const cStr = parts[2] || '-';
+    const castlingStr = parts[2] || '-';
     this.castling = {
-      wK: cStr.includes('K'), wQ: cStr.includes('Q'),
-      bK: cStr.includes('k'), bQ: cStr.includes('q')
+      wK: castlingStr.includes('K'),
+      wQ: castlingStr.includes('Q'),
+      bK: castlingStr.includes('k'),
+      bQ: castlingStr.includes('q')
     };
-
-    for (const color of ['w', 'b']) {
-      const rank = color === 'w' ? 7 : 0;
-      const kCol = this.kingStartCol[color];
-      for (let c = 0; c < kCol; c++) {
-        if (this.board[rank][c]?.type === 'r' && this.board[rank][c]?.color === color) this.rookCols[color + 'Q'] = c;
-      }
-      for (let c = 7; c > kCol; c--) {
-        if (this.board[rank][c]?.type === 'r' && this.board[rank][c]?.color === color) this.rookCols[color + 'K'] = c;
-      }
-    }
-
-    this.epSquare = (parts[3] && parts[3] !== '-') ? sqToCoords(parts[3]) : null;
+    this.enPassant = (parts[3] && parts[3] !== '-') ? sqToCoords(parts[3]) : null;
     this.halfMoveClock = parseInt(parts[4] || '0', 10);
     this.fullMoveNumber = parseInt(parts[5] || '1', 10);
-  }
-
-  generateChess960Fen() {
-    const back = Array(8).fill(null);
-    const lightSquares = [1, 3, 5, 7];
-    const darkSquares = [0, 2, 4, 6];
-    back[lightSquares[Math.floor(Math.random() * 4)]] = 'b';
-    back[darkSquares[Math.floor(Math.random() * 4)]] = 'b';
-    const empty = () => back.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
-    let emp = empty(); back[emp[Math.floor(Math.random() * emp.length)]] = 'q';
-    emp = empty(); back[emp[Math.floor(Math.random() * emp.length)]] = 'n';
-    emp = empty(); back[emp[Math.floor(Math.random() * emp.length)]] = 'n';
-    emp = empty(); back[emp[0]] = 'r'; back[emp[1]] = 'k'; back[emp[2]] = 'r';
-    return `${back.join('')}/pppppppp/8/8/8/8/PPPPPPPP/${back.map(c => c.toUpperCase()).join('')} w KQkq - 0 1`;
-  }
-
-  computeZobristKey() {
-    let h1 = 0, h2 = 0;
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = this.board[r][c];
-        if (p) {
-          const z = ZOBRIST.pieces[p.color + p.type][r * 8 + c];
-          h1 ^= z[0]; h2 ^= z[1];
-        }
-      }
-    }
-    if (this.turn === 'b') { h1 ^= ZOBRIST.side[0]; h2 ^= ZOBRIST.side[1]; }
-    return `${h1}_${h2}_${this.castling.wK ? 1:0}${this.castling.wQ ? 1:0}${this.castling.bK ? 1:0}${this.castling.bQ ? 1:0}`;
   }
 
   getBoardKey() {
@@ -1745,38 +1627,14 @@ class ChessEngine {
         key += p ? (p.color + p.type) : '..';
       }
     }
+    key += `|${this.castling.wK ? 1 : 0}${this.castling.wQ ? 1 : 0}${this.castling.bK ? 1 : 0}${this.castling.bQ ? 1 : 0}`;
+    if (this.enPassant) key += `|${this.enPassant.r},${this.enPassant.c}`;
     return key;
   }
 
   recordPosition() {
     const k = this.getBoardKey();
     this.positionCounts[k] = (this.positionCounts[k] || 0) + 1;
-  }
-
-  cloneState() {
-    return {
-      board: this.board.map(row => row.map(cell => cell ? { ...cell } : null)),
-      turn: this.turn,
-      castling: { ...this.castling },
-      rookCols: { ...this.rookCols },
-      kingStartCol: { ...this.kingStartCol },
-      epSquare: this.epSquare ? { ...this.epSquare } : null,
-      halfMoveClock: this.halfMoveClock,
-      fullMoveNumber: this.fullMoveNumber,
-      checksGiven: { ...this.checksGiven }
-    };
-  }
-
-  restoreState(snap) {
-    this.board = snap.board.map(row => row.map(cell => cell ? { ...cell } : null));
-    this.turn = snap.turn;
-    this.castling = { ...snap.castling };
-    this.rookCols = { ...snap.rookCols };
-    this.kingStartCol = { ...snap.kingStartCol };
-    this.epSquare = snap.epSquare ? { ...snap.epSquare } : null;
-    this.halfMoveClock = snap.halfMoveClock;
-    this.fullMoveNumber = snap.fullMoveNumber;
-    this.checksGiven = { ...snap.checksGiven };
   }
 
   findKing(color) {
@@ -1790,37 +1648,28 @@ class ChessEngine {
   }
 
   isSquareAttacked(r, c, byColor) {
+    // Pawn attacks
     const pawnDir = byColor === 'w' ? 1 : -1;
     for (const dc of [-1, 1]) {
       const pr = r + pawnDir, pc = c + dc;
-      if (pr >= 0 && pr < 8 && pc >= 0 && pc < 8) {
-        const p = this.board[pr][pc];
-        if (p && p.color === byColor && p.type === 'p') return true;
-      }
+      const p = this.board[pr]?.[pc];
+      if (p && p.color === byColor && p.type === 'p') return true;
     }
-
-    const knightJumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-    for (const [dr, dc] of knightJumps) {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-        const p = this.board[nr][nc];
-        if (p && p.color === byColor && p.type === 'n') return true;
-      }
+    // Knight attacks
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const p = this.board[r + dr]?.[c + dc];
+      if (p && p.color === byColor && p.type === 'n') return true;
     }
-
+    // King attacks
     for (let dr = -1; dr <= 1; dr++) {
       for (let dc = -1; dc <= 1; dc++) {
         if (dr === 0 && dc === 0) continue;
-        const kr = r + dr, kc = c + dc;
-        if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8) {
-          const p = this.board[kr][kc];
-          if (p && p.color === byColor && p.type === 'k') return true;
-        }
+        const p = this.board[r + dr]?.[c + dc];
+        if (p && p.color === byColor && p.type === 'k') return true;
       }
     }
-
-    const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
-    for (const [dr, dc] of ortho) {
+    // Orthogonal (Rook / Queen)
+    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
       let nr = r + dr, nc = c + dc;
       while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
         const p = this.board[nr][nc];
@@ -1831,9 +1680,8 @@ class ChessEngine {
         nr += dr; nc += dc;
       }
     }
-
-    const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
-    for (const [dr, dc] of diag) {
+    // Diagonal (Bishop / Queen)
+    for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
       let nr = r + dr, nc = c + dc;
       while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
         const p = this.board[nr][nc];
@@ -1848,51 +1696,12 @@ class ChessEngine {
   }
 
   inCheck(color) {
-    const kPos = this.findKing(color);
-    if (!kPos) return false;
-    return this.isSquareAttacked(kPos.r, kPos.c, color === 'w' ? 'b' : 'w');
+    const k = this.findKing(color);
+    if (!k) return false;
+    return this.isSquareAttacked(k.r, k.c, color === 'w' ? 'b' : 'w');
   }
 
-  // Compute all squares visible to `color` for Fog of War mode
-  getVisibleSquares(color) {
-    const visible = new Set();
-    const add = (r, c) => { if (r >= 0 && r < 8 && c >= 0 && c < 8) visible.add(`${r},${c}`); };
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = this.board[r][c];
-        if (!p || p.color !== color) continue;
-        add(r, c);
-
-        if (p.type === 'p') {
-          const dir = color === 'w' ? -1 : 1;
-          add(r + dir, c);
-          if (!this.board[r + dir]?.[c] && r === (color === 'w' ? 6 : 1)) add(r + dir * 2, c);
-          add(r + dir, c - 1);
-          add(r + dir, c + 1);
-        } else if (p.type === 'n') {
-          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, c + dc);
-        } else if (p.type === 'k') {
-          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc);
-        } else {
-          const dirs = [];
-          if (p.type === 'b' || p.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-          if (p.type === 'r' || p.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-          for (const [dr, dc] of dirs) {
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-              add(nr, nc);
-              if (this.board[nr][nc]) break;
-              nr += dr; nc += dc;
-            }
-          }
-        }
-      }
-    }
-    return visible;
-  }
-
-  generatePseudoMoves(color, capturesOnly = false) {
+  getPseudoLegalMoves(color) {
     const moves = [];
     const opp = color === 'w' ? 'b' : 'w';
 
@@ -1905,87 +1714,87 @@ class ChessEngine {
           const dir = color === 'w' ? -1 : 1;
           const startRank = color === 'w' ? 6 : 1;
           const promRank = color === 'w' ? 0 : 7;
-          const r1 = r + dir;
 
-          if (!capturesOnly && r1 >= 0 && r1 < 8 && !this.board[r1][c]) {
-            if (r1 === promRank) {
-              for (const prom of ['q', 'r', 'b', 'n']) moves.push({ from: { r, c }, to: { r: r1, c }, piece: 'p', promotion: prom });
+          const pushPawn = (tr, tc, cap = null, ep = false) => {
+            if (tr === promRank) {
+              for (const prom of ['q', 'r', 'b', 'n']) {
+                moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: 'p', captured: cap, promotion: prom });
+              }
             } else {
-              moves.push({ from: { r, c }, to: { r: r1, c }, piece: 'p' });
-              const r2 = r + dir * 2;
-              if (r === startRank && !this.board[r2][c]) moves.push({ from: { r, c }, to: { r: r2, c }, piece: 'p', doublePush: true });
+              moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: 'p', captured: cap, enPassant: ep });
+            }
+          };
+
+          if (r + dir >= 0 && r + dir < 8 && !this.board[r + dir][c]) {
+            pushPawn(r + dir, c, null);
+            if (r === startRank && !this.board[r + dir * 2][c]) {
+              moves.push({ from: { r, c }, to: { r: r + dir * 2, c }, piece: 'p', doublePush: true });
             }
           }
-
           for (const dc of [-1, 1]) {
-            const nc = c + dc;
-            if (nc < 0 || nc >= 8 || r1 < 0 || r1 >= 8) continue;
-            const target = this.board[r1][nc];
+            const tr = r + dir, tc = c + dc;
+            if (tr < 0 || tr > 7 || tc < 0 || tc > 7) continue;
+            const target = this.board[tr][tc];
             if (target && target.color === opp) {
-              if (r1 === promRank) {
-                for (const prom of ['q', 'r', 'b', 'n']) moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece: 'p', captured: target.type, promotion: prom });
-              } else {
-                moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece: 'p', captured: target.type });
-              }
-            } else if (this.epSquare && this.epSquare.r === r1 && this.epSquare.c === nc) {
-              moves.push({ from: { r, c }, to: { r: r1, c: nc }, piece: 'p', captured: 'p', enPassant: true });
+              pushPawn(tr, tc, target.type);
+            } else if (this.enPassant && this.enPassant.r === tr && this.enPassant.c === tc) {
+              pushPawn(tr, tc, 'p', true);
             }
           }
         } else if (p.type === 'n') {
-          const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-          for (const [dr, dc] of jumps) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-              const t = this.board[nr][nc];
-              if (t && t.color === opp) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: 'n', captured: t.type });
-              else if (!t && !capturesOnly) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: 'n' });
-            }
-          }
-        } else if (p.type === 'b' || p.type === 'r' || p.type === 'q') {
-          const dirs = [];
-          if (p.type === 'b' || p.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-          if (p.type === 'r' || p.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-          for (const [dr, dc] of dirs) {
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-              const t = this.board[nr][nc];
-              if (!t) {
-                if (!capturesOnly) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: p.type });
-              } else {
-                if (t.color === opp) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: p.type, captured: t.type });
-                break;
-              }
-              nr += dr; nc += dc;
+          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+            const tr = r + dr, tc = c + dc;
+            if (tr < 0 || tr > 7 || tc < 0 || tc > 7) continue;
+            const target = this.board[tr][tc];
+            if (!target || target.color === opp) {
+              moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: 'n', captured: target ? target.type : null });
             }
           }
         } else if (p.type === 'k') {
           for (let dr = -1; dr <= 1; dr++) {
             for (let dc = -1; dc <= 1; dc++) {
               if (dr === 0 && dc === 0) continue;
-              const nr = r + dr, nc = c + dc;
-              if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-                const t = this.board[nr][nc];
-                if (t && t.color === opp) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: 'k', captured: t.type });
-                else if (!t && !capturesOnly) moves.push({ from: { r, c }, to: { r: nr, c: nc }, piece: 'k' });
+              const tr = r + dr, tc = c + dc;
+              if (tr < 0 || tr > 7 || tc < 0 || tc > 7) continue;
+              const target = this.board[tr][tc];
+              if (!target || target.color === opp) {
+                moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: 'k', captured: target ? target.type : null });
               }
             }
           }
-
-          if (!capturesOnly) {
-            const homeRank = color === 'w' ? 7 : 0;
-            if (r === homeRank && !this.inCheck(color)) {
-              if (this.castling[color + 'K']) {
-                const rCol = this.rookCols[color + 'K'];
-                if (this.canCastlePath(homeRank, c, 6, rCol, 5, opp)) {
-                  moves.push({ from: { r, c }, to: { r: homeRank, c: 6 }, piece: 'k', castle: 'K', rookFromCol: rCol });
+          // Standard Castling
+          const homeRank = color === 'w' ? 7 : 0;
+          if (r === homeRank && c === 4 && !this.isSquareAttacked(homeRank, 4, opp)) {
+            const kRight = color === 'w' ? this.castling.wK : this.castling.bK;
+            const qRight = color === 'w' ? this.castling.wQ : this.castling.bQ;
+            if (kRight && !this.board[homeRank][5] && !this.board[homeRank][6] &&
+                this.board[homeRank][7]?.type === 'r' && this.board[homeRank][7]?.color === color &&
+                !this.isSquareAttacked(homeRank, 5, opp) && !this.isSquareAttacked(homeRank, 6, opp)) {
+              moves.push({ from: { r: homeRank, c: 4 }, to: { r: homeRank, c: 6 }, piece: 'k', castle: 'K' });
+            }
+            if (qRight && !this.board[homeRank][3] && !this.board[homeRank][2] && !this.board[homeRank][1] &&
+                this.board[homeRank][0]?.type === 'r' && this.board[homeRank][0]?.color === color &&
+                !this.isSquareAttacked(homeRank, 3, opp) && !this.isSquareAttacked(homeRank, 2, opp)) {
+              moves.push({ from: { r: homeRank, c: 4 }, to: { r: homeRank, c: 2 }, piece: 'k', castle: 'Q' });
+            }
+          }
+        } else {
+          const dirs = [];
+          if (p.type === 'b' || p.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (p.type === 'r' || p.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          for (const [dr, dc] of dirs) {
+            let tr = r + dr, tc = c + dc;
+            while (tr >= 0 && tr < 8 && tc >= 0 && tc < 8) {
+              const target = this.board[tr][tc];
+              if (!target) {
+                moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: p.type, captured: null });
+              } else {
+                if (target.color === opp) {
+                  moves.push({ from: { r, c }, to: { r: tr, c: tc }, piece: p.type, captured: target.type });
                 }
+                break;
               }
-              if (this.castling[color + 'Q']) {
-                const rCol = this.rookCols[color + 'Q'];
-                if (this.canCastlePath(homeRank, c, 2, rCol, 3, opp)) {
-                  moves.push({ from: { r, c }, to: { r: homeRank, c: 2 }, piece: 'k', castle: 'Q', rookFromCol: rCol });
-                }
-              }
+              tr += dr; tc += dc;
             }
           }
         }
@@ -1994,243 +1803,276 @@ class ChessEngine {
     return moves;
   }
 
-  canCastlePath(rank, kFrom, kTo, rFrom, rTo, oppColor) {
-    const rook = this.board[rank][rFrom];
-    const color = oppColor === 'w' ? 'b' : 'w';
-    if (!rook || rook.type !== 'r' || rook.color !== color) return false;
-    const minC = Math.min(kFrom, kTo, rFrom, rTo);
-    const maxC = Math.max(kFrom, kTo, rFrom, rTo);
-    for (let col = minC; col <= maxC; col++) {
-      if (col === kFrom || col === rFrom) continue;
-      if (this.board[rank][col] !== null) return false;
-    }
-    const step = kTo >= kFrom ? 1 : -1;
-    for (let col = kFrom; col !== kTo + step; col += step) {
-      if (this.isSquareAttacked(rank, col, oppColor)) return false;
-    }
-    return true;
-  }
-
   makeMove(move) {
-    const snap = this.cloneState();
-    const { from, to, piece, promotion, enPassant, doublePush, castle, rookFromCol } = move;
-    const movingPiece = this.board[from.r][from.c];
-    if (!movingPiece) return snap;
+    const state = {
+      capturedPiece: this.board[move.to.r][move.to.c],
+      castling: { ...this.castling },
+      enPassant: this.enPassant ? { ...this.enPassant } : null,
+      halfMoveClock: this.halfMoveClock,
+      fullMoveNumber: this.fullMoveNumber,
+      turn: this.turn
+    };
+
+    const movingPiece = this.board[move.from.r][move.from.c];
     const color = movingPiece.color;
-    const opp = color === 'w' ? 'b' : 'w';
+    this.board[move.from.r][move.from.c] = null;
 
-    if (castle) {
-      const rank = from.r;
-      const rCol = rookFromCol !== undefined ? rookFromCol : (castle === 'K' ? this.rookCols[color + 'K'] : this.rookCols[color + 'Q']);
-      const rook = this.board[rank][rCol];
-      this.board[from.r][from.c] = null;
-      this.board[rank][rCol] = null;
-      this.board[rank][to.c] = movingPiece;
-      this.board[rank][castle === 'K' ? 5 : 3] = rook;
-    } else {
-      this.board[from.r][from.c] = null;
-      if (enPassant) this.board[from.r][to.c] = null;
-      this.board[to.r][to.c] = promotion ? { color, type: promotion } : movingPiece;
+    if (move.enPassant) {
+      const capR = color === 'w' ? move.to.r + 1 : move.to.r - 1;
+      state.epCapturedPiece = this.board[capR][move.to.c];
+      this.board[capR][move.to.c] = null;
     }
 
-    if (piece === 'k') {
-      this.castling[color + 'K'] = false;
-      this.castling[color + 'Q'] = false;
+    if (move.castle) {
+      const rank = move.from.r;
+      if (move.castle === 'K') {
+        this.board[rank][5] = this.board[rank][7];
+        this.board[rank][7] = null;
+      } else {
+        this.board[rank][3] = this.board[rank][0];
+        this.board[rank][0] = null;
+      }
     }
-    if (piece === 'r') {
-      const homeRank = color === 'w' ? 7 : 0;
-      if (from.r === homeRank && from.c === this.rookCols[color + 'K']) this.castling[color + 'K'] = false;
-      if (from.r === homeRank && from.c === this.rookCols[color + 'Q']) this.castling[color + 'Q'] = false;
-    }
-    const oppHome = opp === 'w' ? 7 : 0;
-    if (to.r === oppHome && to.c === this.rookCols[opp + 'K']) this.castling[opp + 'K'] = false;
-    if (to.r === oppHome && to.c === this.rookCols[opp + 'Q']) this.castling[opp + 'Q'] = false;
 
-    this.epSquare = doublePush ? { r: (from.r + to.r) / 2, c: from.c } : null;
-    this.halfMoveClock = (piece === 'p' || move.captured) ? 0 : this.halfMoveClock + 1;
+    this.board[move.to.r][move.to.c] = move.promotion
+      ? { color, type: move.promotion }
+      : movingPiece;
+
+    // Update castling rights
+    if (movingPiece.type === 'k') {
+      if (color === 'w') { this.castling.wK = false; this.castling.wQ = false; }
+      else { this.castling.bK = false; this.castling.bQ = false; }
+    }
+    if (move.from.r === 7 && move.from.c === 0) this.castling.wQ = false;
+    if (move.from.r === 7 && move.from.c === 7) this.castling.wK = false;
+    if (move.from.r === 0 && move.from.c === 0) this.castling.bQ = false;
+    if (move.from.r === 0 && move.from.c === 7) this.castling.bK = false;
+    if (move.to.r === 7 && move.to.c === 0) this.castling.wQ = false;
+    if (move.to.r === 7 && move.to.c === 7) this.castling.wK = false;
+    if (move.to.r === 0 && move.to.c === 0) this.castling.bQ = false;
+    if (move.to.r === 0 && move.to.c === 7) this.castling.bK = false;
+
+    this.enPassant = move.doublePush
+      ? { r: (move.from.r + move.to.r) / 2, c: move.from.c }
+      : null;
+
+    if (movingPiece.type === 'p' || move.captured) this.halfMoveClock = 0;
+    else this.halfMoveClock++;
+
     if (color === 'b') this.fullMoveNumber++;
-    this.turn = opp;
-    return snap;
+    this.turn = color === 'w' ? 'b' : 'w';
+    return state;
   }
 
-  getLegalMoves(color = this.turn, capturesOnly = false) {
-    const pseudo = this.generatePseudoMoves(color, capturesOnly);
+  unmakeMove(move, state) {
+    this.turn = state.turn;
+    this.castling = state.castling;
+    this.enPassant = state.enPassant;
+    this.halfMoveClock = state.halfMoveClock;
+    this.fullMoveNumber = state.fullMoveNumber;
+
+    const color = this.turn;
+    const movedPiece = this.board[move.to.r][move.to.c];
+    this.board[move.from.r][move.from.c] = move.promotion
+      ? { color, type: 'p' }
+      : movedPiece;
+    this.board[move.to.r][move.to.c] = state.capturedPiece || null;
+
+    if (move.enPassant) {
+      const capR = color === 'w' ? move.to.r + 1 : move.to.r - 1;
+      this.board[capR][move.to.c] = state.epCapturedPiece || { color: color === 'w' ? 'b' : 'w', type: 'p' };
+    }
+
+    if (move.castle) {
+      const rank = move.from.r;
+      if (move.castle === 'K') {
+        this.board[rank][7] = this.board[rank][5];
+        this.board[rank][5] = null;
+      } else {
+        this.board[rank][0] = this.board[rank][3];
+        this.board[rank][3] = null;
+      }
+    }
+  }
+
+  getLegalMoves(color = this.turn) {
+    const pseudo = this.getPseudoLegalMoves(color);
     const legal = [];
     for (const m of pseudo) {
-      const snap = this.makeMove(m);
-      const illegal = this.inCheck(color);
-      this.restoreState(snap);
-      if (!illegal) legal.push(m);
+      const st = this.makeMove(m);
+      if (!this.inCheck(color)) legal.push(m);
+      this.unmakeMove(m, st);
     }
     return legal;
   }
 
-  hasInsufficientMaterial() {
-    const pieces = [];
+  getVisibleSquares(color) {
+    const vis = new Set();
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const p = this.board[r][c];
-        if (p && p.type !== 'k') pieces.push({ ...p, sqColor: (r + c) % 2 });
+        if (p && p.color === color) vis.add(`${r},${c}`);
       }
     }
-    if (pieces.length === 0) return true; // K vs K
-    if (pieces.length === 1 && (pieces[0].type === 'n' || pieces[0].type === 'b')) return true; // K+B vs K or K+N vs K
-    if (pieces.length === 2 && pieces[0].type === 'b' && pieces[1].type === 'b' && pieces[0].sqColor === pieces[1].sqColor) return true;
+    const moves = this.getPseudoLegalMoves(color);
+    for (const m of moves) {
+      vis.add(`${m.to.r},${m.to.c}`);
+    }
+    return vis;
+  }
+
+  hasInsufficientMaterial() {
+    const minors = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = this.board[r][c];
+        if (!p || p.type === 'k') continue;
+        if (p.type === 'p' || p.type === 'r' || p.type === 'q') return false;
+        minors.push({ color: p.color, type: p.type, sqColor: (r + c) % 2 });
+      }
+    }
+    if (minors.length <= 1) return true;
+    if (minors.length === 2 && minors[0].type === 'b' && minors[1].type === 'b' && minors[0].sqColor === minors[1].sqColor) {
+      return true;
+    }
     return false;
   }
 
-  moveToSan(move, legalMovesBefore) {
+  moveToSan(move, legalMoves = null) {
     if (move.castle === 'K') return 'O-O';
     if (move.castle === 'Q') return 'O-O-O';
 
-    const p = move.piece;
-    const dest = coordsToSq(move.to.r, move.to.c);
-    let san = '';
+    const moves = legalMoves || this.getLegalMoves(this.turn);
+    const pieceChar = move.piece === 'p' ? '' : move.piece.toUpperCase();
+    let disambig = '';
 
-    if (p === 'p') {
-      san += move.captured ? (String.fromCharCode(97 + move.from.c) + 'x' + dest) : dest;
-      if (move.promotion) san += '=' + move.promotion.toUpperCase();
-    } else {
-      san += p.toUpperCase();
-      const others = legalMovesBefore.filter(m =>
-        m.piece === p && m.to.r === move.to.r && m.to.c === move.to.c &&
+    if (move.piece !== 'p') {
+      const sameTo = moves.filter(m =>
+        m.piece === move.piece &&
+        m.to.r === move.to.r && m.to.c === move.to.c &&
         (m.from.r !== move.from.r || m.from.c !== move.from.c)
       );
-      if (others.length > 0) {
-        const sameFile = others.some(o => o.from.c === move.from.c);
-        const sameRank = others.some(o => o.from.r === move.from.r);
-        if (!sameFile) san += String.fromCharCode(97 + move.from.c);
-        else if (!sameRank) san += (8 - move.from.r);
-        else san += coordsToSq(move.from.r, move.from.c);
+      if (sameTo.length > 0) {
+        const sameFile = sameTo.some(m => m.from.c === move.from.c);
+        const sameRank = sameTo.some(m => m.from.r === move.from.r);
+        if (!sameFile) disambig = String.fromCharCode(97 + move.from.c);
+        else if (!sameRank) disambig = String(8 - move.from.r);
+        else disambig = coordsToSq(move.from.r, move.from.c);
       }
-      if (move.captured) san += 'x';
-      san += dest;
+    } else if (move.captured) {
+      disambig = String.fromCharCode(97 + move.from.c);
     }
 
-    const snap = this.makeMove(move);
-    const opp = this.turn;
-    const isCheck = this.inCheck(opp);
-    const oppMoves = this.getLegalMoves(opp);
-    this.restoreState(snap);
+    const capChar = move.captured ? 'x' : '';
+    const dest = coordsToSq(move.to.r, move.to.c);
+    const promChar = move.promotion ? `=${move.promotion.toUpperCase()}` : '';
 
-    if (isCheck) san += oppMoves.length === 0 ? '#' : '+';
-    return san;
+    const st = this.makeMove(move);
+    const opp = this.turn;
+    const check = this.inCheck(opp);
+    let suffix = '';
+    if (check) {
+      const oppMoves = this.getLegalMoves(opp);
+      suffix = oppMoves.length === 0 ? '#' : '+';
+    }
+    this.unmakeMove(move, st);
+
+    return `${pieceChar}${disambig}${capChar}${dest}${promChar}${suffix}`;
   }
 
   evaluate(variant = 'standard') {
-    let mgScore = 0;
-    let egScore = 0;
-    let gamePhase = 0;
+    let mgW = 0, mgB = 0, egW = 0, egB = 0;
+    let phase = 0;
     let wBishops = 0, bBishops = 0;
-    const wPawnFiles = Array(8).fill(0);
-    const bPawnFiles = Array(8).fill(0);
-    let wKingPos = null, bKingPos = null;
 
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const p = this.board[r][c];
         if (!p) continue;
-        gamePhase += PHASE_WEIGHTS[p.type];
-        const pstIdx = p.color === 'w' ? (r * 8 + c) : ((7 - r) * 8 + c);
+        const isW = p.color === 'w';
+        const pr = isW ? r : 7 - r;
+        let pstMg = 0, pstEg = 0;
 
-        const mgVal = PIECE_VALUES_MG[p.type] + (PST_MG[p.type][pstIdx] || 0);
-        const egVal = PIECE_VALUES_EG[p.type] + (PST_EG[p.type][pstIdx] || 0);
-
-        if (p.color === 'w') {
-          mgScore += mgVal;
-          egScore += egVal;
-          if (p.type === 'b') wBishops++;
-          if (p.type === 'p') {
-            wPawnFiles[c]++;
-            const adv = 6 - r;
-            if (adv >= 3) { mgScore += adv * 6; egScore += adv * 14; }
+        if (p.type === 'p') { pstMg = PST_PAWN[pr][c]; pstEg = PST_PAWN[pr][c] * 1.2; }
+        else if (p.type === 'n') { pstMg = PST_KNIGHT[pr][c]; pstEg = PST_KNIGHT[pr][c]; phase += 1; }
+        else if (p.type === 'b') {
+          pstMg = PST_BISHOP[pr][c]; pstEg = PST_BISHOP[pr][c]; phase += 1;
+          if (isW) wBishops++; else bBishops++;
+        }
+        else if (p.type === 'r') { pstMg = PST_ROOK[pr][c]; pstEg = PST_ROOK[pr][c]; phase += 2; }
+        else if (p.type === 'q') { pstMg = PST_QUEEN[pr][c]; pstEg = PST_QUEEN[pr][c]; phase += 4; }
+        else if (p.type === 'k') {
+          pstMg = PST_KING_MG[pr][c];
+          pstEg = PST_KING_EG[pr][c];
+          if (variant === 'koth' && (r === 3 || r === 4) && (c === 3 || c === 4)) {
+            pstMg += 80000; pstEg += 80000;
           }
-          if (p.type === 'k') wKingPos = { r, c };
+        }
+
+        if (isW) {
+          mgW += PIECE_VALUES_MG[p.type] + pstMg;
+          egW += PIECE_VALUES_EG[p.type] + pstEg;
         } else {
-          mgScore -= mgVal;
-          egScore -= egVal;
-          if (p.type === 'b') bBishops++;
-          if (p.type === 'p') {
-            bPawnFiles[c]++;
-            const adv = r - 1;
-            if (adv >= 3) { mgScore -= adv * 6; egScore -= adv * 14; }
-          }
-          if (p.type === 'k') bKingPos = { r, c };
-        }
-
-        if (variant === 'koth' && p.type === 'k') {
-          const distCenter = Math.abs(r - 3.5) + Math.abs(c - 3.5);
-          const hillBonus = Math.round((7 - distCenter) * 65);
-          if (p.color === 'w') { mgScore += hillBonus; egScore += hillBonus; }
-          else { mgScore -= hillBonus; egScore -= hillBonus; }
+          mgB += PIECE_VALUES_MG[p.type] + pstMg;
+          egB += PIECE_VALUES_EG[p.type] + pstEg;
         }
       }
     }
 
-    if (wBishops >= 2) { mgScore += 32; egScore += 48; }
-    if (bBishops >= 2) { mgScore -= 32; egScore -= 48; }
-
-    for (let f = 0; f < 8; f++) {
-      if (wPawnFiles[f] > 1) { mgScore -= (wPawnFiles[f] - 1) * 14; egScore -= (wPawnFiles[f] - 1) * 20; }
-      if (bPawnFiles[f] > 1) { mgScore += (bPawnFiles[f] - 1) * 14; egScore += (bPawnFiles[f] - 1) * 20; }
-      if (wPawnFiles[f] > 0 && (f === 0 || wPawnFiles[f-1] === 0) && (f === 7 || wPawnFiles[f+1] === 0)) {
-        mgScore -= 12; egScore -= 16;
-      }
-      if (bPawnFiles[f] > 0 && (f === 0 || bPawnFiles[f-1] === 0) && (f === 7 || bPawnFiles[f+1] === 0)) {
-        mgScore += 12; egScore += 16;
-      }
-    }
-
-    if (wKingPos && wKingPos.r === 7 && (wKingPos.c >= 5 || wKingPos.c <= 2)) {
-      let shield = 0;
-      for (let dc = -1; dc <= 1; dc++) {
-        const sc = wKingPos.c + dc;
-        if (sc >= 0 && sc < 8 && this.board[6][sc]?.type === 'p' && this.board[6][sc]?.color === 'w') shield += 14;
-      }
-      mgScore += shield;
-    }
-    if (bKingPos && bKingPos.r === 0 && (bKingPos.c >= 5 || bKingPos.c <= 2)) {
-      let shield = 0;
-      for (let dc = -1; dc <= 1; dc++) {
-        const sc = bKingPos.c + dc;
-        if (sc >= 0 && sc < 8 && this.board[1][sc]?.type === 'p' && this.board[1][sc]?.color === 'b') shield += 14;
-      }
-      mgScore -= shield;
-    }
-
-    const mgPhase = Math.min(24, gamePhase);
-    const egPhase = 24 - mgPhase;
-    let total = Math.round((mgScore * mgPhase + egScore * egPhase) / 24);
+    if (wBishops >= 2) { mgW += 35; egW += 50; }
+    if (bBishops >= 2) { mgB += 35; egB += 50; }
 
     if (variant === 'threecheck') {
-      total += (this.checksGiven.w - this.checksGiven.b) * 180;
+      mgW += (this.checksGiven?.w || 0) * 180;
+      mgB += (this.checksGiven?.b || 0) * 180;
+      egW += (this.checksGiven?.w || 0) * 180;
+      egB += (this.checksGiven?.b || 0) * 180;
     }
 
-    return total;
+    const clampedPhase = Math.min(24, phase);
+    const mgScore = mgW - mgB;
+    const egScore = egW - egB;
+    return Math.round((mgScore * clampedPhase + egScore * (24 - clampedPhase)) / 24);
   }
 
-  quiesce(alpha, beta, isMax, variant, qDepth = 0) {
-    if ((this.nodesSearched & 511) === 0 && performance.now() > this.deadline) {
+  orderMoves(moves, ttBestKey = null, ply = 0) {
+    const k1 = this.killers[ply]?.[0];
+    const k2 = this.killers[ply]?.[1];
+    return moves.sort((a, b) => {
+      let sa = 0, sb = 0;
+      const ka = moveKey(a), kb = moveKey(b);
+      if (ttBestKey && ka === ttBestKey) sa += 20000;
+      if (ttBestKey && kb === ttBestKey) sb += 20000;
+      if (a.captured) sa += 1000 + PIECE_VALUES_MG[a.captured] * 10 - PIECE_VALUES_MG[a.piece];
+      if (b.captured) sb += 1000 + PIECE_VALUES_MG[b.captured] * 10 - PIECE_VALUES_MG[b.piece];
+      if (a.promotion) sa += 900;
+      if (b.promotion) sb += 900;
+      if (k1 && ka === k1) sa += 400;
+      if (k1 && kb === k1) sb += 400;
+      if (k2 && ka === k2) sa += 300;
+      if (k2 && kb === k2) sb += 300;
+      return sb - sa;
+    });
+  }
+
+  quiesce(alpha, beta, maximizing, variant, qDepth = 0) {
+    this.nodes++;
+    if ((this.nodes & 511) === 0 && performance.now() > this.deadline) {
       this.searchAborted = true;
       return this.evaluate(variant);
     }
-    this.nodesSearched++;
 
     const standPat = this.evaluate(variant);
-    if (qDepth >= 3) return standPat;
+    if (qDepth >= 4) return standPat;
 
-    if (isMax) {
+    if (maximizing) {
       if (standPat >= beta) return beta;
-      if (alpha < standPat) alpha = standPat;
-
-      const captures = this.getLegalMoves('w', true);
-      captures.sort((a, b) => (PIECE_VALUES_MG[b.captured] - PIECE_VALUES_MG[b.piece]) - (PIECE_VALUES_MG[a.captured] - PIECE_VALUES_MG[a.piece]));
-
+      if (standPat > alpha) alpha = standPat;
+      const captures = this.orderMoves(this.getLegalMoves('w').filter(m => m.captured || m.promotion));
       for (const m of captures) {
-        if (!m.promotion && standPat + PIECE_VALUES_MG[m.captured] + 220 < alpha) continue;
-        const snap = this.makeMove(m);
+        const st = this.makeMove(m);
         const score = this.quiesce(alpha, beta, false, variant, qDepth + 1);
-        this.restoreState(snap);
+        this.unmakeMove(m, st);
         if (this.searchAborted) return alpha;
         if (score >= beta) return beta;
         if (score > alpha) alpha = score;
@@ -2238,16 +2080,12 @@ class ChessEngine {
       return alpha;
     } else {
       if (standPat <= alpha) return alpha;
-      if (beta > standPat) beta = standPat;
-
-      const captures = this.getLegalMoves('b', true);
-      captures.sort((a, b) => (PIECE_VALUES_MG[b.captured] - PIECE_VALUES_MG[b.piece]) - (PIECE_VALUES_MG[a.captured] - PIECE_VALUES_MG[a.piece]));
-
+      if (standPat < beta) beta = standPat;
+      const captures = this.orderMoves(this.getLegalMoves('b').filter(m => m.captured || m.promotion));
       for (const m of captures) {
-        if (!m.promotion && standPat - PIECE_VALUES_MG[m.captured] - 220 > beta) continue;
-        const snap = this.makeMove(m);
+        const st = this.makeMove(m);
         const score = this.quiesce(alpha, beta, true, variant, qDepth + 1);
-        this.restoreState(snap);
+        this.unmakeMove(m, st);
         if (this.searchAborted) return beta;
         if (score <= alpha) return alpha;
         if (score < beta) beta = score;
@@ -2256,264 +2094,166 @@ class ChessEngine {
     }
   }
 
-  orderMoves(moves, ttBestKey, ply) {
-    const k1 = this.killers[ply]?.[0];
-    const k2 = this.killers[ply]?.[1];
-    moves.sort((a, b) => {
-      const ka = moveKey(a), kb = moveKey(b);
-      if (ttBestKey) {
-        if (ka === ttBestKey) return -1;
-        if (kb === ttBestKey) return 1;
-      }
-      let scoreA = 0, scoreB = 0;
-      if (a.captured) scoreA += 10000 + PIECE_VALUES_MG[a.captured] * 10 - PIECE_VALUES_MG[a.piece];
-      if (b.captured) scoreB += 10000 + PIECE_VALUES_MG[b.captured] * 10 - PIECE_VALUES_MG[b.piece];
-      if (a.promotion) scoreA += 9000;
-      if (b.promotion) scoreB += 9000;
-
-      if (!a.captured) {
-        if (k1 && ka === k1) scoreA += 5000;
-        else if (k2 && ka === k2) scoreA += 4000;
-        else scoreA += (this.historyTable[ka] || 0);
-      }
-      if (!b.captured) {
-        if (k1 && kb === k1) scoreB += 5000;
-        else if (k2 && kb === k2) scoreB += 4000;
-        else scoreB += (this.historyTable[kb] || 0);
-      }
-      return scoreB - scoreA;
-    });
-  }
-
-  searchBestMove(maxDepth, variant = 'standard', timeBudgetMs = 250, sanHistory = [], useBook = true) {
-    const color = this.turn;
-    const isMax = color === 'w';
-    const legal = this.getLegalMoves(color);
-    if (legal.length === 0) return { move: null, eval: isMax ? -99999 : 99999, ranked: [] };
-
-    if (useBook && (variant === 'standard' || variant === 'fog') && sanHistory.length <= 10) {
-      const seqKey = sanHistory.map(s => s.replace(/[+#]/g, '')).join(' ');
-      const bookSans = OPENING_BOOK_REPLIES[seqKey];
-      if (bookSans && bookSans.length > 0) {
-        const matchingMoves = [];
-        for (const m of legal) {
-          const san = this.moveToSan(m, legal).replace(/[+#]/g, '');
-          if (bookSans.includes(san)) matchingMoves.push(m);
-        }
-        if (matchingMoves.length > 0) {
-          const chosenBook = matchingMoves[Math.floor(Math.random() * matchingMoves.length)];
-          const snap = this.makeMove(chosenBook);
-          const ev = this.evaluate(variant);
-          this.restoreState(snap);
-          return { move: chosenBook, eval: ev, ranked: [{ move: chosenBook, eval: ev }], fromBook: true };
-        }
-      }
-    }
-
-    if (legal.length === 1) {
-      const snap = this.makeMove(legal[0]);
-      const ev = this.evaluate(variant);
-      this.restoreState(snap);
-      return { move: legal[0], eval: ev, ranked: [{ move: legal[0], eval: ev }] };
-    }
-
-    this.nodesSearched = 0;
-    this.searchAborted = false;
-    this.deadline = performance.now() + Math.min(450, timeBudgetMs);
-
-    let bestMove = legal[0];
-    let bestVal = isMax ? -Infinity : Infinity;
-    let ranked = [];
-
-    for (let currentDepth = 1; currentDepth <= maxDepth; currentDepth++) {
-      if (currentDepth > 1 && performance.now() > this.deadline) break;
-
-      this.orderMoves(legal, moveKey(bestMove), 0);
-
-      let iterBestMove = legal[0];
-      let iterBestVal = isMax ? -Infinity : Infinity;
-      let alpha = -Infinity;
-      let beta = Infinity;
-      const iterRanked = [];
-
-      for (let i = 0; i < legal.length; i++) {
-        const m = legal[i];
-        const snap = this.makeMove(m);
-        let val;
-
-        if (variant === 'koth' && m.piece === 'k' && (m.to.r === 3 || m.to.r === 4) && (m.to.c === 3 || m.to.c === 4)) {
-          val = isMax ? 95000 : -95000;
-        } else if (i === 0) {
-          val = this.pvs(currentDepth - 1, alpha, beta, !isMax, variant, 1, true);
-        } else {
-          if (isMax) {
-            val = this.pvs(currentDepth - 1, alpha, alpha + 1, false, variant, 1, true);
-            if (!this.searchAborted && val > alpha && val < beta) {
-              val = this.pvs(currentDepth - 1, alpha, beta, false, variant, 1, true);
-            }
-          } else {
-            val = this.pvs(currentDepth - 1, beta - 1, beta, true, variant, 1, true);
-            if (!this.searchAborted && val < beta && val > alpha) {
-              val = this.pvs(currentDepth - 1, alpha, beta, true, variant, 1, true);
-            }
-          }
-        }
-        this.restoreState(snap);
-
-        if (this.searchAborted && currentDepth > 1) break;
-
-        iterRanked.push({ move: m, eval: val });
-        if (isMax) {
-          if (val > iterBestVal) { iterBestVal = val; iterBestMove = m; }
-          alpha = Math.max(alpha, iterBestVal);
-        } else {
-          if (val < iterBestVal) { iterBestVal = val; iterBestMove = m; }
-          beta = Math.min(beta, iterBestVal);
-        }
-      }
-
-      if (!this.searchAborted || currentDepth === 1) {
-        bestMove = iterBestMove;
-        bestVal = iterBestVal;
-        ranked = iterRanked;
-      }
-    }
-
-    ranked.sort((a, b) => isMax ? (b.eval - a.eval) : (a.eval - b.eval));
-    return { move: bestMove || legal[0], eval: bestVal, ranked };
-  }
-
-  pvs(depth, alpha, beta, isMax, variant, ply, allowNull) {
-    if ((this.nodesSearched & 511) === 0 && performance.now() > this.deadline) {
+  alphaBeta(depth, alpha, beta, maximizing, variant, ply = 0) {
+    this.nodes++;
+    if ((this.nodes & 511) === 0 && performance.now() > this.deadline) {
       this.searchAborted = true;
       return this.evaluate(variant);
     }
 
-    const zKey = this.computeZobristKey();
-    const ttEntry = this.tt.get(zKey);
-    if (ttEntry && ttEntry.depth >= depth) {
-      if (ttEntry.flag === 'EXACT') return ttEntry.val;
-      if (ttEntry.flag === 'LOWER' && ttEntry.val > alpha) alpha = ttEntry.val;
-      else if (ttEntry.flag === 'UPPER' && ttEntry.val < beta) beta = ttEntry.val;
-      if (alpha >= beta) return ttEntry.val;
+    if (depth <= 0) {
+      return this.quiesce(alpha, beta, maximizing, variant, 0);
     }
 
-    const color = isMax ? 'w' : 'b';
-    const inChk = this.inCheck(color);
-
-    if (inChk && ply < 10) depth++;
-
-    if (depth <= 0) {
-      return this.quiesce(alpha, beta, isMax, variant, 0);
+    const color = maximizing ? 'w' : 'b';
+    const boardKey = this.getBoardKey();
+    const ttEntry = this.tt.get(boardKey);
+    if (ttEntry && ttEntry.depth >= depth) {
+      if (ttEntry.flag === 'EXACT') return ttEntry.score;
+      if (ttEntry.flag === 'LOWER' && ttEntry.score > alpha) alpha = ttEntry.score;
+      else if (ttEntry.flag === 'UPPER' && ttEntry.score < beta) beta = ttEntry.score;
+      if (alpha >= beta) return ttEntry.score;
     }
 
     const legal = this.getLegalMoves(color);
     if (legal.length === 0) {
-      if (inChk) return isMax ? (-90000 + ply * 100) : (90000 - ply * 100);
-      return 0;
+      if (this.inCheck(color)) {
+        return maximizing ? (-90000 + ply * 100) : (90000 - ply * 100);
+      }
+      return 0; // Stalemate
     }
 
-    if (allowNull && !inChk && depth >= 3 && (variant === 'standard' || variant === 'fog')) {
-      const savedTurn = this.turn;
-      const savedEp = this.epSquare;
-      this.turn = isMax ? 'b' : 'w';
-      this.epSquare = null;
-      const R = 2;
-      const nullScore = isMax
-        ? this.pvs(depth - 1 - R, beta - 1, beta, false, variant, ply + 1, false)
-        : this.pvs(depth - 1 - R, alpha, alpha + 1, true, variant, ply + 1, false);
-      this.turn = savedTurn;
-      this.epSquare = savedEp;
-
-      if (this.searchAborted) return this.evaluate(variant);
-      if (isMax && nullScore >= beta) return beta;
-      if (!isMax && nullScore <= alpha) return alpha;
-    }
-
-    this.orderMoves(legal, ttEntry?.bestMoveKey, ply);
-
+    const ordered = this.orderMoves(legal, ttEntry?.bestMoveKey, ply);
     const origAlpha = alpha;
-    const origBeta = beta;
-    let bestVal = isMax ? -Infinity : Infinity;
-    let bestMoveKey = moveKey(legal[0]);
+    let bestScore = maximizing ? -Infinity : Infinity;
+    let bestMoveKey = null;
 
-    for (let i = 0; i < legal.length; i++) {
-      const m = legal[i];
-      const snap = this.makeMove(m);
-      let ev;
+    for (let i = 0; i < ordered.length; i++) {
+      const m = ordered[i];
+      const st = this.makeMove(m);
 
-      const isQuiet = !m.captured && !m.promotion && !inChk;
+      // Late Move Reductions (LMR) for quiet late moves
       let reduction = 0;
-      if (depth >= 3 && i >= 4 && isQuiet) {
-        reduction = i >= 10 ? 2 : 1;
+      if (depth >= 3 && i >= 4 && !m.captured && !m.promotion && !this.inCheck(this.turn)) {
+        reduction = 1;
       }
 
+      let score;
       if (i === 0) {
-        ev = this.pvs(depth - 1, alpha, beta, !isMax, variant, ply + 1, true);
+        score = this.alphaBeta(depth - 1, alpha, beta, !maximizing, variant, ply + 1);
       } else {
-        if (isMax) {
-          ev = this.pvs(depth - 1 - reduction, alpha, alpha + 1, false, variant, ply + 1, true);
-          if (!this.searchAborted && reduction > 0 && ev > alpha) {
-            ev = this.pvs(depth - 1, alpha, alpha + 1, false, variant, ply + 1, true);
-          }
-          if (!this.searchAborted && ev > alpha && ev < beta) {
-            ev = this.pvs(depth - 1, alpha, beta, false, variant, ply + 1, true);
+        // Principal Variation Search (PVS) null-window probe
+        if (maximizing) {
+          score = this.alphaBeta(depth - 1 - reduction, alpha, alpha + 1, false, variant, ply + 1);
+          if (score > alpha && score < beta) {
+            score = this.alphaBeta(depth - 1, alpha, beta, false, variant, ply + 1);
           }
         } else {
-          ev = this.pvs(depth - 1 - reduction, beta - 1, beta, true, variant, ply + 1, true);
-          if (!this.searchAborted && reduction > 0 && ev < beta) {
-            ev = this.pvs(depth - 1, beta - 1, beta, true, variant, ply + 1, true);
-          }
-          if (!this.searchAborted && ev < beta && ev > alpha) {
-            ev = this.pvs(depth - 1, alpha, beta, true, variant, ply + 1, true);
+          score = this.alphaBeta(depth - 1 - reduction, beta - 1, beta, true, variant, ply + 1);
+          if (score < beta && score > alpha) {
+            score = this.alphaBeta(depth - 1, alpha, beta, true, variant, ply + 1);
           }
         }
       }
 
-      this.restoreState(snap);
-      if (this.searchAborted) return bestVal === Infinity || bestVal === -Infinity ? this.evaluate(variant) : bestVal;
+      this.unmakeMove(m, st);
+      if (this.searchAborted) return bestScore === (maximizing ? -Infinity : Infinity) ? this.evaluate(variant) : bestScore;
 
-      if (isMax) {
-        if (ev > bestVal) { bestVal = ev; bestMoveKey = moveKey(m); }
-        alpha = Math.max(alpha, ev);
+      if (maximizing) {
+        if (score > bestScore) { bestScore = score; bestMoveKey = moveKey(m); }
+        if (score > alpha) alpha = score;
       } else {
-        if (ev < bestVal) { bestVal = ev; bestMoveKey = moveKey(m); }
-        beta = Math.min(beta, ev);
+        if (score < bestScore) { bestScore = score; bestMoveKey = moveKey(m); }
+        if (score < beta) beta = score;
       }
 
-      if (beta <= alpha) {
+      if (alpha >= beta) {
         if (!m.captured && this.killers[ply]) {
-          const mk = moveKey(m);
-          if (this.killers[ply][0] !== mk) {
-            this.killers[ply][1] = this.killers[ply][0];
-            this.killers[ply][0] = mk;
-          }
-          this.historyTable[mk] = (this.historyTable[mk] || 0) + depth * depth;
+          this.killers[ply][1] = this.killers[ply][0];
+          this.killers[ply][0] = moveKey(m);
         }
         break;
       }
     }
 
-    if (this.tt.size < 45000 && !this.searchAborted) {
+    if (this.tt.size < 25000) {
       let flag = 'EXACT';
-      if (bestVal <= origAlpha) flag = 'UPPER';
-      else if (bestVal >= origBeta) flag = 'LOWER';
-      this.tt.set(zKey, { depth, val: bestVal, flag, bestMoveKey });
+      if (bestScore <= origAlpha) flag = 'UPPER';
+      else if (bestScore >= beta) flag = 'LOWER';
+      this.tt.set(boardKey, { depth, score: bestScore, flag, bestMoveKey });
     }
 
-    return bestVal;
+    return bestScore;
+  }
+
+  searchBestMove(maxDepth = 3, variant = 'standard', budgetMs = 200, sanHistory = [], useBook = true) {
+    const color = this.turn;
+    const legal = this.getLegalMoves(color);
+    if (legal.length === 0) return { move: null, eval: 0, ranked: [], fromBook: false };
+
+    // Opening Book lookup during first 10 plies
+    if (useBook && sanHistory.length < 10 && variant === 'standard') {
+      const cleanHist = sanHistory.map(s => s.replace(/[+#]/g, ''));
+      const candidates = [];
+      for (const op of OPENINGS_DB) {
+        if (op.moves.length > cleanHist.length) {
+          let match = true;
+          for (let i = 0; i < cleanHist.length; i++) {
+            if (op.moves[i] !== cleanHist[i]) { match = false; break; }
+          }
+          if (match) candidates.push(op.moves[cleanHist.length]);
+        }
+      }
+      if (candidates.length > 0) {
+        const chosenBookSan = candidates[Math.floor(Math.random() * candidates.length)];
+        const bookMove = legal.find(m => this.moveToSan(m, legal).replace(/[+#]/g, '') === chosenBookSan);
+        if (bookMove) {
+          return { move: bookMove, eval: this.evaluate(variant), ranked: [{ move: bookMove, eval: this.evaluate(variant) }], fromBook: true };
+        }
+      }
+    }
+
+    this.nodes = 0;
+    this.searchAborted = false;
+    this.deadline = performance.now() + budgetMs;
+
+    const maximizing = color === 'w';
+    let ranked = legal.map(m => ({ move: m, eval: 0 }));
+
+    // Iterative Deepening from depth 1 up to maxDepth within time budget
+    for (let d = 1; d <= maxDepth; d++) {
+      const currentScores = [];
+      for (const item of ranked) {
+        const st = this.makeMove(item.move);
+        const sc = this.alphaBeta(d - 1, -100000, 100000, !maximizing, variant, 1);
+        this.unmakeMove(item.move, st);
+        if (this.searchAborted) break;
+        currentScores.push({ move: item.move, eval: sc });
+      }
+      if (this.searchAborted && currentScores.length < ranked.length) break;
+      currentScores.sort((a, b) => maximizing ? (b.eval - a.eval) : (a.eval - b.eval));
+      ranked = currentScores;
+      if (Math.abs(ranked[0].eval) >= 85000 || performance.now() > this.deadline) break;
+    }
+
+    return {
+      move: ranked[0].move,
+      eval: ranked[0].eval,
+      ranked,
+      fromBook: false
+    };
   }
 }
 
 // ----------------------------------------------------------------------------
-// 9. WIN-PROBABILITY CONVERTER & STRICT 9-TIER MOVE CLASSIFIER
+// 9. WIN-PROBABILITY CONVERTER & STRICT 10-TIER MOVE CLASSIFIER (WITH LEGENDARY)
 // ----------------------------------------------------------------------------
 function cpToWinPercent(cp) {
   const clamped = Math.max(-1500, Math.min(1500, cp));
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamped)) - 1);
 }
 
-function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAfterCp, secondBestCp, moveIndex, matchedOpening) {
+function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAfterCp, secondBestCp, moveIndex, matchedOpening, evalBeforeCp = 0) {
   if (moveIndex < 10 && matchedOpening && matchedOpening.moves.length === moveIndex + 1) {
     return {
       key: 'book', code: '📖', label: 'Book Move',
@@ -2522,6 +2262,7 @@ function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAft
     };
   }
 
+  const beforeWinPct = color === 'w' ? cpToWinPercent(evalBeforeCp) : (100 - cpToWinPercent(evalBeforeCp));
   const bestWinPct = color === 'w' ? cpToWinPercent(bestEvalCp) : (100 - cpToWinPercent(bestEvalCp));
   const actualWinPct = color === 'w' ? cpToWinPercent(actualAfterCp) : (100 - cpToWinPercent(actualAfterCp));
   const secondWinPct = secondBestCp !== null
@@ -2530,6 +2271,7 @@ function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAft
 
   const winLoss = Math.max(0, bestWinPct - actualWinPct);
   const gapToSecond = bestWinPct - secondWinPct;
+  const winGainFromBefore = actualWinPct - beforeWinPct;
   const matchedTopMove = bestMoveObj && moveKey(move) === moveKey(bestMoveObj);
 
   if (winLoss > 26.0) {
@@ -2561,10 +2303,21 @@ function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAft
     };
   }
 
-  if ((matchedTopMove || winLoss <= 0.4) && gapToSecond >= 14.0 && moveIndex >= 7) {
+  // LEGENDARY TIER (⚡): Game-flipping genius move (+16% Win% surge or forced mate find in a sharp/balanced position where second-best lags far behind)
+  const isForcedMateStrike = Math.abs(actualAfterCp) >= 85000 && Math.abs(evalBeforeCp) < 80000;
+  const isSacOrQuietGenius = (move.captured && PIECE_VALUES_MG[move.piece] > PIECE_VALUES_MG[move.captured]) || (!move.captured && (san.includes('+') || gapToSecond >= 16.0));
+  if ((matchedTopMove || winLoss <= 0.3) && moveIndex >= 6 && (isForcedMateStrike || (gapToSecond >= 16.5 && (winGainFromBefore >= 12.0 || isSacOrQuietGenius)))) {
+    return {
+      key: 'legendary', code: '⚡', label: 'Legendary',
+      colorClass: 'text-fuchsia-300', pillClass: 'bg-gradient-to-r from-purple-600/40 to-amber-500/30 text-fuchsia-200 border border-fuchsia-400/50',
+      accuracy: 100, winLoss
+    };
+  }
+
+  if ((matchedTopMove || winLoss <= 0.4) && gapToSecond >= 13.5 && moveIndex >= 7) {
     return {
       key: 'gm', code: '👑', label: 'Grandmaster',
-      colorClass: 'text-purple-400', pillClass: 'bg-purple-500/25 text-purple-300',
+      colorClass: 'text-amber-400', pillClass: 'bg-amber-500/25 text-amber-300',
       accuracy: 100, winLoss
     };
   }
@@ -3384,6 +3137,30 @@ function renderBoard() {
         sqDiv.appendChild(pieceWrapper);
       }
 
+      // Render Move Classification Corner Badge on the destination square of the viewed move
+      const viewedEntry = (gameState.viewIndex >= 0 && gameState.viewIndex < gameState.history.length)
+        ? gameState.history[gameState.viewIndex]
+        : null;
+      if (!isFogged && viewedEntry && viewedEntry.move.to.r === r && viewedEntry.move.to.c === c && viewedEntry.classification) {
+        const cls = viewedEntry.classification;
+        const badge = document.createElement('div');
+        const bgMap = {
+          legendary: 'badge-legendary',
+          gm: 'bg-amber-500 text-neutral-950',
+          brilliant: 'bg-cyan-400 text-neutral-950',
+          great: 'bg-blue-500 text-white',
+          best: 'bg-[#81b64c] text-white',
+          book: 'bg-amber-700 text-amber-100',
+          inaccurate: 'bg-yellow-400 text-neutral-950',
+          mistake: 'bg-orange-500 text-white',
+          blunder: 'bg-red-600 text-white',
+          costly: 'bg-rose-800 text-white'
+        };
+        badge.className = `move-badge-corner badge-pop ${bgMap[cls.key] || 'bg-neutral-700 text-white'}`;
+        badge.textContent = cls.code;
+        sqDiv.appendChild(badge);
+      }
+
       // Render legal target dots (player's turn) or purple premove dots (opponent's turn / Plan Mode)
       if (isCurrentTurnPlayer()) {
         const legalTarget = gameState.legalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
@@ -3535,12 +3312,16 @@ function executeMove(move, isPlayer) {
   }
 
   const classification = classifyMoveStrict(
-    move, san, moverColor, bestRefMove, bestRefEval, evalAfter, secondBestEval, moveIndex, matchedOpening
+    move, san, moverColor, bestRefMove, bestRefEval, evalAfter, secondBestEval, moveIndex, matchedOpening, evalBefore
   );
 
   if (isPlayer) {
     const u = getActiveUser();
-    if (classification.key === 'gm') {
+    if (classification.key === 'legendary') {
+      u.coins += 25; u.xp += 40;
+      unlockAchievement('legendary_god');
+      showToast('⚡', 'LEGENDARY MOVE (+25 🪙)', `Unbelievable! ${san} unleashed a game-defining strike!`);
+    } else if (classification.key === 'gm') {
       u.coins += 15; u.xp += 25;
       unlockAchievement('gm_move');
       showToast('👑', 'Grandmaster Move (+15 🪙)', `You found ${san}—the sole top engine move!`);
@@ -3555,9 +3336,14 @@ function executeMove(move, isPlayer) {
     saveAccounts();
   }
 
-  if (classification.key === 'gm' || classification.key === 'brilliant') {
+  if (classification.key === 'legendary') {
+    sfx.play('legendary');
+    triggerBoardShake();
+    spawnParticles(move.to.r, move.to.c, '#e879f9');
+    spawnParticles(move.to.r, move.to.c, '#facc15');
+  } else if (classification.key === 'gm' || classification.key === 'brilliant') {
     sfx.play('brilliant');
-    spawnParticles(move.to.r, move.to.c, classification.key === 'gm' ? '#c084fc' : '#22d3ee');
+    spawnParticles(move.to.r, move.to.c, classification.key === 'gm' ? '#f59e0b' : '#22d3ee');
   } else if (givesCheck) {
     sfx.play('check');
     triggerBoardShake();
@@ -3585,6 +3371,7 @@ function executeMove(move, isPlayer) {
   updateEvalBar(evalAfter);
   updateCapturedPieces();
   updateVariantBadges();
+  updateStrategyAndCheckmateRadar();
   renderMoveList();
   renderBoard();
 
@@ -3595,7 +3382,8 @@ function executeMove(move, isPlayer) {
   if (engine.turn !== gameState.playerColor && !gameState.isGameOver) {
     triggerAiMove();
   } else if (engine.turn === gameState.playerColor && !gameState.isGameOver && gameState.premoveQueue.length > 0 && !gameState.planMode) {
-    setTimeout(() => processNextPremove(), 110);
+    const premoveDelay = gameState.timeControl.initial <= 60 ? 15 : 95;
+    setTimeout(() => processNextPremove(), premoveDelay);
   }
 }
 
@@ -3613,12 +3401,220 @@ function detectOpening(sanSequence) {
   return bestMatch;
 }
 
+// ----------------------------------------------------------------------------
+// 16B. IN-DEPTH STRATEGY, OPENING & CHECKMATE PATTERN RADAR
+// ----------------------------------------------------------------------------
+function analyzeStrategicState() {
+  const pColor = gameState.playerColor;
+  const eColor = pColor === 'w' ? 'b' : 'w';
+  const eKing = engine.findKing(eColor);
+  const pKing = engine.findKing(pColor);
+  const movesCount = gameState.history.length;
+  const phase = movesCount < 14 ? 'Opening Phase' : (movesCount < 42 ? 'Middlegame Battle' : 'Endgame Conversion');
+
+  // Collect player & enemy piece positions
+  const pPieces = { p: [], n: [], b: [], r: [], q: [], k: [] };
+  const ePieces = { p: [], n: [], b: [], r: [], q: [], k: [] };
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const piece = engine.board[r][c];
+      if (!piece) continue;
+      if (piece.color === pColor) pPieces[piece.type].push({ r, c });
+      else ePieces[piece.type].push({ r, c });
+    }
+  }
+
+  // 1. Detect Checkmate Patterns You're Building Toward
+  const candidates = [];
+  if (eKing) {
+    const backRank = eColor === 'b' ? 0 : 7;
+    const shieldRank = eColor === 'b' ? 1 : 6;
+    const fFile = 5, gFile = 6, hFile = 7;
+
+    // A. Scholar's / f7-f2 Battery Mate
+    const fTargetR = eColor === 'b' ? 1 : 6;
+    const fTargetC = 5;
+    const attacksF = engine.isSquareAttacked(fTargetR, fTargetC, pColor);
+    const hasBishopDiag = pPieces.b.some(b => Math.abs(b.r - fTargetR) === Math.abs(b.c - fTargetC));
+    const hasQueenPressure = pPieces.q.some(q => q.c === fTargetC || Math.abs(q.r - fTargetR) === Math.abs(q.c - fTargetC));
+    if (movesCount <= 16 && (attacksF || (hasBishopDiag && hasQueenPressure))) {
+      candidates.push({
+        score: (attacksF && hasBishopDiag && hasQueenPressure) ? 92 : 68,
+        name: eColor === 'b' ? "Scholar's / f7 Battery Mate" : "f2 Weak-Square Battery Mate",
+        desc: `Queen & Bishop are lining up on ${eColor === 'b' ? 'f7' : 'f2'} right next to the enemy King!`
+      });
+    }
+
+    // B. Back-Rank Mate Net
+    let trappedPawns = 0;
+    for (const dc of [-1, 0, 1]) {
+      const sc = eKing.c + dc;
+      if (sc >= 0 && sc < 8 && engine.board[shieldRank]?.[sc]?.color === eColor && engine.board[shieldRank]?.[sc]?.type === 'p') {
+        trappedPawns++;
+      }
+    }
+    const heavyPieces = pPieces.r.length + pPieces.q.length;
+    if (eKing.r === backRank && trappedPawns >= 2 && heavyPieces >= 1) {
+      const rookOnOpenFile = pPieces.r.some(rk => {
+        for (let rr = Math.min(rk.r, backRank) + 1; rr < Math.max(rk.r, backRank); rr++) {
+          if (engine.board[rr][rk.c]) return false;
+        }
+        return true;
+      });
+      candidates.push({
+        score: rookOnOpenFile ? 88 : 65,
+        name: "Back-Rank Corridor Mate",
+        desc: `Enemy King is boxed in on the ${eColor === 'b' ? '8th' : '1st'} rank behind ${trappedPawns} pawns—invade with a Rook or Queen!`
+      });
+    }
+
+    // C. Smothered Mate Setup (Knight + Queen near boxed-in corner King)
+    const knightNearKing = pPieces.n.some(n => Math.hypot(n.r - eKing.r, n.c - eKing.c) <= 3.2);
+    if (knightNearKing && (eKing.c >= 6 || eKing.c <= 1) && eKing.r === backRank && trappedPawns >= 2) {
+      candidates.push({
+        score: pPieces.q.length > 0 ? 84 : 62,
+        name: "Smothered Mate Net (Knight + Queen)",
+        desc: `Your Knight is within striking distance of ${eColor === 'b' ? 'f7/g6' : 'f2/g3'} while the enemy King is hemmed in!`
+      });
+    }
+
+    // D. Arabian Mate (Rook + Knight cornering King)
+    if (knightNearKing && pPieces.r.length > 0 && (eKing.c === 7 || eKing.c === 0) && (eKing.r === 0 || eKing.r === 7)) {
+      candidates.push({
+        score: 82,
+        name: "Arabian Mate (Rook + Knight)",
+        desc: `Rook and Knight are teaming up against the cornered King—use the Knight to guard the Rook's mating square!`
+      });
+    }
+
+    // E. Boden's / Two-Bishops Criss-Cross Mate
+    if (pPieces.b.length >= 2) {
+      const bishopsAiming = pPieces.b.filter(b => Math.abs(b.r - eKing.r) + Math.abs(b.c - eKing.c) <= 8).length;
+      if (bishopsAiming >= 2) {
+        candidates.push({
+          score: 74,
+          name: "Boden's Two-Bishops Crossfire",
+          desc: "Your Bishop pair slashes across adjacent diagonals toward the enemy King's shelter."
+        });
+      }
+    }
+
+    // F. Queen + Knight Contact Mate ("Kiss of Death")
+    if (pPieces.q.length > 0 && knightNearKing) {
+      const qDist = Math.min(...pPieces.q.map(q => Math.hypot(q.r - eKing.r, q.c - eKing.c)));
+      if (qDist <= 3.6) {
+        candidates.push({
+          score: 80,
+          name: "Queen & Knight Contact Mate",
+          desc: "Your Knight covers the escape squares so your Queen can step right next to the enemy King!"
+        });
+      }
+    }
+
+    // G. Two-Rooks / Queen+Rook Ladder Mate (Endgame)
+    if (heavyPieces >= 2 && Object.values(ePieces).flat().length <= 6) {
+      candidates.push({
+        score: 86,
+        name: "Rolling Ladder Mate",
+        desc: "Alternate your heavy pieces rank-by-rank (or file-by-file) to herd the lone King to the board edge."
+      });
+    }
+
+    // H. King + Queen Endgame Box Mate
+    if (pPieces.q.length >= 1 && Object.values(ePieces).flat().length <= 3 && pKing) {
+      candidates.push({
+        score: 85,
+        name: "Queen & King Box Mate",
+        desc: "Shrink the Queen's L-shaped box around the enemy King, then bring your own King in to support the final kiss!"
+      });
+    }
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const topMate = candidates[0] || {
+    score: 35,
+    name: "Central Control & King Safety",
+    desc: "Build a piece battery toward the enemy King's castled side to crystallize a checkmate pattern."
+  };
+
+  // 2. Detect Active Tactical & Positional Motifs
+  const motifs = [];
+  if (engine.inCheck(eColor)) motifs.push({ icon: '⚡', label: 'Enemy King in Check!', cls: 'bg-red-500/20 border-red-500/50 text-red-300' });
+
+  // Detect Knight Forks
+  for (const n of pPieces.n) {
+    let highTargets = 0;
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const nr = n.r + dr, nc = n.c + dc;
+      const t = engine.board[nr]?.[nc];
+      if (t && t.color === eColor && (t.type === 'k' || t.type === 'q' || t.type === 'r')) highTargets++;
+    }
+    if (highTargets >= 2) {
+      motifs.push({ icon: '🍴', label: 'Active Knight Fork!', cls: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' });
+      break;
+    }
+  }
+
+  // Detect Bishop Pair
+  if (pPieces.b.length >= 2) {
+    motifs.push({ icon: '🏹', label: 'Bishop Pair Advantage', cls: 'bg-[#81b64c]/20 border-[#81b64c]/40 text-[#95cc5c]' });
+  }
+
+  // Detect Advanced Passed / Central Pawns
+  const advancedPawns = pPieces.p.filter(p => (pColor === 'w' ? p.r <= 3 : p.r >= 4));
+  if (advancedPawns.length > 0) {
+    motifs.push({ icon: '♟️', label: `${advancedPawns.length} Advanced Pawn${advancedPawns.length > 1 ? 's' : ''}`, cls: 'bg-amber-500/20 border-amber-500/40 text-amber-300' });
+  }
+
+  // Detect Open File Rook
+  const activeRooks = pPieces.r.filter(rk => (pColor === 'w' ? rk.r <= 2 : rk.r >= 5));
+  if (activeRooks.length > 0) {
+    motifs.push({ icon: '🗼', label: '7th-Rank Rook Invasion', cls: 'bg-purple-500/20 border-purple-500/40 text-purple-300' });
+  }
+
+  if (motifs.length === 0) {
+    motifs.push({ icon: '🛡️', label: 'Solid Piece Coordination', cls: 'bg-[#211f1c] border-[#3e3c38] text-neutral-300' });
+  }
+
+  return { phase, topMate, motifs };
+}
+
+function updateStrategyAndCheckmateRadar() {
+  const op = gameState.currentOpening;
+  const info = analyzeStrategicState();
+
+  const phaseEl = document.getElementById('radarPhaseTag');
+  if (phaseEl) phaseEl.textContent = info.phase;
+
+  const ecoEl = document.getElementById('radarEcoTag');
+  const opTitleEl = document.getElementById('radarOpeningTitle');
+  const opPlanEl = document.getElementById('radarOpeningPlan');
+  if (ecoEl) ecoEl.textContent = `${op.eco} • ${op.family || 'Theory'}`;
+  if (opTitleEl) opTitleEl.textContent = op.name;
+  if (opPlanEl) opPlanEl.textContent = (op.plan && op.plan.length > 0) ? `Plan: ${op.plan.join(' → ')}` : op.strategy;
+
+  const mateConfEl = document.getElementById('radarMateConfidence');
+  const mateNameEl = document.getElementById('radarMateName');
+  const mateDescEl = document.getElementById('radarMateDesc');
+  if (mateConfEl) mateConfEl.textContent = `${info.topMate.score}% Net Match`;
+  if (mateNameEl) mateNameEl.textContent = info.topMate.name;
+  if (mateDescEl) mateDescEl.textContent = info.topMate.desc;
+
+  const motifsEl = document.getElementById('radarMotifsList');
+  if (motifsEl) {
+    motifsEl.innerHTML = info.motifs.map(m => `
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${m.cls}">${m.icon} ${m.label}</span>
+    `).join('');
+  }
+}
+
 function generateDynamicCommentary(move, san, moverColor, classification, givesCheck, bestSan) {
   const isPlayerMove = moverColor === gameState.playerColor;
   const bot = gameState.bot;
 
   if (isPlayerMove) {
-    if (classification.key === 'gm') setCoachCommentary(bot.name, bot.avatar, `"GRANDMASTER MOVE!! ${san} was the only move to maintain full control!"`, classification);
+    if (classification.key === 'legendary') setCoachCommentary(bot.name, bot.avatar, `"⚡ LEGENDARY MOVE!! ${san} is an earth-shattering masterstroke that completely flips the board!"`, classification);
+    else if (classification.key === 'gm') setCoachCommentary(bot.name, bot.avatar, `"GRANDMASTER MOVE!! ${san} was the only move to maintain full control!"`, classification);
     else if (classification.key === 'brilliant') setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.brilliant}"`, classification);
     else if (classification.key === 'costly') setCoachCommentary('Coach Chessy', '💀', `"Game-Costing Move! ${san} dropped ${classification.winLoss.toFixed(0)}% win probability. ${bestSan} was much safer!"`, classification);
     else if (classification.key === 'blunder') setCoachCommentary('Coach Chessy', '🎓', `"Blunder! ${san} allows a major counter-strike. Better was ${bestSan}."`, classification);
@@ -3662,11 +3658,17 @@ function triggerAiMove() {
       const legal = engine.getLegalMoves(engine.turn);
       if (legal.length === 0) return;
 
+      // Superfast Bullet / Low-Time Turbo Mode: keep search depth brisk when clocks are fast
+      const isBulletMode = gameState.timeControl.initial > 0 && gameState.timeControl.initial <= 60;
+      const isEmergencyClock = gameState.timeControl.initial > 0 && gameState.clocks[engine.turn] <= 12;
+      const effectiveDepth = isEmergencyClock ? Math.min(2, bot.depth) : (isBulletMode ? Math.min(3, bot.depth) : bot.depth);
+      const effectiveBudget = isEmergencyClock ? 75 : (isBulletMode ? Math.min(130, bot.timeMs) : bot.timeMs);
+
       if (Math.random() < bot.blunderRate) {
         chosenMove = legal[Math.floor(Math.random() * legal.length)];
       } else {
         const sanHist = gameState.history.map(h => h.san);
-        const result = engine.searchBestMove(bot.depth, gameState.variant, bot.timeMs, sanHist, bot.useBook);
+        const result = engine.searchBestMove(effectiveDepth, gameState.variant, effectiveBudget, sanHist, bot.useBook);
         if (!result.fromBook && result.ranked && result.ranked.length > 1 && bot.rating < 1800 && Math.random() < 0.2) {
           const diff = Math.abs(result.ranked[0].eval - result.ranked[1].eval);
           chosenMove = diff < 50 ? result.ranked[1].move : result.move;
@@ -4320,8 +4322,10 @@ function startClockLoop() {
   gameState.clockTimer = setInterval(() => {
     if (gameState.isGameOver || gameState.timeControl.initial === 0) return;
     const active = engine.turn;
-    gameState.clocks[active] = Math.max(0, gameState.clocks[active] - 1);
-    if (gameState.clocks[active] <= 10 && gameState.clocks[active] > 0 && active === gameState.playerColor) {
+    const prevWholeSec = Math.ceil(gameState.clocks[active]);
+    gameState.clocks[active] = Math.max(0, +(gameState.clocks[active] - 0.1).toFixed(1));
+    const currWholeSec = Math.ceil(gameState.clocks[active]);
+    if (currWholeSec !== prevWholeSec && currWholeSec <= 10 && currWholeSec > 0 && active === gameState.playerColor) {
       sfx.play('tick');
     }
     updateClockDisplays();
@@ -4329,13 +4333,20 @@ function startClockLoop() {
       const winner = active === 'w' ? 'b' : 'w';
       endGame(winner, `${winner === 'w' ? 'White' : 'Black'} Wins on Time!`, 'Opponent flagged');
     }
-  }, 1000);
+  }, 100);
 }
 
 function formatClock(sec) {
   if (gameState.timeControl.initial === 0) return '∞';
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const clamped = Math.max(0, sec);
+  if (clamped < 15) {
+    const whole = Math.floor(clamped);
+    const tenths = Math.floor((clamped - whole) * 10);
+    return `0:${whole < 10 ? '0' : ''}${whole}.${tenths}`;
+  }
+  const totalWhole = Math.ceil(clamped);
+  const m = Math.floor(totalWhole / 60);
+  const s = totalWhole % 60;
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
@@ -4603,7 +4614,9 @@ function updatePlayerHeaders() {
   }
 
   const variantLabels = { standard: 'Standard (Rated)', chess960: 'Chess960', koth: 'King of the Hill', threecheck: 'Three-Check', fog: 'Fog of War', queenodds: 'Boss Odds', puzzles: 'Tactical Puzzles' };
-  const timeStr = gameState.timeControl.initial === 0 ? '∞' : `${gameState.timeControl.initial / 60}+${gameState.timeControl.increment}`;
+  const initMin = gameState.timeControl.initial === 30 ? '0.5' : (gameState.timeControl.initial / 60);
+  const speedTag = gameState.timeControl.initial === 30 ? '⚡ Ultrabullet' : (gameState.timeControl.initial === 60 ? '🔥 Bullet' : '');
+  const timeStr = gameState.timeControl.initial === 0 ? '∞' : `${speedTag ? speedTag + ' ' : ''}${initMin}+${gameState.timeControl.increment}`;
   document.getElementById('gameModePill').textContent = `${variantLabels[gameState.variant]} • ${timeStr}`;
   updateVariantBadges();
 }
