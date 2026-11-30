@@ -32,17 +32,21 @@
 
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Board Themes */
-    .theme-green  { --sq-light: #ebecd0; --sq-dark: #779556; --sq-highlight: rgba(245, 246, 130, 0.76); }
-    .theme-walnut { --sq-light: #f0d9b5; --sq-dark: #b58863; --sq-highlight: rgba(255, 224, 102, 0.72); }
-    .theme-blue   { --sq-light: #dee3e6; --sq-dark: #8ca2ad; --sq-highlight: rgba(123, 199, 255, 0.68); }
-    .theme-cyber  { --sq-light: #353b48; --sq-dark: #1e272e; --sq-highlight: rgba(0, 210, 211, 0.55); }
-    .theme-pink   { --sq-light: #f7e4ec; --sq-dark: #c97b9c; --sq-highlight: rgba(255, 235, 59, 0.72); }
+    /* Board Themes (Including Unlockable Shop Themes) */
+    .theme-green    { --sq-light: #ebecd0; --sq-dark: #779556; --sq-highlight: rgba(245, 246, 130, 0.76); }
+    .theme-walnut   { --sq-light: #f0d9b5; --sq-dark: #b58863; --sq-highlight: rgba(255, 224, 102, 0.72); }
+    .theme-blue     { --sq-light: #dee3e6; --sq-dark: #8ca2ad; --sq-highlight: rgba(123, 199, 255, 0.68); }
+    .theme-cyber    { --sq-light: #353b48; --sq-dark: #1e272e; --sq-highlight: rgba(0, 210, 211, 0.55); }
+    .theme-pink     { --sq-light: #f7e4ec; --sq-dark: #c97b9c; --sq-highlight: rgba(255, 235, 59, 0.72); }
+    .theme-emerald  { --sq-light: #d1fae5; --sq-dark: #059669; --sq-highlight: rgba(253, 224, 71, 0.72); }
+    .theme-royal    { --sq-light: #ede9fe; --sq-dark: #6d28d9; --sq-highlight: rgba(250, 204, 21, 0.72); }
+    .theme-obsidian { --sq-light: #52525b; --sq-dark: #18181b; --sq-highlight: rgba(245, 158, 11, 0.65); }
 
     /* Piece Style Filters */
-    .pieces-neo .piece-svg { filter: drop-shadow(0 2px 2.5px rgba(0,0,0,0.38)); }
-    .pieces-glass .piece-svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)) saturate(1.25) contrast(1.05); opacity: 0.94; }
-    .pieces-retro .piece-svg { filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.55)) contrast(1.15); }
+    .pieces-neo .piece-svg   { filter: drop-shadow(0 2px 2.5px rgba(0,0,0,0.38)); }
+    .pieces-glass .piece-svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)) saturate(1.28) contrast(1.06); opacity: 0.94; }
+    .pieces-retro .piece-svg { filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.65)) contrast(1.18); }
+    .pieces-gold .piece-svg  { filter: drop-shadow(0 2px 5px rgba(245,158,11,0.55)) sepia(0.35) saturate(1.5); }
 
     .board-grid {
       display: grid;
@@ -111,7 +115,6 @@
       transform: scale(1.06);
     }
 
-    /* Legal move indicators */
     .legal-dot {
       width: 31%;
       height: 31%;
@@ -120,7 +123,7 @@
       z-index: 4;
       pointer-events: none;
     }
-    .theme-cyber .legal-dot { background: rgba(255, 255, 255, 0.28); }
+    .theme-cyber .legal-dot, .theme-obsidian .legal-dot { background: rgba(255, 255, 255, 0.28); }
 
     .legal-capture {
       position: absolute;
@@ -130,9 +133,8 @@
       z-index: 4;
       pointer-events: none;
     }
-    .theme-cyber .legal-capture { border-color: rgba(255, 255, 255, 0.32); }
+    .theme-cyber .legal-capture, .theme-obsidian .legal-capture { border-color: rgba(255, 255, 255, 0.32); }
 
-    /* Chess.com signature 3D green button */
     .btn-chess-green {
       background-color: var(--accent);
       box-shadow: 0 4px 0 var(--accent-shadow);
@@ -147,7 +149,6 @@
       box-shadow: 0 1px 0 var(--accent-shadow);
     }
 
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #211f1c; }
     ::-webkit-scrollbar-thumb { background: #474541; border-radius: 9999px; }
@@ -195,13 +196,13 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Achievement Toast Container -->
+  <!-- Achievement / Reward Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Navbar -->
   <header class="bg-[#211f1c] border-b border-[#383632] px-3 sm:px-5 py-2.5 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-[#81b64c] flex items-center justify-center shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-[#81b64c] flex items-center justify-center shadow-md shrink-0">
         <svg viewBox="0 0 45 45" class="w-7 h-7">
           <path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.2" stroke-linejoin="round"/>
@@ -211,63 +212,65 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="font-extrabold text-xl tracking-tight text-white">Chessy</span>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#81b64c]/20 text-[#95cc5c] border border-[#81b64c]/30">Pro Coach</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#81b64c]/20 text-[#95cc5c] border border-[#81b64c]/30">Grandmaster Edition</span>
         </div>
-        <p class="text-[11px] text-neutral-400 hidden sm:block">Play, learn openings & master strategy</p>
+        <p class="text-[11px] text-neutral-400 hidden xl:block">PVS Engine • 9-Tier Move Analysis • Post-Game Coach Chat</p>
       </div>
     </div>
 
-    <!-- Center Mode Pills -->
-    <div class="hidden md:flex items-center bg-[#262421] p-1 rounded-lg border border-[#383632] gap-1">
+    <!-- Center Mode & Academy Navigation Pills -->
+    <div class="hidden lg:flex items-center bg-[#262421] p-1 rounded-lg border border-[#383632] gap-1">
       <button onclick="openNewGameModal()" class="px-3 py-1.5 rounded-md text-xs font-bold bg-[#81b64c] text-white shadow">New Game</button>
-      <button onclick="startPuzzleMode()" id="navPuzzleBtn" class="px-3 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1.5">
+      <button onclick="startPuzzleMode()" id="navPuzzleBtn" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1">
         <span>🧩</span> Puzzles
       </button>
-      <button onclick="openAchievementsModal()" class="px-3 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1.5">
-        <span>🏆</span> Trophies <span id="navTrophyCount" class="text-[10px] mono px-1.5 py-0.2 rounded bg-[#302e2b] text-amber-400">0/8</span>
+      <button onclick="openAcademyModal('elo')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1">
+        <span>📚</span> Academy & Legends
       </button>
-      <button onclick="openReviewModal()" class="px-3 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1.5">
+      <button onclick="openShopModal()" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1">
+        <span>🛍️</span> Shop
+      </button>
+      <button onclick="openAchievementsModal()" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1">
+        <span>🏆</span> <span id="navTrophyCount" class="text-[10px] mono px-1.5 py-0.2 rounded bg-[#302e2b] text-amber-400">0/12</span>
+      </button>
+      <button onclick="openReviewModal()" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-neutral-300 hover:bg-[#383632] transition flex items-center gap-1">
         <span>📊</span> Review
       </button>
     </div>
 
-    <!-- Right Controls & Customizer -->
+    <!-- Right Controls: Account Pill, Coins, Customizer, Sound -->
     <div class="flex items-center gap-2">
-      <!-- Player Elo Badge -->
-      <div class="hidden sm:flex items-center gap-1.5 bg-[#302e2b] border border-[#45423e] rounded-lg px-2.5 py-1.5 text-xs">
-        <span class="text-amber-400">⚡</span>
-        <span class="text-neutral-400 font-medium">Elo</span>
-        <span id="headerPlayerElo" class="mono font-extrabold text-white">1250</span>
-      </div>
+      <!-- Coins Pill -->
+      <button onclick="openShopModal()" title="Chessy Coins — Spend in Shop!" class="hidden sm:flex items-center gap-1 bg-[#302e2b] hover:bg-[#3c3a37] border border-[#45423e] rounded-lg px-2.5 py-1.5 text-xs transition">
+        <span>🪙</span>
+        <span id="headerCoins" class="mono font-extrabold text-amber-300">150</span>
+      </button>
 
-      <!-- Board Theme Selector -->
-      <select id="themeSelect" onchange="changeTheme(this.value)" title="Board Theme" class="bg-[#302e2b] text-xs font-medium text-neutral-200 border border-[#45423e] rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#81b64c] cursor-pointer">
-        <option value="theme-green">🌿 Classic Green</option>
-        <option value="theme-walnut">🪵 Walnut</option>
-        <option value="theme-blue">❄️ Icy Blue</option>
-        <option value="theme-cyber">⚡ Midnight Neon</option>
-        <option value="theme-pink">🌸 Bubblegum</option>
-      </select>
+      <!-- Account & Honest Elo Button -->
+      <button onclick="openAccountModal()" title="Switch Account, Stats & Surge Deploy" class="flex items-center gap-2 bg-[#302e2b] hover:bg-[#3c3a37] border border-[#81b64c]/50 rounded-lg px-2.5 py-1.5 text-xs transition">
+        <span id="headerAvatar" class="text-sm">😎</span>
+        <span id="headerUsername" class="font-bold text-white max-w-[85px] truncate">Guest</span>
+        <span class="text-neutral-500">|</span>
+        <span id="headerPlayerElo" class="mono font-extrabold text-[#95cc5c]">800</span>
+      </button>
 
-      <!-- Piece Style Selector -->
-      <select id="pieceStyleSelect" onchange="changePieceStyle(this.value)" title="Piece Style" class="hidden sm:block bg-[#302e2b] text-xs font-medium text-neutral-200 border border-[#45423e] rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#81b64c] cursor-pointer">
-        <option value="pieces-neo">♟ Neo</option>
-        <option value="pieces-glass">💎 Glass</option>
-        <option value="pieces-retro">👾 Retro</option>
-      </select>
+      <!-- Quick Mobile Menu Trigger -->
+      <button onclick="openAcademyModal('elo')" title="Academy & Legends" class="lg:hidden p-2 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] border border-[#45423e] text-neutral-200 text-xs">
+        📚
+      </button>
 
       <button onclick="toggleSound()" id="soundBtn" title="Toggle Sound" class="p-2 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] border border-[#45423e] text-neutral-200 transition">
         🔊
       </button>
 
-      <button onclick="openNewGameModal()" class="md:hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#81b64c] text-white">
+      <button onclick="openNewGameModal()" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-[#81b64c] text-white">
         + Play
       </button>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+  <main class="flex-1 max-w-[1420px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
 
     <!-- LEFT / CENTER: Board + Eval Bar + Player Bars (7 cols on lg) -->
     <div class="lg:col-span-7 flex flex-col items-center w-full">
@@ -285,9 +288,14 @@
             <p id="openingStrategy" class="text-[11px] text-neutral-300 truncate mt-0.5">Control the center (e4/d4), develop Knights before Bishops, and castle early!</p>
           </div>
         </div>
-        <button onclick="toggleStrategyDrawer()" class="shrink-0 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#211f1c] hover:bg-[#3c3a37] text-[#95cc5c] border border-[#45423e] transition">
-          Plan 💡
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAcademyModal('openings')" class="text-[11px] font-semibold px-2 py-1.5 rounded-lg bg-[#211f1c] hover:bg-[#3c3a37] text-neutral-300 border border-[#45423e] transition" title="Open Full Opening Encyclopedia">
+            📖 Book
+          </button>
+          <button onclick="toggleStrategyDrawer()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#211f1c] hover:bg-[#3c3a37] text-[#95cc5c] border border-[#45423e] transition">
+            Plan 💡
+          </button>
+        </div>
       </div>
 
       <!-- Expandable Strategy & Plan Card -->
@@ -320,7 +328,7 @@
         </div>
         <div class="flex items-center gap-2">
           <div id="aiThinkingBadge" class="hidden items-center gap-1.5 text-xs text-[#95cc5c] font-medium px-2.5 py-1 rounded bg-[#211f1c] border border-[#81b64c]/30">
-            <span class="w-2 h-2 rounded-full bg-[#81b64c] animate-ping"></span> Calculating...
+            <span class="w-2 h-2 rounded-full bg-[#81b64c] animate-ping"></span> Thinking...
           </div>
           <div id="topClock" class="mono font-bold text-base sm:text-lg px-3 py-1 rounded-lg bg-[#211f1c] text-neutral-300 border border-[#3e3c38]">
             10:00
@@ -353,7 +361,7 @@
             </div>
           </div>
 
-          <!-- Puzzle Banner Overlay (when in Puzzle Mode) -->
+          <!-- Puzzle Banner Overlay -->
           <div id="puzzleBanner" class="hidden absolute top-2 left-2 right-2 z-20 bg-[#211f1c]/95 border border-[#81b64c] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-lg backdrop-blur-sm">
             <div>
               <div class="flex items-center gap-2">
@@ -377,8 +385,8 @@
           <div id="bottomAvatar" class="w-9 h-9 rounded-lg bg-[#81b64c]/20 flex items-center justify-center text-xl border border-[#81b64c]/40">😎</div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span id="bottomName" class="font-bold text-sm text-white">You</span>
-              <span id="bottomRating" class="text-[11px] font-semibold mono px-1.5 py-0.2 rounded bg-[#211f1c] text-[#95cc5c] border border-[#45423e]">1250</span>
+              <span id="bottomName" class="font-bold text-sm text-white">Guest</span>
+              <span id="bottomRating" class="text-[11px] font-semibold mono px-1.5 py-0.2 rounded bg-[#211f1c] text-[#95cc5c] border border-[#45423e]">800</span>
               <span id="bottomCheckPips" class="hidden text-xs tracking-wider" title="Three-Check Progress">⚡⚡⚡</span>
             </div>
             <div class="flex items-center gap-2 h-4">
@@ -395,10 +403,10 @@
         </div>
       </div>
 
-      <!-- Subtle Pro Tip Footer under board -->
+      <!-- Pro Tip Footer -->
       <div class="w-full max-w-[630px] mt-1.5 flex items-center justify-between text-[11px] text-neutral-400 px-1">
-        <span>💡 Right-click & drag on board to draw tactical arrows</span>
-        <span class="hidden sm:inline">Shortcuts: <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">←/→</kbd> Replay • <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">H</kbd> Hint • <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">F</kbd> Flip</span>
+        <span>💡 Right-click & drag to draw tactical arrows</span>
+        <span class="hidden sm:inline">Keys: <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">←/→</kbd> Replay • <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">H</kbd> Hint • <kbd class="px-1 py-0.5 bg-[#302e2b] rounded text-neutral-300">F</kbd> Flip</span>
       </div>
 
     </div>
@@ -406,7 +414,7 @@
     <!-- RIGHT SIDEBAR: Coach Chat, Move List, Controls (5 cols on lg) -->
     <div class="lg:col-span-5 w-full flex flex-col gap-3.5">
 
-      <!-- Coach / AI Personality Chat Bubble Card -->
+      <!-- Coach / AI Personality Chat Bubble + Interactive Post-Game Chat -->
       <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3.5 shadow-md">
         <div class="flex items-start gap-3">
           <div id="coachAvatar" class="w-11 h-11 rounded-xl bg-[#211f1c] border border-[#4a4742] flex items-center justify-center text-2xl shrink-0 shadow">
@@ -416,7 +424,7 @@
             <div class="flex items-center justify-between gap-2 mb-1">
               <div class="flex items-center gap-2">
                 <span id="coachSpeaker" class="font-bold text-xs text-white">TacticalTina</span>
-                <span id="moveClassPill" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full">★ Best Move</span>
+                <span id="moveClassPill" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full">★ Best</span>
               </div>
               <span id="phaseBadge" class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Opening</span>
             </div>
@@ -425,44 +433,64 @@
             </div>
           </div>
         </div>
+
+        <!-- Post-Game Quick Chat Bar (Appears automatically after game ends!) -->
+        <div id="sidebarPostGameChat" class="hidden mt-3 pt-3 border-t border-[#3e3c38] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#95cc5c]">💬 Chat & Go Over Game with AI</span>
+            <button onclick="openReviewModal(true)" class="text-[11px] font-bold text-amber-300 hover:underline">Full Chat & Stats ↗</button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button onclick="askPostGameCoach('Analyze my worst blunder')" class="text-[10px] px-2 py-1 rounded bg-[#211f1c] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">💀 Worst Blunder</button>
+            <button onclick="askPostGameCoach('Where did I miss a tactic?')" class="text-[10px] px-2 py-1 rounded bg-[#211f1c] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">🎯 Missed Tactics</button>
+            <button onclick="askPostGameCoach('How was my opening?')" class="text-[10px] px-2 py-1 rounded bg-[#211f1c] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">📖 Opening</button>
+          </div>
+          <form onsubmit="handleSidebarChatSubmit(event)" class="flex gap-1.5">
+            <input id="sidebarChatInput" type="text" placeholder="Ask about any move (e.g. 'move 12' or 'how to improve')..." class="flex-1 bg-[#211f1c] border border-[#45423e] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#81b64c]" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#81b64c] hover:bg-[#95cc5c] text-xs font-bold text-white">Ask</button>
+          </form>
+        </div>
       </div>
 
-      <!-- Move History & Classification Table -->
-      <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl flex flex-col overflow-hidden shadow-md h-[310px] sm:h-[345px]">
+      <!-- Move History & 9-Tier Classification Table -->
+      <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl flex flex-col overflow-hidden shadow-md h-[305px] sm:h-[340px]">
         <div class="bg-[#211f1c] px-3.5 py-2.5 border-b border-[#3e3c38] flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="font-bold text-xs uppercase tracking-wider text-neutral-300">Moves</span>
             <span id="moveCountBadge" class="text-[11px] mono bg-[#302e2b] text-neutral-400 px-2 py-0.5 rounded">0 plies</span>
+            <button onclick="openAcademyModal('moves')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-amber-300 border border-[#45423e]" title="View 9-Tier Move Type Legend">
+              ? Legend
+            </button>
           </div>
-          <!-- Playback Controls -->
           <div class="flex items-center gap-1">
             <button onclick="jumpToMove(-1)" title="Start of game" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">⏮</button>
-            <button onclick="stepMove(-1)" title="Previous move (Left Arrow)" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">◀</button>
-            <button onclick="stepMove(1)" title="Next move (Right Arrow)" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">▶</button>
+            <button onclick="stepMove(-1)" title="Previous move" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">◀</button>
+            <button onclick="stepMove(1)" title="Next move" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">▶</button>
             <button onclick="jumpToMove(gameState.history.length - 1)" title="Latest position" class="p-1.5 rounded hover:bg-[#383632] text-neutral-300 text-xs font-bold">⏭</button>
           </div>
         </div>
 
-        <!-- Scrollable Moves List -->
         <div id="moveListContainer" class="flex-1 overflow-y-auto divide-y divide-[#383632]/50 text-xs">
           <div class="p-6 text-center text-neutral-500 italic">
             Play your first move on the board! Drag a piece or click to move.
           </div>
         </div>
 
-        <!-- Legend Bar -->
-        <div class="bg-[#211f1c] px-3 py-1.5 border-t border-[#3e3c38] flex flex-wrap items-center justify-between gap-1 text-[10px] text-neutral-400">
-          <span><strong class="text-cyan-400">!!</strong> Brilliant</span>
+        <!-- Compact 9-Tier Move Legend Bar -->
+        <div onclick="openAcademyModal('moves')" class="cursor-pointer bg-[#211f1c] hover:bg-[#2a2824] px-2.5 py-1.5 border-t border-[#3e3c38] flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-neutral-400 transition" title="Click to open full 9-Tier Move Type Legend">
+          <span><strong class="text-purple-400">👑</strong> GM</span>
+          <span><strong class="text-cyan-400">!!</strong> Bril</span>
           <span><strong class="text-blue-400">!</strong> Great</span>
           <span><strong class="text-[#95cc5c]">★</strong> Best</span>
           <span><strong class="text-amber-300">📖</strong> Book</span>
-          <span><strong class="text-yellow-400">?!</strong> Inacc.</span>
-          <span><strong class="text-orange-400">?</strong> Mistake</span>
-          <span><strong class="text-red-500">??</strong> Blunder</span>
+          <span><strong class="text-yellow-400">?!</strong> Inacc</span>
+          <span><strong class="text-orange-400">?</strong> Mist</span>
+          <span><strong class="text-red-500">??</strong> Blun</span>
+          <span><strong class="text-rose-600">💀</strong> Costly</span>
         </div>
       </div>
 
-      <!-- Action Toolbar (5 buttons) -->
+      <!-- Action Toolbar -->
       <div class="grid grid-cols-5 gap-1.5">
         <button onclick="askCoachHint()" class="bg-[#302e2b] hover:bg-[#3c3a37] border border-[#45423e] rounded-xl py-2.5 px-1 flex flex-col items-center justify-center gap-1 transition group">
           <span class="text-base group-hover:scale-110 transition">💡</span>
@@ -494,7 +522,9 @@
     </div>
   </main>
 
-  <!-- NEW GAME & BOT SELECTION MODAL -->
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: NEW GAME & BOT SELECTION (7 BOTS UP TO 2800 ENGINE GOD)          -->
+  <!-- ========================================================================= -->
   <div id="newGameModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="bg-[#211f1c] px-5 py-4 border-b border-[#383632] flex items-center justify-between sticky top-0 z-10">
@@ -502,25 +532,23 @@
           <span class="text-2xl">♟️</span>
           <div>
             <h2 class="font-extrabold text-lg text-white">Start a New Match</h2>
-            <p class="text-xs text-neutral-400">Choose your AI rival, game variant, and time control</p>
+            <p class="text-xs text-neutral-400">Rated games adjust your Elo honestly based on opponent strength</p>
           </div>
         </div>
         <button onclick="closeModal('newGameModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
       </div>
 
       <div class="p-5 space-y-5">
-        <!-- 1. Choose Opponent -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">1. Select AI Opponent (Defeat to earn Trophies!)</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">1. Select AI Opponent</label>
           <div id="botGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- 2. Choose Game Mode -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">2. Game Variant</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="variantGrid">
             <button type="button" data-variant="standard" onclick="selectVariant('standard')" class="variant-btn p-2.5 rounded-xl border text-left transition bg-[#81b64c]/20 border-[#81b64c] text-white">
-              <div class="font-bold text-xs">♟️ Standard</div>
+              <div class="font-bold text-xs">♟️ Standard (Rated)</div>
               <div class="text-[10px] text-neutral-300 mt-0.5">Classic FIDE rules</div>
             </button>
             <button type="button" data-variant="chess960" onclick="selectVariant('chess960')" class="variant-btn p-2.5 rounded-xl border text-left transition bg-[#302e2b] border-[#3e3c38] text-neutral-300 hover:bg-[#383632]">
@@ -546,7 +574,6 @@
           </div>
         </div>
 
-        <!-- 3. Time Control & Side -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">3. Time Control</label>
@@ -576,15 +603,142 @@
     </div>
   </div>
 
-  <!-- ACHIEVEMENTS & STATS MODAL -->
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: CHESSY ACADEMY & LEGENDS (ELO KEY, MOVES, OPENINGS, CHECKMATES)  -->
+  <!-- ========================================================================= -->
+  <div id="academyModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm">
+    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="bg-[#211f1c] px-5 py-4 border-b border-[#383632] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📚</span>
+          <div>
+            <h2 class="font-extrabold text-lg text-white">Chessy Academy & Legends</h2>
+            <p class="text-xs text-neutral-400">Decode your Elo, master the 9 Move Badges, Openings & Checkmate Patterns</p>
+          </div>
+        </div>
+        <button onclick="closeModal('academyModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 4 Interactive Tabs -->
+      <div class="bg-[#211f1c] px-4 py-2 border-b border-[#383632] flex flex-wrap gap-1.5 shrink-0">
+        <button onclick="switchAcademyTab('elo')" id="tabBtn-elo" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#81b64c] text-white">⚡ Elo Key & Decoder</button>
+        <button onclick="switchAcademyTab('moves')" id="tabBtn-moves" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">🏅 9-Tier Move Legend</button>
+        <button onclick="switchAcademyTab('openings')" id="tabBtn-openings" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">📖 Opening Families</button>
+        <button onclick="switchAcademyTab('checkmates')" id="tabBtn-checkmates" class="academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]">👑 Checkmate Patterns</button>
+      </div>
+
+      <!-- Scrollable Tab Content -->
+      <div id="academyContent" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: MULTI-ACCOUNT PROFILES, MATCH LOG & SURGE DEPLOY                 -->
+  <!-- ========================================================================= -->
+  <div id="accountModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="bg-[#211f1c] px-5 py-4 border-b border-[#383632] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🪪</span>
+          <div>
+            <h2 class="font-extrabold text-lg text-white">Chessy Accounts & Rating Profile</h2>
+            <p class="text-xs text-neutral-400">Create profiles, track honest FIDE Elo & view deployment config</p>
+          </div>
+        </div>
+        <button onclick="closeModal('accountModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Active Account Overview -->
+        <div id="activeAccountCard" class="bg-[#302e2b] border border-[#81b64c]/50 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4"></div>
+
+        <!-- Switch or Create Account -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-[#211f1c] border border-[#383632] rounded-xl p-3.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Saved Accounts</h3>
+            <div id="accountListContainer" class="space-y-2 max-h-44 overflow-y-auto"></div>
+          </div>
+
+          <form onsubmit="createNewAccount(event)" class="bg-[#211f1c] border border-[#383632] rounded-xl p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#95cc5c]">+ Create New Account</h3>
+            <input id="newAccName" type="text" maxlength="16" required placeholder="Username (e.g. MagnusJr)" class="w-full bg-[#302e2b] border border-[#45423e] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#81b64c]" />
+            <div class="flex gap-2">
+              <select id="newAccAvatar" class="bg-[#302e2b] border border-[#45423e] rounded-lg px-2 py-1.5 text-sm text-white">
+                <option value="😎">😎 Cool</option>
+                <option value="🦁">🦁 Lion</option>
+                <option value="🐉">🐉 Dragon</option>
+                <option value="🧙‍♂️">🧙‍♂️ Wizard</option>
+                <option value="🦊">🦊 Fox</option>
+                <option value="👑">👑 Crown</option>
+              </select>
+              <input id="newAccPin" type="password" maxlength="6" placeholder="Optional PIN" class="flex-1 bg-[#302e2b] border border-[#45423e] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#81b64c]" />
+            </div>
+            <button type="submit" class="btn-chess-green w-full py-2 rounded-lg text-xs font-extrabold text-white">Create Profile (Starts at 800 Elo)</button>
+          </form>
+        </div>
+
+        <!-- Recent Rating & Match History -->
+        <div class="bg-[#211f1c] border border-[#383632] rounded-xl p-3.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Recent Rated Match Log</h3>
+          <div id="matchHistoryLog" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Surge Deployment Card -->
+        <div class="bg-[#181715] border border-[#3e3c38] rounded-xl p-3.5 text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-amber-300">🚀 Surge Deployment Ready (`chessy-game.surge.sh`)</span>
+            <span class="text-[10px] mono text-neutral-400">Uses SURGE_LOGIN & SURGE_PASSWORD</span>
+          </div>
+          <p class="text-[11px] text-neutral-400 mb-2">Rename <code class="text-neutral-200">chessy.html</code> to <code class="text-neutral-200">index.html</code> in your folder and deploy using your environment secrets:</p>
+          <pre class="bg-[#211f1c] border border-[#302e2b] rounded-lg p-2.5 mono text-[11px] text-[#95cc5c] overflow-x-auto">cp chessy.html index.html && npx surge . chessy-game.surge.sh</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: REWARDS SHOP (UNLOCK BOARDS & PIECE STYLES WITH COINS)           -->
+  <!-- ========================================================================= -->
+  <div id="shopModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="bg-[#211f1c] px-5 py-4 border-b border-[#383632] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🛍️</span>
+          <div>
+            <h2 class="font-extrabold text-lg text-white">Chessy Rewards Shop</h2>
+            <p class="text-xs text-neutral-400">Earn 🪙 Coins by winning matches, solving puzzles & playing Brilliant moves!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-[#302e2b] border border-amber-500/40 text-xs font-extrabold mono text-amber-300">🪙 <span id="shopCoinBalance">150</span></span>
+          <button onclick="closeModal('shopModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <div class="p-5 space-y-5">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Chessboard Themes</h3>
+          <div id="shopBoardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Piece Sets</h3>
+          <div id="shopPiecesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 5: ACHIEVEMENTS & TROPHIES                                          -->
+  <!-- ========================================================================= -->
   <div id="achievementsModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="bg-[#211f1c] px-5 py-4 border-b border-[#383632] flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <span class="text-2xl">🏆</span>
           <div>
-            <h2 class="font-extrabold text-lg text-white">Career Stats & Trophies</h2>
-            <p class="text-xs text-neutral-400">Your progress across games and puzzles</p>
+            <h2 class="font-extrabold text-lg text-white">Career Trophies & Milestones</h2>
+            <p class="text-xs text-neutral-400">Unlock trophies to earn bonus Chessy Coins & XP</p>
           </div>
         </div>
         <button onclick="closeModal('achievementsModal')" class="w-8 h-8 rounded-lg bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-300 flex items-center justify-center">✕</button>
@@ -592,8 +746,8 @@
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-3 gap-2.5 text-center">
           <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3">
-            <div class="text-[11px] text-neutral-400 font-bold uppercase">Chessy Rating</div>
-            <div id="statElo" class="text-2xl font-black text-[#95cc5c] mono mt-0.5">1250</div>
+            <div class="text-[11px] text-neutral-400 font-bold uppercase">Current Elo</div>
+            <div id="statElo" class="text-2xl font-black text-[#95cc5c] mono mt-0.5">800</div>
           </div>
           <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3">
             <div class="text-[11px] text-neutral-400 font-bold uppercase">Wins / Games</div>
@@ -604,87 +758,106 @@
             <div id="statPuzzles" class="text-2xl font-black text-amber-400 mono mt-0.5">0</div>
           </div>
         </div>
-
         <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
     </div>
   </div>
 
-  <!-- POST-GAME REVIEW & STATS MODAL (Chess.com Inspired) -->
+  <!-- ========================================================================= -->
+  <!-- MODAL 6: POST-GAME REVIEW, ACCURACY & INTERACTIVE AI COACH CHAT           -->
+  <!-- ========================================================================= -->
   <div id="reviewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-5 backdrop-blur-sm">
-    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+    <div class="bg-[#262421] border border-[#45423e] rounded-2xl max-w-4xl w-full max-h-[94vh] overflow-y-auto shadow-2xl">
       <!-- Result Header Banner -->
-      <div id="reviewHeaderBanner" class="bg-gradient-to-r from-[#302e2b] via-[#2b3324] to-[#302e2b] px-5 py-5 border-b border-[#3e3c38] text-center relative">
+      <div id="reviewHeaderBanner" class="bg-gradient-to-r from-[#302e2b] via-[#2b3324] to-[#302e2b] px-5 py-4 border-b border-[#3e3c38] text-center relative">
         <button onclick="closeModal('reviewModal')" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-[#211f1c] hover:bg-[#383632] text-neutral-300 flex items-center justify-center">✕</button>
-        <div id="reviewTrophy" class="text-4xl mb-1">🏆</div>
-        <h2 id="reviewTitle" class="text-2xl font-black text-white tracking-tight">Game Review</h2>
-        <p id="reviewSubtitle" class="text-xs text-neutral-300 mt-1">Match Summary & Accuracy Analysis</p>
+        <div id="reviewTrophy" class="text-3xl mb-1">🏆</div>
+        <h2 id="reviewTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">Game Review</h2>
+        <p id="reviewSubtitle" class="text-xs text-neutral-300 mt-0.5">Match Summary, Accuracy & AI Coach Debrief</p>
+        <div id="reviewEloDeltaPill" class="hidden mt-2 inline-block px-3 py-1 rounded-full text-xs font-extrabold mono bg-[#211f1c] border border-[#81b64c]/50 text-[#95cc5c]"></div>
       </div>
 
-      <div class="p-5 space-y-5">
-        <!-- Accuracy Comparison Cards -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3.5 text-center">
-            <div class="text-xs font-bold text-neutral-400 uppercase">White Accuracy</div>
-            <div id="whiteAccuracyStat" class="text-3xl font-black text-white mt-1 mono">88.4%</div>
-            <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-[#211f1c] border border-[#45423e] text-xs font-bold text-[#95cc5c]">
-              Est. Rating: <span id="whiteEstElo">1450</span>
+      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- LEFT COLUMN (7 cols): Accuracy, Graph & 9-Tier Move Breakdown -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-neutral-400 uppercase">White Accuracy</div>
+              <div id="whiteAccuracyStat" class="text-2xl sm:text-3xl font-black text-white mt-0.5 mono">88.4%</div>
+              <div class="mt-1.5 inline-block px-2 py-0.5 rounded bg-[#211f1c] border border-[#45423e] text-[11px] font-bold text-[#95cc5c]">
+                Perf. Rating: <span id="whiteEstElo">1250</span>
+              </div>
+            </div>
+            <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-neutral-400 uppercase">Black Accuracy</div>
+              <div id="blackAccuracyStat" class="text-2xl sm:text-3xl font-black text-white mt-0.5 mono">82.1%</div>
+              <div class="mt-1.5 inline-block px-2 py-0.5 rounded bg-[#211f1c] border border-[#45423e] text-[11px] font-bold text-neutral-300">
+                Perf. Rating: <span id="blackEstElo">1180</span>
+              </div>
             </div>
           </div>
-          <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3.5 text-center">
-            <div class="text-xs font-bold text-neutral-400 uppercase">Black Accuracy</div>
-            <div id="blackAccuracyStat" class="text-3xl font-black text-white mt-1 mono">82.1%</div>
-            <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-[#211f1c] border border-[#45423e] text-xs font-bold text-neutral-300">
-              Est. Rating: <span id="blackEstElo">1310</span>
+
+          <!-- Advantage Graph -->
+          <div class="bg-[#211f1c] border border-[#3e3c38] rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Advantage Graph (Click dot to jump)</span>
+              <button onclick="jumpToBiggestMistake()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-amber-300 border border-[#45423e]">
+                Turning Point ⚡
+              </button>
+            </div>
+            <div class="w-full h-24 bg-[#181715] rounded-lg overflow-hidden border border-[#302e2b] relative">
+              <svg id="evalGraphSvg" viewBox="0 0 400 100" preserveAspectRatio="none" class="w-full h-full cursor-pointer"></svg>
             </div>
           </div>
-        </div>
 
-        <!-- Advantage / Evaluation Graph -->
-        <div class="bg-[#211f1c] border border-[#3e3c38] rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Advantage Graph (Click a dot to inspect move)</span>
-            <span class="text-[11px] text-neutral-400">White ↑ / Black ↓</span>
-          </div>
-          <div class="w-full h-28 bg-[#181715] rounded-lg overflow-hidden border border-[#302e2b] relative">
-            <svg id="evalGraphSvg" viewBox="0 0 400 100" preserveAspectRatio="none" class="w-full h-full cursor-pointer"></svg>
-          </div>
-        </div>
-
-        <!-- Move Quality Breakdown Table -->
-        <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl overflow-hidden">
-          <div class="bg-[#211f1c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-neutral-400 border-b border-[#3e3c38] grid grid-cols-3 text-center">
-            <span class="text-left">Move Classification</span>
-            <span>White</span>
-            <span>Black</span>
-          </div>
-          <div id="classificationBreakdown" class="divide-y divide-[#383632] text-xs"></div>
-        </div>
-
-        <!-- Coach Summary & Opening Recap -->
-        <div class="bg-[#211f1c] border border-[#81b64c]/40 rounded-xl p-4">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-base">🎓</span>
-              <span class="font-bold text-xs uppercase tracking-wider text-[#95cc5c]">Coach Chessy's Post-Game Report</span>
+          <!-- 9-Tier Move Quality Breakdown -->
+          <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl overflow-hidden">
+            <div class="bg-[#211f1c] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400 border-b border-[#3e3c38] grid grid-cols-3 text-center">
+              <span class="text-left">Move Classification (9 Tiers)</span>
+              <span>White</span>
+              <span>Black</span>
             </div>
-            <button onclick="jumpToBiggestMistake()" class="text-[11px] font-bold px-2.5 py-1 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-amber-300 border border-[#45423e]">
-              Jump to Turning Point ⚡
-            </button>
+            <div id="classificationBreakdown" class="divide-y divide-[#383632] text-xs max-h-52 overflow-y-auto"></div>
           </div>
-          <p id="reviewOpeningSummary" class="text-xs font-semibold text-white mb-1"></p>
-          <p id="reviewCoachTakeaway" class="text-xs text-neutral-300 leading-relaxed"></p>
         </div>
 
-        <!-- Footer Buttons -->
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <button onclick="closeModal('reviewModal')" class="py-3 rounded-xl font-bold text-sm bg-[#302e2b] hover:bg-[#3c3a37] text-white border border-[#45423e] transition">
-            Inspect Board
-          </button>
-          <button onclick="closeModal('reviewModal'); openNewGameModal();" class="btn-chess-green py-3 rounded-xl font-extrabold text-sm text-white">
-            Play Rematch / New Bot
-          </button>
+        <!-- RIGHT COLUMN (5 cols): INTERACTIVE POST-GAME AI COACH CHAT -->
+        <div class="lg:col-span-5 bg-[#211f1c] border border-[#81b64c]/40 rounded-xl flex flex-col h-[460px] overflow-hidden">
+          <div class="bg-[#302e2b] px-3.5 py-2.5 border-b border-[#3e3c38] flex items-center gap-2.5">
+            <span id="reviewChatAvatar" class="text-xl">🤖</span>
+            <div>
+              <div class="font-bold text-xs text-white">Post-Game Chat with <span id="reviewChatBotName">TacticalTina</span></div>
+              <div class="text-[10px] text-[#95cc5c]">Ask about blunders, missed tactics, openings, or any move #</div>
+            </div>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="postGameChatFeed" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs"></div>
+
+          <!-- Quick Prompts -->
+          <div class="px-3 py-2 bg-[#262421] border-t border-[#383632] flex flex-wrap gap-1">
+            <button type="button" onclick="askPostGameCoach('Analyze my worst blunder')" class="text-[10px] px-2 py-1 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">💀 Worst Blunder</button>
+            <button type="button" onclick="askPostGameCoach('Where did I miss a tactic?')" class="text-[10px] px-2 py-1 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">🎯 Missed Tactics</button>
+            <button type="button" onclick="askPostGameCoach('How was my opening?')" class="text-[10px] px-2 py-1 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">📖 Opening</button>
+            <button type="button" onclick="askPostGameCoach('How can I beat you next time?')" class="text-[10px] px-2 py-1 rounded bg-[#302e2b] hover:bg-[#3c3a37] text-neutral-200 border border-[#45423e]">⚔️ How to beat you</button>
+          </div>
+
+          <!-- Free-text Question Form -->
+          <form onsubmit="handleReviewChatSubmit(event)" class="p-2.5 bg-[#302e2b] border-t border-[#3e3c38] flex gap-1.5">
+            <input id="reviewChatInput" type="text" placeholder="Ask e.g. 'What happened on move 10?'..." class="flex-1 bg-[#211f1c] border border-[#45423e] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#81b64c]" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#81b64c] hover:bg-[#95cc5c] text-xs font-bold text-white">Send</button>
+          </form>
         </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="px-5 pb-5 grid grid-cols-2 gap-3">
+        <button onclick="closeModal('reviewModal')" class="py-3 rounded-xl font-bold text-sm bg-[#302e2b] hover:bg-[#3c3a37] text-white border border-[#45423e] transition">
+          Inspect Board
+        </button>
+        <button onclick="closeModal('reviewModal'); openNewGameModal();" class="btn-chess-green py-3 rounded-xl font-extrabold text-sm text-white">
+          Play Rematch / New Bot
+        </button>
       </div>
     </div>
   </div>
@@ -692,8 +865,8 @@
 <script>
 /**
  * ============================================================================
- * CHESSY PRO — UPGRADED ENGINE (ITERATIVE DEEPENING + QUIESCENCE + ZOBRIST),
- * 6 PERSONALITIES, TACTICAL ARROWS, THREAT VISION & ACHIEVEMENTS
+ * CHESSY GRANDMASTER EDITION — PVS + NULL-MOVE + LMR + TAPERED PeSTO ENGINE,
+ * MULTI-ACCOUNT SYSTEM, 9-TIER WIN% CLASSIFIER, POST-GAME CHAT & ACADEMY
  * ============================================================================
  */
 
@@ -739,22 +912,22 @@ class SoundFX {
 
       if (type === 'move') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(185, now);
-        osc.frequency.exponentialRampToValueAtTime(92, now + 0.065);
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
         gain.gain.setValueAtTime(0.24, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.start(now); osc.stop(now + 0.075);
       } else if (type === 'capture') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(265, now);
         osc.frequency.exponentialRampToValueAtTime(60, now + 0.11);
         gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now); osc.stop(now + 0.125);
       } else if (type === 'check') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.setValueAtTime(700, now + 0.08);
+        osc.frequency.setValueAtTime(550, now);
+        osc.frequency.setValueAtTime(720, now + 0.08);
         gain.gain.setValueAtTime(0.26, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.start(now); osc.stop(now + 0.23);
@@ -771,7 +944,7 @@ class SoundFX {
           const g = this.ctx.createGain();
           o.type = 'sine';
           o.frequency.setValueAtTime(freq, now + i * 0.055);
-          g.gain.setValueAtTime(0.15, now + i * 0.055);
+          g.gain.setValueAtTime(0.16, now + i * 0.055);
           g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.26);
           o.connect(g); g.connect(this.ctx.destination);
           o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.27);
@@ -800,7 +973,7 @@ class SoundFX {
 const sfx = new SoundFX();
 
 // ----------------------------------------------------------------------------
-// 3. 6 DISTINCT AI BOT PERSONALITIES (400 -> 2500 ELO)
+// 3. 7 DISTINCT AI BOT PERSONALITIES (400 -> 2800 ENGINE GOD)
 // ----------------------------------------------------------------------------
 const AI_BOTS = [
   {
@@ -809,9 +982,11 @@ const AI_BOTS = [
     rating: 400,
     avatar: '🐣',
     depth: 1,
-    quiesce: false,
-    blunderRate: 0.42,
+    timeMs: 120,
+    useBook: false,
+    blunderRate: 0.44,
     tagline: 'Cheerful rookie who moves pawns randomly and cheers you on.',
+    advice: 'Keep all your pieces defended and take free pieces when Botty leaves them hanging!',
     quotes: {
       start: "Hiya! I just learned how the horsey jumps in an L-shape. Let's have fun!",
       capture: "Ooh, shiny piece! Can I keep it?",
@@ -827,9 +1002,11 @@ const AI_BOTS = [
     rating: 850,
     avatar: '🐻',
     depth: 2,
-    quiesce: false,
+    timeMs: 200,
+    useBook: false,
     blunderRate: 0.22,
     tagline: 'Aggressive brawler who brings his Queen out early and trash-talks.',
+    advice: 'Develop your Knights and Bishops with tempo against his early Queen, castle quickly, and punish overextensions.',
     quotes: {
       start: "ROAR! Prepare for my unstoppable early Queen rampage!",
       capture: "CRUNCH! Bear hungry for material!",
@@ -844,10 +1021,12 @@ const AI_BOTS = [
     name: 'TacticalTina',
     rating: 1350,
     avatar: '🤖',
-    depth: 2,
-    quiesce: true,
-    blunderRate: 0.06,
-    tagline: 'Sharp club player who spots forks, pins & undefended pieces.',
+    depth: 3,
+    timeMs: 360,
+    useBook: true,
+    blunderRate: 0.05,
+    tagline: 'Sharp club player who plays real opening theory and spots 2-move forks.',
+    advice: 'Never leave pieces undefended on the same rank/file or knight-fork distance. Look for pins along open diagonals!',
     quotes: {
       start: "Let's play a clean, principled game. Watch your loose pieces!",
       capture: "Thank you! Always punish undefended pieces.",
@@ -862,10 +1041,12 @@ const AI_BOTS = [
     name: 'GambitGreg',
     rating: 1750,
     avatar: '🦊',
-    depth: 3,
-    quiesce: true,
-    blunderRate: 0.02,
-    tagline: 'Swashbuckling tactician who sacrifices pawns for fierce attacks.',
+    depth: 4,
+    timeMs: 520,
+    useBook: true,
+    blunderRate: 0.015,
+    tagline: 'Swashbuckling tactician who plays sharp gambits and attacks relentlessly.',
+    advice: 'Accept his gambit pawn only if you can consolidate, or return the extra pawn to trade Queens into a winning endgame.',
     quotes: {
       start: "Who needs pawns when you have initiative and open files?!",
       capture: "Into the fire we go! Attack!",
@@ -880,10 +1061,12 @@ const AI_BOTS = [
     name: 'IM Sofia',
     rating: 2100,
     avatar: '👩‍🎓',
-    depth: 3,
-    quiesce: true,
+    depth: 5,
+    timeMs: 750,
+    useBook: true,
     blunderRate: 0.0,
-    tagline: 'Positional International Master who squeezes endgames relentlessly.',
+    tagline: 'Positional International Master using PVS + Null-Move pruning & endgame tables.',
+    advice: 'Avoid creating permanent pawn weaknesses (doubled/isolated pawns) and fight for control of open files and outposts.',
     quotes: {
       start: "Control the key squares, improve your worst piece, and be patient.",
       capture: "A small structural concession is all I need to convert.",
@@ -898,66 +1081,172 @@ const AI_BOTS = [
     name: 'GM Magnus-Bot',
     rating: 2500,
     avatar: '👑',
-    depth: 4,
-    quiesce: true,
+    depth: 6,
+    timeMs: 1050,
+    useBook: true,
     blunderRate: 0.0,
-    tagline: 'Ruthless Grandmaster engine with deep quiescence search & endgame mastery.',
+    tagline: 'Ruthless Grandmaster engine with deep Quiescence search & King Safety evaluation.',
+    advice: 'To challenge a 2500 GM, play active piece play, avoid passive defense, and calculate forcing checks/captures 4+ plies deep.',
     quotes: {
       start: "Every square matters. Show me your best preparation.",
       capture: "Clinical. I will grind this advantage down to the endgame.",
       captured: "Accurate. Let's test your endgame technique.",
       check: "There is no fortress against accurate calculation.",
       blunder: "Interesting... you found the only move.",
-      brilliant: "Impressive. That was engine-level accuracy."
+      brilliant: "Impressive. That was Grandmaster-level calculation."
+    }
+  },
+  {
+    id: 'stockfish',
+    name: 'Stockfish-Lite',
+    rating: 2800,
+    avatar: '⚡',
+    depth: 7,
+    timeMs: 1350,
+    useBook: true,
+    blunderRate: 0.0,
+    tagline: 'Maximum-depth PVS + LMR + Transposition Table silicon monster.',
+    advice: 'Zero mercy! Aim for 95%+ accuracy, keep your King shielded, and look for tactical counter-strikes.',
+    quotes: {
+      start: "Evaluation initialized at +0.18. Show me perfection.",
+      capture: "Material advantage confirmed. Conversion sequence initiated.",
+      captured: "Forced recapture within expected centipawn margin.",
+      check: "King exposure penalty detected.",
+      blunder: "Anomaly detected in evaluation tree.",
+      brilliant: "Remarkable! You matched the top principal variation."
     }
   }
 ];
 
 // ----------------------------------------------------------------------------
-// 4. EXPANDED OPENING & STRATEGY ENCYCLOPEDIA (50+ LINES)
+// 4. EXPANDED OPENING & STRATEGY ENCYCLOPEDIA (WITH FAMILIES FOR ACADEMY)
 // ----------------------------------------------------------------------------
 const OPENINGS_DB = [
-  { eco: "C20", name: "King's Pawn Game", moves: ["e4"], wdl: "W 38% • D 32% • B 30%", strategy: "Claims central space and opens diagonals for the Queen and light-squared Bishop.", plan: ["Control d5 & f5", "Develop Knights to f3/c3", "Castle Kingside"] },
-  { eco: "C20", name: "Bongcloud Attack", moves: ["e4", "e5", "Ke2"], wdl: "W 18% • D 12% • B 70%", strategy: "Legendary meme opening! Forfeits castling rights immediately for psychological dominance.", plan: ["Survive the opening", "Tuck King on e1/f2 later", "Confuse opponent"] },
-  { eco: "C50", name: "Italian Game", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"], wdl: "W 39% • D 33% • B 28%", strategy: "Targets the vulnerable f7 square and prepares rapid castling and d3/c3 central buildup.", plan: ["Target f7 weakness", "Build center with c3 & d4", "Develop Dark Bishop"] },
-  { eco: "C51", name: "Evans Gambit", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "b4"], wdl: "W 44% • D 24% • B 32%", strategy: "Sacrifices the b-pawn to gain rapid tempo with c3 and d4, seizing a massive center!", plan: ["Push c3 & d4 with tempo", "Open a3-f8 diagonal", "Attack f7 relentlessly"] },
-  { eco: "C55", name: "Two Knights Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"], wdl: "W 38% • D 31% • B 31%", strategy: "Black counter-attacks e4 immediately instead of passive defense.", plan: ["Ng5 Fried Liver threat", "d4 central break", "Castle quickly"] },
-  { eco: "C57", name: "Fried Liver Attack", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5"], wdl: "W 46% • D 22% • B 32%", strategy: "Hyper-aggressive strike on f7! Black must play d5 to block the Bishop.", plan: ["Strike f7 with Knight & Bishop", "Sacrifice Knight on f7 if allowed", "Keep Black's King in center"] },
-  { eco: "C60", name: "Ruy Lopez (Spanish Game)", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"], wdl: "W 40% • D 35% • B 25%", strategy: "Applies long-term pressure on Black's defender of e5 and builds a dominant center.", plan: ["Pressure Nc6", "Castle & play Re1", "Push c3 and d4"] },
-  { eco: "C65", name: "Ruy Lopez: Berlin Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6"], wdl: "W 33% • D 45% • B 22%", strategy: "The 'Berlin Wall'—ultra-solid counter-attack aiming for a technical endgame.", plan: ["Castle Kingside", "Trade Queens on d8", "Use Bishop pair in endgame"] },
-  { eco: "C44", name: "Scotch Game", moves: ["e4", "e5", "Nf3", "Nc6", "d4"], wdl: "W 41% • D 31% • B 28%", strategy: "Immediately blasts open the center for active piece play and open lines.", plan: ["Open central files", "Develop Bishops actively", "Seize space advantage"] },
-  { eco: "C42", name: "Petrov's Defense", moves: ["e4", "e5", "Nf3", "Nf6"], wdl: "W 36% • D 42% • B 22%", strategy: "Symmetrical counter-attack aiming to neutralize White's initiative.", plan: ["Maintain central symmetry", "Trade safely", "Target overextended pawns"] },
-  { eco: "C25", name: "Vienna Game", moves: ["e4", "e5", "Nc3"], wdl: "W 40% • D 30% • B 30%", strategy: "Supports e4 flexibly while keeping the f4 pawn break in reserve.", plan: ["Prepare f4 King's attack", "Control d5 square", "Develop Bc4"] },
-  { eco: "C30", name: "King's Gambit", moves: ["e4", "e5", "f4"], wdl: "W 43% • D 23% • B 34%", strategy: "Romantic era gambit! Sacrifices the f-pawn to deflect e5 and open the f-file.", plan: ["Open f-file for Rook", "Dominate center with d4", "All-out Kingside attack"] },
-  { eco: "C20", name: "Scholar's Mate Setup", moves: ["e4", "e5", "Qh5"], wdl: "W 30% • D 20% • B 50%", strategy: "Early Queen sortie threatening f7 and e5. Easily refuted by Nc6 then g6!", plan: ["Defend e5 with Nc6", "Kick Queen with g6 & Nf6", "Gain huge lead in development"] },
-  { eco: "B20", name: "Sicilian Defense", moves: ["e4", "c5"], wdl: "W 36% • D 31% • B 33%", strategy: "Asymmetrical fight for d4! Black trades a flank pawn for a center pawn for rich counterplay.", plan: ["White attacks Kingside", "Black pushes Queenside (a6/b5)", "Control the half-open c-file"] },
-  { eco: "B70", name: "Sicilian Dragon", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "g6"], wdl: "W 39% • D 27% • B 34%", strategy: "Fire-breathing fianchetto on g7 aiming right down the h8-a1 diagonal!", plan: ["Fianchetto Bg7", "Opposite-side castling race", "Exchange sac on c3"] },
-  { eco: "B90", name: "Sicilian Najdorf", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"], wdl: "W 37% • D 32% • B 31%", strategy: "Bobby Fischer & Garry Kasparov's favorite weapon. Controls b5 and prepares e5!", plan: ["Prevent Bb5/Nb5", "Expand with b5 & Bb7", "Strike center with e5"] },
-  { eco: "B22", name: "Sicilian: Alapin Variation", moves: ["e4", "c5", "c3"], wdl: "W 39% • D 33% • B 28%", strategy: "Solid anti-Sicilian preparing a strong d4 pawn center without sharp Najdorf theory.", plan: ["Establish d4 + e4 duo", "Keep clean pawn structure", "Avoid messy tactical lines"] },
-  { eco: "B21", name: "Sicilian: Smith-Morra Gambit", moves: ["e4", "c5", "d4", "cxd4", "c3"], wdl: "W 44% • D 23% • B 33%", strategy: "White sacrifices a pawn for lightning-fast development and open c/d files.", plan: ["Place Rooks on c1 & d1", "Target f7 & d6", "Never let Black finish developing"] },
-  { eco: "B10", name: "Caro-Kann Defense", moves: ["e4", "c6"], wdl: "W 37% • D 35% • B 28%", strategy: "Rock-solid defense preparing d5 while keeping the light-squared Bishop free.", plan: ["Challenge center with d5", "Develop Bf5 before e6", "Aim for superior endgame structure"] },
-  { eco: "C00", name: "French Defense", moves: ["e4", "e6"], wdl: "W 38% • D 33% • B 29%", strategy: "Resilient counter-attacking setup challenging White's center with d5 and c5.", plan: ["Strike White's chain with c5 & f6", "Activate light Bishop later", "White pushes e5 for Kingside space"] },
-  { eco: "B01", name: "Scandinavian Defense", moves: ["e4", "d5"], wdl: "W 41% • D 29% • B 30%", strategy: "Immediately challenges White's e4 pawn on move 1 to open central lines.", plan: ["Develop light Bishop outside pawn chain", "Castle Queenside", "Solidify with c6 & e6"] },
-  { eco: "B07", name: "Pirc Defense", moves: ["e4", "d6"], wdl: "W 41% • D 30% • B 29%", strategy: "Hypermodern setup letting White build a big center first, then undermining it.", plan: ["Fianchetto Bishop on g7", "Strike center with c5 or e5", "Counter-attack overextended pawns"] },
-  { eco: "B02", name: "Alekhine's Defense", moves: ["e4", "Nf6"], wdl: "W 42% • D 29% • B 29%", strategy: "Provokes White's pawns forward so Black can attack and topple them later.", plan: ["Lure e5 & d4 pawns forward", "Undermine with d6 & c5", "Target overextended center"] },
-  { eco: "D00", name: "Queen's Pawn Game", moves: ["d4"], wdl: "W 39% • D 34% • B 27%", strategy: "Leads to strategic, positional battles with strong central control and long-term plans.", plan: ["Control e5 & c5", "Develop c4 or Bf4", "Keep Queen's Rook active"] },
-  { eco: "D06", name: "Queen's Gambit", moves: ["d4", "d5", "c4"], wdl: "W 40% • D 35% • B 25%", strategy: "Offers the c-pawn to lure Black's central d5 pawn away from the center.", plan: ["Pressure d5", "Control e4 square", "Use open c-file for minority attack"] },
-  { eco: "D20", name: "Queen's Gambit Accepted", moves: ["d4", "d5", "c4", "dxc4"], wdl: "W 41% • D 34% • B 25%", strategy: "Black surrenders the center temporarily to gain free piece development.", plan: ["Recapture c4 with Bishop", "Build strong e4+d4 center", "Black strikes back with c5"] },
-  { eco: "D30", name: "Queen's Gambit Declined", moves: ["d4", "d5", "c4", "e6"], wdl: "W 39% • D 37% • B 24%", strategy: "Classical, rock-solid defense maintaining a central stronghold on d5.", plan: ["Free light Bishop with c5/b6", "Castle Kingside", "Fight for e4/c5 breaks"] },
-  { eco: "D10", name: "Slav Defense", moves: ["d4", "d5", "c4", "c6"], wdl: "W 38% • D 37% • B 25%", strategy: "Supports d5 without blocking the c8 Bishop. Very resilient and tactical.", plan: ["Develop Bf5 cleanly", "Capture dxc4 at the right moment", "Prepare e5 break"] },
-  { eco: "D02", name: "London System", moves: ["d4", "d5", "Bf4"], wdl: "W 39% • D 33% • B 28%", strategy: "Reliable pyramid setup (d4, e3, c3, Bf4) focusing on piece harmony over memorization.", plan: ["Build pawn pyramid d4-e3-c3", "Plant Knight on e5", "Launch Kingside attack"] },
-  { eco: "E60", name: "King's Indian Defense", moves: ["d4", "Nf6", "c4", "g6"], wdl: "W 40% • D 30% • B 30%", strategy: "Dynamic hypermodern defense! Black concedes the center then launches a fierce Kingside storm.", plan: ["Fianchetto Bg7 & castle", "Push e5 then f5-f4", "All-out attack on White's King"] },
-  { eco: "E20", name: "Nimzo-Indian Defense", moves: ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4"], wdl: "W 36% • D 38% • B 26%", strategy: "Pins White's Knight to control e4 and threaten doubled c-pawns.", plan: ["Control e4 square", "Double White's c-pawns", "Play flexibly with c5/d5"] },
-  { eco: "E00", name: "Catalan Opening", moves: ["d4", "Nf6", "c4", "e6", "g3"], wdl: "W 41% • D 36% • B 23%", strategy: "Combines Queen's Gambit space with a lethal fianchettoed Bishop on g2.", plan: ["Dominate long h1-a8 diagonal", "Apply Queenside pressure", "Maintain structural edge"] },
-  { eco: "A45", name: "Indian Defense", moves: ["d4", "Nf6"], wdl: "W 38% • D 34% • B 28%", strategy: "Flexible hypermodern response preventing e4 without committing central pawns yet.", plan: ["Control e4", "Choose between g6 or e6 setups", "Counter-strike the center"] },
-  { eco: "A80", name: "Dutch Defense", moves: ["d4", "f5"], wdl: "W 42% • D 28% • B 30%", strategy: "Combative asymmetrical defense fighting for e4 and launching a Kingside attack.", plan: ["Control e4 square", "Lift Rook via f6 to g6/h6", "Watch weakened e8-h5 diagonal"] },
-  { eco: "A10", name: "English Opening", moves: ["c4"], wdl: "W 39% • D 35% • B 26%", strategy: "Flank opening controlling d5 from the side, often transposing into rich positional games.", plan: ["Fianchetto Bg2", "Control d5", "Expand on Queenside with b4"] },
-  { eco: "A04", name: "Réti Opening", moves: ["Nf3"], wdl: "W 39% • D 36% • B 25%", strategy: "Flexible hypermodern opening controlling e5 and d4 with pieces before moving pawns.", plan: ["Fianchetto g3 & Bg2", "Strike center with c4", "Keep options open"] },
-  { eco: "A02", name: "Bird's Opening", moves: ["f4"], wdl: "W 38% • D 29% • B 33%", strategy: "Aggressive flank opening clamping down on the e5 square from move one.", plan: ["Control e5 with Nf3 & b3/Bb2", "Build Kingside attack", "Watch weak e1-h4 diagonal"] }
+  { eco: "C20", family: "Open Games (1.e4 e5)", name: "King's Pawn Game", moves: ["e4"], wdl: "W 38% • D 32% • B 30%", strategy: "Claims central space and opens diagonals for the Queen and light-squared Bishop.", plan: ["Control d5 & f5", "Develop Knights to f3/c3", "Castle Kingside"] },
+  { eco: "C20", family: "Gambits & Traps", name: "Bongcloud Attack", moves: ["e4", "e5", "Ke2"], wdl: "W 18% • D 12% • B 70%", strategy: "Legendary meme opening! Forfeits castling rights immediately for psychological dominance.", plan: ["Survive the opening", "Tuck King on e1/f2 later", "Confuse opponent"] },
+  { eco: "C50", family: "Open Games (1.e4 e5)", name: "Italian Game", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"], wdl: "W 39% • D 33% • B 28%", strategy: "Targets the vulnerable f7 square and prepares rapid castling and d3/c3 central buildup.", plan: ["Target f7 weakness", "Build center with c3 & d4", "Develop Dark Bishop"] },
+  { eco: "C51", family: "Gambits & Traps", name: "Evans Gambit", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "b4"], wdl: "W 44% • D 24% • B 32%", strategy: "Sacrifices the b-pawn to gain rapid tempo with c3 and d4, seizing a massive center!", plan: ["Push c3 & d4 with tempo", "Open a3-f8 diagonal", "Attack f7 relentlessly"] },
+  { eco: "C55", family: "Open Games (1.e4 e5)", name: "Two Knights Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"], wdl: "W 38% • D 31% • B 31%", strategy: "Black counter-attacks e4 immediately instead of passive defense.", plan: ["Ng5 Fried Liver threat", "d4 central break", "Castle quickly"] },
+  { eco: "C57", family: "Gambits & Traps", name: "Fried Liver Attack", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5"], wdl: "W 46% • D 22% • B 32%", strategy: "Hyper-aggressive strike on f7! Black must play d5 to block the Bishop.", plan: ["Strike f7 with Knight & Bishop", "Sacrifice Knight on f7 if allowed", "Keep Black's King in center"] },
+  { eco: "C60", family: "Open Games (1.e4 e5)", name: "Ruy Lopez (Spanish Game)", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"], wdl: "W 40% • D 35% • B 25%", strategy: "Applies long-term pressure on Black's defender of e5 and builds a dominant center.", plan: ["Pressure Nc6", "Castle & play Re1", "Push c3 and d4"] },
+  { eco: "C65", family: "Open Games (1.e4 e5)", name: "Ruy Lopez: Berlin Defense", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6"], wdl: "W 33% • D 45% • B 22%", strategy: "The 'Berlin Wall'—ultra-solid counter-attack aiming for a technical endgame.", plan: ["Castle Kingside", "Trade Queens on d8", "Use Bishop pair in endgame"] },
+  { eco: "C44", family: "Open Games (1.e4 e5)", name: "Scotch Game", moves: ["e4", "e5", "Nf3", "Nc6", "d4"], wdl: "W 41% • D 31% • B 28%", strategy: "Immediately blasts open the center for active piece play and open lines.", plan: ["Open central files", "Develop Bishops actively", "Seize space advantage"] },
+  { eco: "C42", family: "Open Games (1.e4 e5)", name: "Petrov's Defense", moves: ["e4", "e5", "Nf3", "Nf6"], wdl: "W 36% • D 42% • B 22%", strategy: "Symmetrical counter-attack aiming to neutralize White's initiative.", plan: ["Maintain central symmetry", "Trade safely", "Target overextended pawns"] },
+  { eco: "C25", family: "Open Games (1.e4 e5)", name: "Vienna Game", moves: ["e4", "e5", "Nc3"], wdl: "W 40% • D 30% • B 30%", strategy: "Supports e4 flexibly while keeping the f4 pawn break in reserve.", plan: ["Prepare f4 King's attack", "Control d5 square", "Develop Bc4"] },
+  { eco: "C30", family: "Gambits & Traps", name: "King's Gambit", moves: ["e4", "e5", "f4"], wdl: "W 43% • D 23% • B 34%", strategy: "Romantic era gambit! Sacrifices the f-pawn to deflect e5 and open the f-file.", plan: ["Open f-file for Rook", "Dominate center with d4", "All-out Kingside attack"] },
+  { eco: "C20", family: "Gambits & Traps", name: "Scholar's Mate Setup", moves: ["e4", "e5", "Qh5"], wdl: "W 30% • D 20% • B 50%", strategy: "Early Queen sortie threatening f7 and e5. Easily refuted by Nc6 then g6!", plan: ["Defend e5 with Nc6", "Kick Queen with g6 & Nf6", "Gain huge lead in development"] },
+  { eco: "B20", family: "Semi-Open (1.e4)", name: "Sicilian Defense", moves: ["e4", "c5"], wdl: "W 36% • D 31% • B 33%", strategy: "Asymmetrical fight for d4! Black trades a flank pawn for a center pawn for rich counterplay.", plan: ["White attacks Kingside", "Black pushes Queenside (a6/b5)", "Control the half-open c-file"] },
+  { eco: "B70", family: "Semi-Open (1.e4)", name: "Sicilian Dragon", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "g6"], wdl: "W 39% • D 27% • B 34%", strategy: "Fire-breathing fianchetto on g7 aiming right down the h8-a1 diagonal!", plan: ["Fianchetto Bg7", "Opposite-side castling race", "Exchange sac on c3"] },
+  { eco: "B90", family: "Semi-Open (1.e4)", name: "Sicilian Najdorf", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"], wdl: "W 37% • D 32% • B 31%", strategy: "Bobby Fischer & Garry Kasparov's favorite weapon. Controls b5 and prepares e5!", plan: ["Prevent Bb5/Nb5", "Expand with b5 & Bb7", "Strike center with e5"] },
+  { eco: "B22", family: "Semi-Open (1.e4)", name: "Sicilian: Alapin Variation", moves: ["e4", "c5", "c3"], wdl: "W 39% • D 33% • B 28%", strategy: "Solid anti-Sicilian preparing a strong d4 pawn center without sharp Najdorf theory.", plan: ["Establish d4 + e4 duo", "Keep clean pawn structure", "Avoid messy tactical lines"] },
+  { eco: "B21", family: "Gambits & Traps", name: "Sicilian: Smith-Morra Gambit", moves: ["e4", "c5", "d4", "cxd4", "c3"], wdl: "W 44% • D 23% • B 33%", strategy: "White sacrifices a pawn for lightning-fast development and open c/d files.", plan: ["Place Rooks on c1 & d1", "Target f7 & d6", "Never let Black finish developing"] },
+  { eco: "B10", family: "Semi-Open (1.e4)", name: "Caro-Kann Defense", moves: ["e4", "c6"], wdl: "W 37% • D 35% • B 28%", strategy: "Rock-solid defense preparing d5 while keeping the light-squared Bishop free.", plan: ["Challenge center with d5", "Develop Bf5 before e6", "Aim for superior endgame structure"] },
+  { eco: "C00", family: "Semi-Open (1.e4)", name: "French Defense", moves: ["e4", "e6"], wdl: "W 38% • D 33% • B 29%", strategy: "Resilient counter-attacking setup challenging White's center with d5 and c5.", plan: ["Strike White's chain with c5 & f6", "Activate light Bishop later", "White pushes e5 for Kingside space"] },
+  { eco: "B01", family: "Semi-Open (1.e4)", name: "Scandinavian Defense", moves: ["e4", "d5"], wdl: "W 41% • D 29% • B 30%", strategy: "Immediately challenges White's e4 pawn on move 1 to open central lines.", plan: ["Develop light Bishop outside pawn chain", "Castle Queenside", "Solidify with c6 & e6"] },
+  { eco: "B07", family: "Semi-Open (1.e4)", name: "Pirc Defense", moves: ["e4", "d6"], wdl: "W 41% • D 30% • B 29%", strategy: "Hypermodern setup letting White build a big center first, then undermining it.", plan: ["Fianchetto Bishop on g7", "Strike center with c5 or e5", "Counter-attack overextended pawns"] },
+  { eco: "B02", family: "Semi-Open (1.e4)", name: "Alekhine's Defense", moves: ["e4", "Nf6"], wdl: "W 42% • D 29% • B 29%", strategy: "Provokes White's pawns forward so Black can attack and topple them later.", plan: ["Lure e5 & d4 pawns forward", "Undermine with d6 & c5", "Target overextended center"] },
+  { eco: "D00", family: "Closed Games (1.d4)", name: "Queen's Pawn Game", moves: ["d4"], wdl: "W 39% • D 34% • B 27%", strategy: "Leads to strategic, positional battles with strong central control and long-term plans.", plan: ["Control e5 & c5", "Develop c4 or Bf4", "Keep Queen's Rook active"] },
+  { eco: "D06", family: "Closed Games (1.d4)", name: "Queen's Gambit", moves: ["d4", "d5", "c4"], wdl: "W 40% • D 35% • B 25%", strategy: "Offers the c-pawn to lure Black's central d5 pawn away from the center.", plan: ["Pressure d5", "Control e4 square", "Use open c-file for minority attack"] },
+  { eco: "D20", family: "Closed Games (1.d4)", name: "Queen's Gambit Accepted", moves: ["d4", "d5", "c4", "dxc4"], wdl: "W 41% • D 34% • B 25%", strategy: "Black surrenders the center temporarily to gain free piece development.", plan: ["Recapture c4 with Bishop", "Build strong e4+d4 center", "Black strikes back with c5"] },
+  { eco: "D30", family: "Closed Games (1.d4)", name: "Queen's Gambit Declined", moves: ["d4", "d5", "c4", "e6"], wdl: "W 39% • D 37% • B 24%", strategy: "Classical, rock-solid defense maintaining a central stronghold on d5.", plan: ["Free light Bishop with c5/b6", "Castle Kingside", "Fight for e4/c5 breaks"] },
+  { eco: "D10", family: "Closed Games (1.d4)", name: "Slav Defense", moves: ["d4", "d5", "c4", "c6"], wdl: "W 38% • D 37% • B 25%", strategy: "Supports d5 without blocking the c8 Bishop. Very resilient and tactical.", plan: ["Develop Bf5 cleanly", "Capture dxc4 at the right moment", "Prepare e5 break"] },
+  { eco: "D02", family: "Closed Games (1.d4)", name: "London System", moves: ["d4", "d5", "Bf4"], wdl: "W 39% • D 33% • B 28%", strategy: "Reliable pyramid setup (d4, e3, c3, Bf4) focusing on piece harmony over memorization.", plan: ["Build pawn pyramid d4-e3-c3", "Plant Knight on e5", "Launch Kingside attack"] },
+  { eco: "E60", family: "Indian Defenses", name: "King's Indian Defense", moves: ["d4", "Nf6", "c4", "g6"], wdl: "W 40% • D 30% • B 30%", strategy: "Dynamic hypermodern defense! Black concedes the center then launches a fierce Kingside storm.", plan: ["Fianchetto Bg7 & castle", "Push e5 then f5-f4", "All-out attack on White's King"] },
+  { eco: "E20", family: "Indian Defenses", name: "Nimzo-Indian Defense", moves: ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4"], wdl: "W 36% • D 38% • B 26%", strategy: "Pins White's Knight to control e4 and threaten doubled c-pawns.", plan: ["Control e4 square", "Double White's c-pawns", "Play flexibly with c5/d5"] },
+  { eco: "E00", family: "Indian Defenses", name: "Catalan Opening", moves: ["d4", "Nf6", "c4", "e6", "g3"], wdl: "W 41% • D 36% • B 23%", strategy: "Combines Queen's Gambit space with a lethal fianchettoed Bishop on g2.", plan: ["Dominate long h1-a8 diagonal", "Apply Queenside pressure", "Maintain structural edge"] },
+  { eco: "A45", family: "Indian Defenses", name: "Indian Defense", moves: ["d4", "Nf6"], wdl: "W 38% • D 34% • B 28%", strategy: "Flexible hypermodern response preventing e4 without committing central pawns yet.", plan: ["Control e4", "Choose between g6 or e6 setups", "Counter-strike the center"] },
+  { eco: "A80", family: "Flank & Hypermodern", name: "Dutch Defense", moves: ["d4", "f5"], wdl: "W 42% • D 28% • B 30%", strategy: "Combative asymmetrical defense fighting for e4 and launching a Kingside attack.", plan: ["Control e4 square", "Lift Rook via f6 to g6/h6", "Watch weakened e8-h5 diagonal"] },
+  { eco: "A10", family: "Flank & Hypermodern", name: "English Opening", moves: ["c4"], wdl: "W 39% • D 35% • B 26%", strategy: "Flank opening controlling d5 from the side, often transposing into rich positional games.", plan: ["Fianchetto Bg2", "Control d5", "Expand on Queenside with b4"] },
+  { eco: "A04", family: "Flank & Hypermodern", name: "Réti Opening", moves: ["Nf3"], wdl: "W 39% • D 36% • B 25%", strategy: "Flexible hypermodern opening controlling e5 and d4 with pieces before moving pawns.", plan: ["Fianchetto g3 & Bg2", "Strike center with c4", "Keep options open"] },
+  { eco: "A02", family: "Flank & Hypermodern", name: "Bird's Opening", moves: ["f4"], wdl: "W 38% • D 29% • B 33%", strategy: "Aggressive flank opening clamping down on the e5 square from move one.", plan: ["Control e5 with Nf3 & b3/Bb2", "Build Kingside attack", "Watch weak e1-h4 diagonal"] }
 ];
 
 // ----------------------------------------------------------------------------
-// 5. CURATED TACTICAL PUZZLES (15+ Rich Tactics)
+// 5. 9-TIER MOVE CLASSIFICATION LEGEND & ELO LADDER DATA
+// ----------------------------------------------------------------------------
+const MOVE_TIERS_LEGEND = [
+  { key: 'gm',        code: '👑', label: 'Grandmaster',       color: 'text-purple-400', bg: 'bg-purple-500/20 border-purple-500/40', threshold: '0.0% Win% loss + Deep Tactical/Positional Find', reward: '+15 🪙 • +25 XP', desc: 'A rare, computer-top move in a razor-sharp position where only one move maintains or seizes the winning edge.' },
+  { key: 'brilliant', code: '!!', label: 'Brilliant',         color: 'text-cyan-400',   bg: 'bg-cyan-500/20 border-cyan-500/40',     threshold: 'Sacrifice or Forcing Strike (+8% Win% swing)',     reward: '+12 🪙 • +20 XP', desc: 'A dazzling tactical sacrifice, check, or promotion that blows open the enemy position.' },
+  { key: 'great',     code: '!',  label: 'Great Move',        color: 'text-blue-400',   bg: 'bg-blue-500/20 border-blue-500/40',     threshold: '0–1.5% Win% loss (Only good move)',              reward: '+5 🪙 • +10 XP',  desc: 'Finds the sole critical move that punishes an opponent’s mistake or saves a difficult defense.' },
+  { key: 'best',      code: '★',  label: 'Best Move',         color: 'text-[#95cc5c]',bg: 'bg-[#81b64c]/20 border-[#81b64c]/40', threshold: '≤ 2.5% Win% loss vs Engine Top Move',            reward: '+2 XP',           desc: 'Matches the engine’s top-ranked choice, improving piece activity and keeping optimal control.' },
+  { key: 'book',      code: '📖', label: 'Book Move',         color: 'text-amber-300',  bg: 'bg-amber-500/20 border-amber-500/40',   threshold: 'Established Opening Theory (Moves 1–10)',        reward: '+2 XP',           desc: 'A standard theoretical move from master-level opening databases.' },
+  { key: 'inaccurate',code: '?!', label: 'Inaccurate',        color: 'text-yellow-400', bg: 'bg-yellow-500/20 border-yellow-500/40', threshold: '2.6% – 6.5% Win% loss',                          reward: '—',               desc: 'Not an immediate disaster, but concedes tempo, weakens a square, or lets the opponent equalize.' },
+  { key: 'mistake',   code: '?',  label: 'Mistake',           color: 'text-orange-400', bg: 'bg-orange-500/20 border-orange-500/40', threshold: '6.6% – 14.0% Win% loss',                         reward: '—',               desc: 'A significant strategic or tactical slip that drops a pawn or hands over the initiative.' },
+  { key: 'blunder',   code: '??', label: 'Blunder',           color: 'text-red-500',    bg: 'bg-red-500/20 border-red-500/40',       threshold: '14.1% – 26.0% Win% loss',                        reward: '—',               desc: 'A major oversight that hangs a piece or walks into a decisive tactical combination.' },
+  { key: 'costly',    code: '💀', label: 'Game-Costing Move', color: 'text-rose-500',   bg: 'bg-rose-600/25 border-rose-500/50',     threshold: '> 26.0% Win% loss (Flips winning/equal game)',   reward: '—',               desc: 'The fatal turning point! Turns a winning or drawn position directly into a forced loss or mate.' }
+];
+
+const ELO_LADDER = [
+  { min: 0,    max: 599,  title: 'Novice & Casual',       badge: '🌱', bot: 'Botty (400)',         strengths: 'Knows piece movements, captures undefended pieces.', weaknesses: 'Frequently leaves pieces hanging; misses 1-move mates.', focus: 'Check every move for hanging pieces and basic back-rank mates.' },
+  { min: 600,  max: 999,  title: 'Developing Beginner',   badge: '🐣', bot: 'BlunderBear (850)',   strengths: 'Controls the center, castles, spots basic 1-move threats.', weaknesses: 'Falls for early Queen attacks, forks, and pins.', focus: 'Follow opening principles: develop Knights/Bishops before moving the Queen.' },
+  { min: 1000, max: 1399, title: 'Club Contender',        badge: '⚔️', bot: 'TacticalTina (1350)', strengths: 'Executes 2-move forks/skewers, knows basic opening setups.', weaknesses: 'Struggles in closed middlegames and King+Pawn endgames.', focus: 'Solve daily tactical puzzles and learn opposition in King endgames.' },
+  { min: 1400, max: 1799, title: 'Tournament Tactician',  badge: '🦊', bot: 'GambitGreg (1750)',   strengths: 'Calculates 3–4 moves deep, plays sharp gambits & sacrifices.', weaknesses: 'Overpresses positions and neglects long-term pawn structure.', focus: 'Study pawn structures, weak squares, and positional prophylaxis.' },
+  { min: 1800, max: 2199, title: 'Candidate / IM Level',  badge: '🎓', bot: 'IM Sofia (2100)',     strengths: 'Deep opening repertoire, strong endgame conversion, few blunders.', weaknesses: 'Occasional inaccuracies in complex time-trouble endgames.', focus: 'Master Rook endgames, minority attacks, and deep calculation.' },
+  { min: 2200, max: 2599, title: 'Grandmaster (GM)',      badge: '👑', bot: 'GM Magnus-Bot (2500)',strengths: 'Near-zero blunders, clinical positional squeezing & endgame precision.', weaknesses: 'Only vulnerable to deep computer preparation.', focus: 'Deep theoretical novelty and multi-phase strategic planning.' },
+  { min: 2600, max: 3200, title: 'Super-GM / Engine God', badge: '⚡', bot: 'Stockfish-Lite (2800)',strengths: 'Silicon-level tactical calculation and flawless defense.', weaknesses: 'None—requires 96%+ accuracy to draw or win!', focus: 'Pure precision and creative dynamic imbalances.' }
+];
+
+const CHECKMATE_PATTERNS = [
+  {
+    name: 'Back Rank Mate',
+    difficulty: 'Essential',
+    desc: 'A Rook or Queen delivers checkmate on the 8th (or 1st) rank while the enemy King is trapped behind its own unmoved pawns.',
+    howToSpot: 'Look for a King on g8/h8 with pawns on f7, g7, h7 and no defenders guarding the 8th rank.',
+    fen: '3R2k1/5ppp/8/8/8/8/5PPP/6K1'
+  },
+  {
+    name: "Scholar's Mate (4-Move Mate)",
+    difficulty: 'Beginner Trap',
+    desc: 'Queen and Bishop team up to attack the vulnerable f7 (or f2) square, which is only defended by the enemy King at the start.',
+    howToSpot: 'White plays Bc4 + Qh5/Qf3 targeting f7. Easily stopped with ...g6 or ...Nf6!',
+    fen: 'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR'
+  },
+  {
+    name: "Fool's Mate (2-Move Mate)",
+    difficulty: 'Beginner Trap',
+    desc: 'The fastest possible checkmate in chess! Weakening the f- and g-pawns opens the fatal e1-h4 diagonal for the enemy Queen.',
+    howToSpot: 'Never push both f3 and g4 early before castling!',
+    fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR'
+  },
+  {
+    name: 'Smothered Mate',
+    difficulty: 'Tactical Gem',
+    desc: 'A lone Knight delivers checkmate because the enemy King is completely surrounded ("smothered") by its own friendly pieces!',
+    howToSpot: 'Often preceded by a Queen sacrifice on g8/h7 forcing Rook takes, sealing the King in.',
+    fen: '6rk/5Npp/8/8/8/8/6PP/6K1'
+  },
+  {
+    name: 'Arabian Mate',
+    difficulty: 'Classic Pattern',
+    desc: 'A Rook and Knight work in harmony in the corner: the Knight covers the escape square and protects the Rook delivering mate.',
+    howToSpot: 'Cornered King on h8 + Knight on f6 + Rook on h7.',
+    fen: '7k/7R/5N2/8/8/8/8/6K1'
+  },
+  {
+    name: "Anastasia's Mate",
+    difficulty: 'Intermediate',
+    desc: 'A Knight on e7 traps the enemy King on the h-file while a Rook slides onto the open h-file for checkmate.',
+    howToSpot: 'Knight on e7 covers g8 and g6; Black’s own g7 pawn blocks escape.',
+    fen: '7k/4N1pp/8/7R/8/8/8/6K1'
+  },
+  {
+    name: 'Queen & King Kiss of Death',
+    difficulty: 'Endgame Essential',
+    desc: 'The Queen steps directly in front of the enemy King on the edge of the board, protected by her own King.',
+    howToSpot: 'Drive the lone enemy King to the edge, bring your King within 2 squares, and place Queen adjacent.',
+    fen: '6k1/6Q1/6K1/8/8/8/8/8'
+  },
+  {
+    name: 'Two Rooks Ladder Mate',
+    difficulty: 'Endgame Essential',
+    desc: 'Two Rooks alternate ranks (or files), rolling step-by-step like a lawnmower to push the enemy King to the edge.',
+    howToSpot: 'Keep Rooks on adjacent files/ranks so one cuts off escape while the other delivers check.',
+    fen: '6k1/R7/1R6/8/8/8/8/6K1'
+  }
+];
+
+// ----------------------------------------------------------------------------
+// 6. CURATED TACTICAL PUZZLES
 // ----------------------------------------------------------------------------
 const TACTICAL_PUZZLES = [
   { fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", solution: { from: "d1", to: "d8" }, theme: "Back Rank Mate", rating: 600, prompt: "White to move! Black's King is trapped behind its own pawns." },
@@ -967,182 +1256,324 @@ const TACTICAL_PUZZLES = [
   { fen: "r2q1rk1/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/R1BQ1RK1 w - - 0 9", solution: { from: "c4", to: "d5" }, theme: "Winning Free Piece", rating: 1000, prompt: "White to move! Spot the undefended Knight in the center." },
   { fen: "3r2k1/5ppp/8/8/8/2B5/5PPP/6K1 w - - 0 1", solution: { from: "c3", to: "a5" }, theme: "Diagonal Skewer", rating: 1050, prompt: "White to move! Attack the Rook along the diagonal." },
   { fen: "6k1/5ppp/8/8/8/2N5/5PPP/4r1K1 b - - 0 1", solution: { from: "e1", to: "c1" }, theme: "Pin & Win", rating: 1100, prompt: "Black to move! Pin the Knight to White's King on the back rank." },
-  { fen: "r1b1k2r/ppppqppp/2n2n2/4p3/1bB1P3/2NP1N2/PPP2PPP/R1BQK2R b KQkq - 0 6", solution: { from: "b4", to: "c3" }, theme: "Pawn Structure Smash", rating: 1150, prompt: "Black to move! Ruin White's Queenside pawn structure." },
   { fen: "5r1k/6pp/7N/8/8/8/6PP/6K1 w - - 0 1", solution: { from: "h6", to: "f7" }, theme: "Smothered Mate Prep", rating: 1250, prompt: "White to move! Fork King and Rook—if Rook takes, back rank mate!" },
   { fen: "r4rk1/ppp2ppp/2n5/3q4/3P4/2P2N2/PP3PPP/R2Q1RK1 b - - 0 1", solution: { from: "f8", to: "e8" }, theme: "Seizing the Open File", rating: 1300, prompt: "Black to move! Claim the only open file with tempo." },
   { fen: "2r3k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", solution: { from: "b2", to: "b8" }, theme: "Back Rank Strike", rating: 800, prompt: "White to move! Deliver an instant back-rank checkmate." },
-  { fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7", solution: { from: "c1", to: "g5" }, theme: "Absolute Pin", rating: 1050, prompt: "White to move! Pin Black's f6 Knight to the Queen." }
+  { fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7", solution: { from: "c1", to: "g5" }, theme: "Absolute Pin", rating: 1050, prompt: "White to move! Pin Black's f6 Knight to the Queen." },
+  { fen: "7k/5Npp/8/8/8/8/6PP/6K1 w - - 0 1", solution: { from: "f7", to: "h6" }, theme: "Smothered Corner", rating: 1350, prompt: "White to move! Reposition the Knight for a smothered mate!" }
 ];
 
 // ----------------------------------------------------------------------------
-// 6. ACHIEVEMENTS & PLAYER CAREER PERSISTENCE
+// 7. MULTI-ACCOUNT SYSTEM, SHOP REWARDS & 12 TROPHIES
 // ----------------------------------------------------------------------------
+const SHOP_BOARDS = [
+  { id: 'theme-green',    name: 'Classic Tournament', price: 0,   c1: '#ebecd0', c2: '#779556' },
+  { id: 'theme-walnut',   name: 'Grandmaster Walnut', price: 0,   c1: '#f0d9b5', c2: '#b58863' },
+  { id: 'theme-blue',     name: 'Icy Fjord',          price: 80,  c1: '#dee3e6', c2: '#8ca2ad' },
+  { id: 'theme-pink',     name: 'Sakura Blossom',     price: 120, c1: '#f7e4ec', c2: '#c97b9c' },
+  { id: 'theme-emerald',  name: 'Emerald Isle',       price: 180, c1: '#d1fae5', c2: '#059669' },
+  { id: 'theme-cyber',    name: 'Midnight Neon',      price: 250, c1: '#353b48', c2: '#1e272e' },
+  { id: 'theme-royal',    name: 'Royal Amethyst',     price: 320, c1: '#ede9fe', c2: '#6d28d9' },
+  { id: 'theme-obsidian', name: 'Obsidian Gold',      price: 450, c1: '#52525b', c2: '#18181b' }
+];
+
+const SHOP_PIECES = [
+  { id: 'pieces-neo',   name: 'Neo Standard',  price: 0,   icon: '♟️' },
+  { id: 'pieces-glass', name: 'Crystal Glass', price: 140, icon: '💎' },
+  { id: 'pieces-retro', name: '8-Bit Arcade',  price: 200, icon: '👾' },
+  { id: 'pieces-gold',  name: '24K Champion',  price: 400, icon: '👑' }
+];
+
 const ACHIEVEMENTS_LIST = [
-  { id: 'first_win', icon: '🥇', title: 'First Blood', desc: 'Win your first match against any AI bot.' },
-  { id: 'brilliant_mind', icon: '💎', title: 'Brilliant Mind (!!)', desc: 'Play a Brilliant move (!!) in a live game.' },
-  { id: 'tactical_slayer', icon: '🤖', title: 'Circuit Breaker', desc: 'Defeat TacticalTina (1350).' },
-  { id: 'gambit_tamer', icon: '🦊', title: 'Gambit Tamer', desc: 'Defeat GambitGreg (1750).' },
-  { id: 'master_slayer', icon: '👑', title: 'Giant Killer', desc: 'Defeat IM Sofia (2100) or GM Magnus-Bot (2500)!' },
-  { id: 'puzzle_streak', icon: '🧩', title: 'Tactical Sharpness', desc: 'Solve 5 tactical puzzles.' },
-  { id: 'hill_king', icon: '⛰️', title: 'Monarch of the Hill', desc: 'Win a game in King of the Hill mode.' },
-  { id: 'triple_threat', icon: '⚡', title: 'Triple Threat', desc: 'Win a game in Three-Check mode.' }
+  { id: 'first_win',       icon: '🥇', title: 'First Victory',     reward: 50,  desc: 'Win your first match against any AI bot.' },
+  { id: 'brilliant_mind',  icon: '💎', title: 'Brilliant Mind (!!)',reward: 75,  desc: 'Play a Brilliant move (!!) in a live game.' },
+  { id: 'gm_move',         icon: '👑', title: 'Grandmaster Find',  reward: 120, desc: 'Play a Grandmaster-tier move (👑).' },
+  { id: 'tactical_slayer', icon: '🤖', title: 'Circuit Breaker',   reward: 80,  desc: 'Defeat TacticalTina (1350).' },
+  { id: 'gambit_tamer',    icon: '🦊', title: 'Gambit Tamer',      reward: 120, desc: 'Defeat GambitGreg (1750).' },
+  { id: 'im_slayer',       icon: '👩‍🎓', title: 'IM Conqueror',      reward: 200, desc: 'Defeat IM Sofia (2100).' },
+  { id: 'gm_slayer',       icon: '🏆', title: 'Magnus Slayer',     reward: 350, desc: 'Defeat GM Magnus-Bot (2500) or Stockfish-Lite!' },
+  { id: 'puzzle_streak',   icon: '🧩', title: 'Tactical Sharpness',reward: 90,  desc: 'Solve 5 tactical puzzles.' },
+  { id: 'hill_king',       icon: '⛰️', title: 'Monarch of the Hill',reward: 80, desc: 'Win a game in King of the Hill mode.' },
+  { id: 'triple_threat',   icon: '⚡', title: 'Triple Threat',     reward: 80,  desc: 'Win a game in Three-Check mode.' },
+  { id: 'elo_1200',        icon: '📈', title: '1200 Club Player',  reward: 150, desc: 'Climb to 1200+ honest Elo.' },
+  { id: 'collector',       icon: '🛍️', title: 'Board Collector',   reward: 100, desc: 'Unlock a custom board theme in the Shop.' }
 ];
 
-let careerData = {
-  elo: 1250,
-  wins: 0,
-  games: 0,
-  puzzlesSolved: 0,
-  unlocked: []
+let accountsStore = {
+  activeId: 'guest',
+  users: {
+    guest: {
+      id: 'guest',
+      name: 'Guest',
+      avatar: '😎',
+      pin: '',
+      elo: 800,
+      coins: 150,
+      xp: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      puzzlesSolved: 0,
+      unlockedTrophies: [],
+      ownedBoards: ['theme-green', 'theme-walnut'],
+      ownedPieces: ['pieces-neo'],
+      activeBoard: 'theme-green',
+      activePieces: 'pieces-neo',
+      matchLog: []
+    }
+  }
 };
 
-function loadCareerData() {
-  try {
-    const saved = localStorage.getItem('chessy_career_v2');
-    if (saved) careerData = { ...careerData, ...JSON.parse(saved) };
-  } catch (e) {}
-  updateCareerUI();
+function getActiveUser() {
+  return accountsStore.users[accountsStore.activeId] || Object.values(accountsStore.users)[0];
 }
 
-function saveCareerData() {
+function loadAccounts() {
   try {
-    localStorage.setItem('chessy_career_v2', JSON.stringify(careerData));
+    const raw = localStorage.getItem('chessy_accounts_v3');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.users && Object.keys(parsed.users).length > 0) {
+        accountsStore = parsed;
+      }
+    }
   } catch (e) {}
-  updateCareerUI();
+  syncAccountUI();
+}
+
+function saveAccounts() {
+  try {
+    localStorage.setItem('chessy_accounts_v3', JSON.stringify(accountsStore));
+  } catch (e) {}
+  syncAccountUI();
+}
+
+function syncAccountUI() {
+  const u = getActiveUser();
+  document.getElementById('headerAvatar').textContent = u.avatar;
+  document.getElementById('headerUsername').textContent = u.name;
+  document.getElementById('headerPlayerElo').textContent = u.elo;
+  document.getElementById('headerCoins').textContent = u.coins;
+  document.getElementById('navTrophyCount').textContent = `${u.unlockedTrophies.length}/${ACHIEVEMENTS_LIST.length}`;
+
+  document.getElementById('statElo').textContent = u.elo;
+  const totalGames = u.wins + u.losses + u.draws;
+  document.getElementById('statRecord').textContent = `${u.wins} / ${totalGames}`;
+  document.getElementById('statPuzzles').textContent = u.puzzlesSolved;
+
+  const wrapper = document.getElementById('boardWrapper');
+  if (wrapper) wrapper.className = `flex-1 relative ${u.activeBoard} ${u.activePieces}`;
+  updatePlayerHeaders();
 }
 
 function unlockAchievement(id) {
-  if (careerData.unlocked.includes(id)) return;
+  const u = getActiveUser();
+  if (u.unlockedTrophies.includes(id)) return;
   const ach = ACHIEVEMENTS_LIST.find(a => a.id === id);
   if (!ach) return;
 
-  careerData.unlocked.push(id);
-  saveCareerData();
+  u.unlockedTrophies.push(id);
+  u.coins += ach.reward;
+  u.xp += 50;
+  saveAccounts();
   sfx.play('trophy');
 
+  showToast(ach.icon, `Trophy Unlocked: ${ach.title}`, `${ach.desc} (+${ach.reward} 🪙)`);
+}
+
+function showToast(icon, title, desc) {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
   toast.className = 'toast-anim bg-[#211f1c] border-2 border-amber-400 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 max-w-xs';
   toast.innerHTML = `
-    <div class="text-2xl">${ach.icon}</div>
+    <div class="text-2xl">${icon}</div>
     <div>
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Trophy Unlocked!</div>
-      <div class="text-xs font-bold text-white">${ach.title}</div>
-      <div class="text-[11px] text-neutral-300">${ach.desc}</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">${title}</div>
+      <div class="text-[11px] text-neutral-200 mt-0.5">${desc}</div>
     </div>
   `;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3500);
 }
 
-function updateCareerUI() {
-  document.getElementById('headerPlayerElo').textContent = careerData.elo;
-  document.getElementById('navTrophyCount').textContent = `${careerData.unlocked.length}/${ACHIEVEMENTS_LIST.length}`;
-  document.getElementById('statElo').textContent = careerData.elo;
-  document.getElementById('statRecord').textContent = `${careerData.wins} / ${careerData.games}`;
-  document.getElementById('statPuzzles').textContent = careerData.puzzlesSolved;
-}
-
-function openAchievementsModal() {
-  updateCareerUI();
-  const grid = document.getElementById('achievementsGrid');
-  grid.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
-    const isUnlocked = careerData.unlocked.includes(ach.id);
-    return `
-      <div class="p-3 rounded-xl border flex items-center gap-3 ${isUnlocked ? 'bg-[#81b64c]/15 border-[#81b64c] text-white' : 'bg-[#302e2b]/60 border-[#3e3c38] text-neutral-500 opacity-65'}">
-        <div class="text-2xl ${isUnlocked ? '' : 'grayscale'}">${ach.icon}</div>
-        <div>
-          <div class="text-xs font-bold ${isUnlocked ? 'text-white' : 'text-neutral-400'}">${ach.title}</div>
-          <div class="text-[11px] text-neutral-400 mt-0.5">${ach.desc}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('achievementsModal').classList.remove('hidden');
-}
-
 // ----------------------------------------------------------------------------
-// 7. UPGRADED CHESS ENGINE: ZOBRIST HASHING, ITERATIVE DEEPENING & QUIESCENCE
+// 8. ADVANCED CHESS ENGINE: PVS + NULL-MOVE PRUNING + LMR + TAPERED PeSTO + BOOK
 // ----------------------------------------------------------------------------
-const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+const PIECE_VALUES_MG = { p: 82, n: 337, b: 365, r: 477, q: 1025, k: 20000 };
+const PIECE_VALUES_EG = { p: 94, n: 281, b: 297, r: 512, q: 936,  k: 20000 };
+const PHASE_WEIGHTS   = { p: 0,  n: 1,   b: 1,   r: 2,   q: 4,    k: 0 };
 
-// Tapered Midgame & Endgame Piece-Square Tables
+// PeSTO-inspired Midgame & Endgame Piece-Square Tables
 const PST_MG = {
   p: [
-     0,  0,  0,  0,  0,  0,  0,  0,
-    55, 55, 55, 55, 55, 55, 55, 55,
-    12, 12, 22, 32, 32, 22, 12, 12,
-     5,  5, 12, 28, 28, 12,  5,  5,
-     0,  0,  4, 26, 26,  4,  0,  0,
-     5, -5,-10,  0,  0,-10, -5,  5,
-     5, 10, 10,-24,-24, 10, 10,  5,
-     0,  0,  0,  0,  0,  0,  0,  0
+      0,   0,   0,   0,   0,   0,   0,   0,
+     98, 134,  61,  95,  68, 126,  34, -11,
+     -6,   7,  26,  31,  65,  56,  25, -20,
+    -14,  13,   6,  21,  23,  12,  17, -23,
+    -27,  -2,  -5,  12,  17,   6,  10, -25,
+    -26,  -4,  -4, -10,   3,   3,  33, -12,
+    -35,  -1, -20, -23, -15,  24,  38, -22,
+      0,   0,   0,   0,   0,   0,   0,   0
   ],
   n: [
-   -50,-40,-30,-30,-30,-30,-40,-50,
-   -40,-20,  0,  5,  5,  0,-20,-40,
-   -30,  5, 12, 18, 18, 12,  5,-30,
-   -30,  5, 18, 24, 24, 18,  5,-30,
-   -30,  0, 16, 22, 22, 16,  0,-30,
-   -30,  5, 12, 15, 15, 12,  5,-30,
-   -40,-20,  0,  5,  5,  0,-20,-40,
-   -50,-40,-30,-30,-30,-30,-40,-50
+   -167, -89, -34, -49,  61, -97, -15,-107,
+    -73, -41,  72,  36,  23,  62,   7, -17,
+    -47,  60,  37,  65,  84, 129,  73,  44,
+     -9,  17,  19,  53,  37,  69,  18,  22,
+    -13,   4,  16,  13,  28,  19,  21,  -8,
+    -23,  -9,  12,  10,  19,  17,  25, -16,
+    -29, -53, -12,  -3,  -1,  18, -14, -19,
+   -105, -21, -58, -33, -17, -28, -19, -23
   ],
   b: [
-   -20,-10,-10,-10,-10,-10,-10,-20,
-   -10,  0,  0,  0,  0,  0,  0,-10,
-   -10,  0,  8, 12, 12,  8,  0,-10,
-   -10,  5,  8, 14, 14,  8,  5,-10,
-   -10,  0, 12, 14, 14, 12,  0,-10,
-   -10, 10, 10, 10, 10, 10, 10,-10,
-   -10,  8,  0,  0,  0,  0,  8,-10,
-   -20,-10,-10,-10,-10,-10,-10,-20
+    -29,   4, -82, -37, -25, -42,   7,  -8,
+    -26,  16, -18, -13,  30,  59,  18, -47,
+    -16,  37,  43,  40,  35,  50,  37,  -2,
+     -4,   5,  19,  50,  37,  37,   7,  -2,
+     -6,  13,  13,  26,  34,  12,  10,   4,
+      0,  15,  15,  15,  14,  27,  18,  10,
+      4,  15,  16,   0,   7,  21,  33,   1,
+    -33,  -3, -14, -21, -13, -12, -39, -21
   ],
   r: [
-     0,  0,  0,  0,  0,  0,  0,  0,
-     8, 12, 12, 12, 12, 12, 12,  8,
-    -5,  0,  0,  0,  0,  0,  0, -5,
-    -5,  0,  0,  0,  0,  0,  0, -5,
-    -5,  0,  0,  0,  0,  0,  0, -5,
-    -5,  0,  0,  0,  0,  0,  0, -5,
-    -5,  0,  0,  0,  0,  0,  0, -5,
-     0,  0,  0,  8,  8,  0,  0,  0
+     32,  42,  32,  51,  63,   9,  31,  43,
+     27,  32,  58,  62,  80,  67,  26,  44,
+     -5,  19,  26,  36,  17,  45,  61,  16,
+    -24, -11,   7,  26,  24,  35,  -8, -20,
+    -36, -26, -12,  -1,   9,  -7,   6, -23,
+    -45, -25, -16, -17,   3,   0,  -5, -33,
+    -44, -16, -20,  -9,  -1,  11,  -6, -71,
+    -19, -13,   1,  17,  16,   7, -37, -26
   ],
   q: [
-   -20,-10,-10, -5, -5,-10,-10,-20,
-   -10,  0,  0,  0,  0,  0,  0,-10,
-   -10,  0,  6,  6,  6,  6,  0,-10,
-    -5,  0,  6,  6,  6,  6,  0, -5,
-     0,  0,  6,  6,  6,  6,  0, -5,
-   -10,  5,  6,  6,  6,  6,  0,-10,
-   -10,  0,  5,  0,  0,  0,  0,-10,
-   -20,-10,-10, -5, -5,-10,-10,-20
+    -28,   0,  29,  12,  59,  44,  43,  45,
+    -24, -39,  -5,   1, -16,  57,  28,  54,
+    -13, -17,   7,   8,  29,  56,  47,  57,
+    -27, -27, -16, -16,  -1,  17,  -2,   1,
+     -9, -26,  -9, -10,  -2,  -4,   3,  -3,
+    -14,   2, -11,  -2,  -5,   2,  14,   5,
+    -35,  -8,  11,   2,   8,  15,  -3,   1,
+     -1, -18,  -9,  10, -15, -25, -31, -50
   ],
   k: [
-   -30,-40,-40,-50,-50,-40,-40,-30,
-   -30,-40,-40,-50,-50,-40,-40,-30,
-   -30,-40,-40,-50,-50,-40,-40,-30,
-   -30,-40,-40,-50,-50,-40,-40,-30,
-   -20,-30,-30,-40,-40,-30,-30,-20,
-   -10,-20,-20,-20,-20,-20,-20,-10,
-    20, 20,  0,  0,  0,  0, 20, 20,
-    20, 32, 12,  0,  0, 12, 32, 20
+    -65,  23,  16, -15, -56, -34,   2,  13,
+     29,  -1, -20,  -7,  -8,  -4, -38, -29,
+     -9,  24,   2, -16, -20,   6,  22, -22,
+    -17, -20, -12, -27, -30, -25, -14, -36,
+    -49,  -1, -27, -39, -46, -44, -33, -51,
+    -14, -14, -22, -46, -44, -30, -15, -27,
+      1,   7,  -8, -64, -43, -16,   9,   8,
+    -15,  36,  12, -54,   8, -28,  24,  14
   ]
 };
 
-// Endgame King table (encourages centralizing the King in endgames!)
-const PST_EG_KING = [
-  -50,-40,-30,-20,-20,-30,-40,-50,
-  -30,-20,-10,  0,  0,-10,-20,-30,
-  -30,-10, 20, 30, 30, 20,-10,-30,
-  -30,-10, 30, 40, 40, 30,-10,-30,
-  -30,-10, 30, 40, 40, 30,-10,-30,
-  -30,-10, 20, 30, 30, 20,-10,-30,
-  -30,-30,  0,  0,  0,  0,-30,-30,
-  -50,-30,-30,-30,-30,-30,-30,-50
-];
+const PST_EG = {
+  p: [
+      0,   0,   0,   0,   0,   0,   0,   0,
+    178, 173, 158, 134, 147, 132, 165, 187,
+     94, 100,  85,  67,  56,  53,  82,  84,
+     32,  24,  13,   5,  -2,   4,  17,  17,
+     13,   9,  -3,  -7,  -7,  -8,   3,  -1,
+      4,   7,  -6,   1,   0,  -5,  -1,  -8,
+     13,   8,   8,  10,  13,   0,   2,  -7,
+      0,   0,   0,   0,   0,   0,   0,   0
+  ],
+  n: [
+    -58, -38, -13, -28, -31, -27, -63, -99,
+    -25,  -8, -25,  -2,  -9, -25, -24, -52,
+    -24, -20,  10,   9,  -1,  -9, -19, -41,
+    -17,   3,  22,  22,  22,  11,   8, -18,
+    -18,  -6,  16,  25,  16,  17,   4, -18,
+    -23,  -3,  -1,  15,  10,  -3, -20, -22,
+    -42, -20, -10,  -5,  -2, -20, -23, -44,
+    -29, -51, -23, -15, -22, -18, -50, -64
+  ],
+  b: [
+    -14, -21, -11,  -8,  -7,  -9, -17, -24,
+     -8,  -4,   7, -12,  -3, -13,  -4, -14,
+      2,  -8,   0,  -1,  -2,   6,   0,   4,
+     -3,   9,  12,   9,  14,  10,   3,   2,
+     -6,   3,  13,  19,   7,  10,  -3,  -9,
+    -12,  -3,   8,  10,  13,   3,  -7, -15,
+    -14, -18,  -7,  -1,   4,  -9, -15, -27,
+    -23,  -9, -23,  -5,  -9, -16,  -5, -17
+  ],
+  r: [
+     13,  10,  18,  15,  12,  12,   8,   5,
+     11,  13,  13,  11,  -3,   3,   8,   3,
+      7,   7,   7,   5,   4,  -3,  -5,  -3,
+      4,   3,  13,   1,   2,   1,  -1,   2,
+      3,   5,   8,   4,  -5,  -6,  -8, -11,
+     -4,   0,  -5,  -1,  -7, -12,  -8, -16,
+     -6,  -6,   0,   2,  -9,  -9, -11,  -3,
+     -9,   2,   3,  -1,  -5, -13,   4, -20
+  ],
+  q: [
+     -9,  22,  22,  27,  27,  19,  10,  20,
+    -17,  20,  32,  41,  58,  25,  30,   0,
+    -20,   6,   9,  49,  47,  35,  19,   9,
+      3,  22,  24,  45,  57,  40,  57,  36,
+    -18,  28,  19,  47,  31,  34,  39,  23,
+    -16, -27,  15,   6,   9,  17,  10,   5,
+    -22, -23, -30, -16, -16, -23, -36, -32,
+    -33, -28, -22, -43,  -5, -32, -20, -41
+  ],
+  k: [
+    -74, -35, -18, -18, -11,  15,   4, -17,
+    -12,  17,  14,  17,  17,  38,  23,  11,
+     10,  17,  23,  15,  20,  45,  44,  13,
+     -8,  22,  24,  27,  26,  33,  26,   3,
+    -18,  -4,  21,  24,  27,  23,   9, -11,
+    -19,  -3,  11,  21,  23,  16,   7,  -9,
+    -27, -11,   4,  13,  14,   4,  -5, -17,
+    -53, -34, -21, -11, -28, -14, -24, -43
+  ]
+};
 
-// Zobrist Hashing Keys for Transposition Table
+// Polyglot-style Opening Book Replies (SAN sequences -> strong candidate replies)
+const OPENING_BOOK_REPLIES = {
+  "": ["e4", "d4", "c4", "Nf3"],
+  "e4": ["e5", "c5", "e6", "c6", "d5"],
+  "e4 e5": ["Nf3", "Nc3", "Bc4"],
+  "e4 e5 Nf3": ["Nc6", "Nf6"],
+  "e4 e5 Nf3 Nc6": ["Bb5", "Bc4", "d4"],
+  "e4 e5 Nf3 Nc6 Bc4": ["Bc5", "Nf6"],
+  "e4 e5 Nf3 Nc6 Bc4 Bc5": ["c3", "d3", "O-O"],
+  "e4 e5 Nf3 Nc6 Bc4 Nf6": ["d3", "Ng5", "Nc3"],
+  "e4 e5 Nf3 Nc6 Bb5": ["a6", "Nf6"],
+  "e4 e5 Nf3 Nc6 Bb5 a6": ["Ba4", "Bxc6"],
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4": ["Nf6", "b5"],
+  "e4 c5": ["Nf3", "Nc3", "c3"],
+  "e4 c5 Nf3": ["d6", "Nc6", "e6"],
+  "e4 c5 Nf3 d6": ["d4", "Bb5+"],
+  "e4 c5 Nf3 d6 d4": ["cxd4"],
+  "e4 c5 Nf3 d6 d4 cxd4": ["Nxd4"],
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4": ["Nf6"],
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6": ["Nc3"],
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3": ["a6", "g6", "e6"],
+  "e4 e6": ["d4"],
+  "e4 e6 d4": ["d5"],
+  "e4 e6 d4 d5": ["Nc3", "Nd2", "e5"],
+  "e4 c6": ["d4"],
+  "e4 c6 d4": ["d5"],
+  "e4 c6 d4 d5": ["Nc3", "Nd2", "e5"],
+  "d4": ["d5", "Nf6", "f5"],
+  "d4 d5": ["c4", "Bf4", "Nf3"],
+  "d4 d5 c4": ["e6", "c6", "dxc4"],
+  "d4 d5 c4 e6": ["Nc3", "Nf3"],
+  "d4 d5 c4 e6 Nc3": ["Nf6", "Be7"],
+  "d4 d5 c4 c6": ["Nf3", "Nc3"],
+  "d4 Nf6": ["c4", "Nf3", "Bf4"],
+  "d4 Nf6 c4": ["e6", "g6", "c5"],
+  "d4 Nf6 c4 g6": ["Nc3", "Nf3"],
+  "d4 Nf6 c4 g6 Nc3": ["Bg7"],
+  "d4 Nf6 c4 g6 Nc3 Bg7": ["e4", "Nf3"],
+  "d4 Nf6 c4 e6": ["Nc3", "Nf3", "g3"],
+  "d4 Nf6 c4 e6 Nc3": ["Bb4", "d5"],
+  "c4": ["e5", "Nf6", "c5", "e6"],
+  "Nf3": ["d5", "Nf6", "c5"]
+};
+
 const ZOBRIST = (() => {
   const rand32 = () => (Math.random() * 0x100000000) >>> 0;
   const pieces = {};
@@ -1159,11 +1590,18 @@ function sqToCoords(sq) {
 function coordsToSq(r, c) {
   return String.fromCharCode(97 + c) + (8 - r);
 }
+function moveKey(m) {
+  return `${m.from.r},${m.from.c}-${m.to.r},${m.to.c}${m.promotion || ''}`;
+}
 
 class ChessEngine {
   constructor() {
-    this.tt = new Map(); // Transposition table
-    this.killers = Array.from({ length: 12 }, () => [null, null]);
+    this.tt = new Map();
+    this.killers = Array.from({ length: 16 }, () => [null, null]);
+    this.historyTable = {};
+    this.nodesSearched = 0;
+    this.searchAborted = false;
+    this.deadline = 0;
     this.reset();
   }
 
@@ -1179,6 +1617,7 @@ class ChessEngine {
     this.checksGiven = { w: 0, b: 0 };
     this.positionCounts = {};
     this.tt.clear();
+    this.historyTable = {};
 
     if (customFen) this.loadFen(customFen);
     else this.loadFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
@@ -1581,84 +2020,127 @@ class ChessEngine {
     return san;
   }
 
-  // Tapered Midgame / Endgame Evaluation + Bishop Pair + Passed Pawns
+  // Tapered PeSTO Evaluation + Passed Pawns + Doubled Pawn Penalty + Bishop Pair + King Shield
   evaluate(variant = 'standard') {
-    let score = 0;
+    let mgScore = 0;
+    let egScore = 0;
+    let gamePhase = 0;
     let wBishops = 0, bBishops = 0;
-    let nonPawnMat = 0;
+    const wPawnFiles = Array(8).fill(0);
+    const bPawnFiles = Array(8).fill(0);
+    let wKingPos = null, bKingPos = null;
 
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const p = this.board[r][c];
         if (!p) continue;
-        if (p.type !== 'p' && p.type !== 'k') nonPawnMat += PIECE_VALUES[p.type];
-        if (p.type === 'b') {
-          if (p.color === 'w') wBishops++; else bBishops++;
-        }
-      }
-    }
-
-    const isEndgame = nonPawnMat <= 2400;
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = this.board[r][c];
-        if (!p) continue;
-        const val = PIECE_VALUES[p.type];
+        gamePhase += PHASE_WEIGHTS[p.type];
         const pstIdx = p.color === 'w' ? (r * 8 + c) : ((7 - r) * 8 + c);
 
-        let posBonus = 0;
-        if (p.type === 'k' && isEndgame) {
-          posBonus = PST_EG_KING[pstIdx];
+        const mgVal = PIECE_VALUES_MG[p.type] + (PST_MG[p.type][pstIdx] || 0);
+        const egVal = PIECE_VALUES_EG[p.type] + (PST_EG[p.type][pstIdx] || 0);
+
+        if (p.color === 'w') {
+          mgScore += mgVal;
+          egScore += egVal;
+          if (p.type === 'b') wBishops++;
+          if (p.type === 'p') {
+            wPawnFiles[c]++;
+            const adv = 6 - r;
+            if (adv >= 3) { mgScore += adv * 6; egScore += adv * 14; }
+          }
+          if (p.type === 'k') wKingPos = { r, c };
         } else {
-          posBonus = PST_MG[p.type][pstIdx] || 0;
+          mgScore -= mgVal;
+          egScore -= egVal;
+          if (p.type === 'b') bBishops++;
+          if (p.type === 'p') {
+            bPawnFiles[c]++;
+            const adv = r - 1;
+            if (adv >= 3) { mgScore -= adv * 6; egScore -= adv * 14; }
+          }
+          if (p.type === 'k') bKingPos = { r, c };
         }
-
-        // Passed pawn bonus
-        let passedBonus = 0;
-        if (p.type === 'p') {
-          const advance = p.color === 'w' ? (6 - r) : (r - 1);
-          if (advance >= 3) passedBonus = advance * 8;
-        }
-
-        if (p.color === 'w') score += val + posBonus + passedBonus;
-        else score -= val + posBonus + passedBonus;
 
         if (variant === 'koth' && p.type === 'k') {
           const distCenter = Math.abs(r - 3.5) + Math.abs(c - 3.5);
-          const hillBonus = Math.round((7 - distCenter) * 55);
-          score += p.color === 'w' ? hillBonus : -hillBonus;
+          const hillBonus = Math.round((7 - distCenter) * 65);
+          if (p.color === 'w') { mgScore += hillBonus; egScore += hillBonus; }
+          else { mgScore -= hillBonus; egScore -= hillBonus; }
         }
       }
     }
 
     // Bishop pair bonus
-    if (wBishops >= 2) score += 35;
-    if (bBishops >= 2) score -= 35;
+    if (wBishops >= 2) { mgScore += 32; egScore += 48; }
+    if (bBishops >= 2) { mgScore -= 32; egScore -= 48; }
 
-    if (variant === 'threecheck') {
-      score += (this.checksGiven.w - this.checksGiven.b) * 165;
+    // Doubled & Isolated pawn penalties
+    for (let f = 0; f < 8; f++) {
+      if (wPawnFiles[f] > 1) { mgScore -= (wPawnFiles[f] - 1) * 14; egScore -= (wPawnFiles[f] - 1) * 20; }
+      if (bPawnFiles[f] > 1) { mgScore += (bPawnFiles[f] - 1) * 14; egScore += (bPawnFiles[f] - 1) * 20; }
+      if (wPawnFiles[f] > 0 && (f === 0 || wPawnFiles[f-1] === 0) && (f === 7 || wPawnFiles[f+1] === 0)) {
+        mgScore -= 12; egScore -= 16;
+      }
+      if (bPawnFiles[f] > 0 && (f === 0 || bPawnFiles[f-1] === 0) && (f === 7 || bPawnFiles[f+1] === 0)) {
+        mgScore += 12; egScore += 16;
+      }
     }
 
-    return score;
+    // Midgame King Pawn Shield bonus
+    if (wKingPos && wKingPos.r === 7 && (wKingPos.c >= 5 || wKingPos.c <= 2)) {
+      let shield = 0;
+      for (let dc = -1; dc <= 1; dc++) {
+        const sc = wKingPos.c + dc;
+        if (sc >= 0 && sc < 8 && this.board[6][sc]?.type === 'p' && this.board[6][sc]?.color === 'w') shield += 14;
+      }
+      mgScore += shield;
+    }
+    if (bKingPos && bKingPos.r === 0 && (bKingPos.c >= 5 || bKingPos.c <= 2)) {
+      let shield = 0;
+      for (let dc = -1; dc <= 1; dc++) {
+        const sc = bKingPos.c + dc;
+        if (sc >= 0 && sc < 8 && this.board[1][sc]?.type === 'p' && this.board[1][sc]?.color === 'b') shield += 14;
+      }
+      mgScore -= shield;
+    }
+
+    const mgPhase = Math.min(24, gamePhase);
+    const egPhase = 24 - mgPhase;
+    let total = Math.round((mgScore * mgPhase + egScore * egPhase) / 24);
+
+    if (variant === 'threecheck') {
+      total += (this.checksGiven.w - this.checksGiven.b) * 180;
+    }
+
+    return total;
   }
 
-  // Quiescence Search (resolves tactical capture chains so AI doesn't fall for horizon blunders!)
+  // Quiescence Search (captures & promotions so engine never walks into recapture traps)
   quiesce(alpha, beta, isMax, variant, qDepth = 0) {
+    if ((this.nodesSearched & 1023) === 0 && performance.now() > this.deadline) {
+      this.searchAborted = true;
+      return this.evaluate(variant);
+    }
+    this.nodesSearched++;
+
     const standPat = this.evaluate(variant);
-    if (qDepth >= 3) return standPat;
+    if (qDepth >= 4) return standPat;
 
     if (isMax) {
       if (standPat >= beta) return beta;
       if (alpha < standPat) alpha = standPat;
 
       const captures = this.getLegalMoves('w', true);
-      captures.sort((a, b) => (PIECE_VALUES[b.captured] - PIECE_VALUES[b.piece]) - (PIECE_VALUES[a.captured] - PIECE_VALUES[a.piece]));
+      captures.sort((a, b) => (PIECE_VALUES_MG[b.captured] - PIECE_VALUES_MG[b.piece]) - (PIECE_VALUES_MG[a.captured] - PIECE_VALUES_MG[a.piece]));
 
       for (const m of captures) {
+        // Delta pruning: skip hopeless captures
+        if (!m.promotion && standPat + PIECE_VALUES_MG[m.captured] + 220 < alpha) continue;
         const snap = this.makeMove(m);
         const score = this.quiesce(alpha, beta, false, variant, qDepth + 1);
         this.restoreState(snap);
+        if (this.searchAborted) return alpha;
         if (score >= beta) return beta;
         if (score > alpha) alpha = score;
       }
@@ -1668,12 +2150,14 @@ class ChessEngine {
       if (beta > standPat) beta = standPat;
 
       const captures = this.getLegalMoves('b', true);
-      captures.sort((a, b) => (PIECE_VALUES[b.captured] - PIECE_VALUES[b.piece]) - (PIECE_VALUES[a.captured] - PIECE_VALUES[a.piece]));
+      captures.sort((a, b) => (PIECE_VALUES_MG[b.captured] - PIECE_VALUES_MG[b.piece]) - (PIECE_VALUES_MG[a.captured] - PIECE_VALUES_MG[a.piece]));
 
       for (const m of captures) {
+        if (!m.promotion && standPat - PIECE_VALUES_MG[m.captured] - 220 > beta) continue;
         const snap = this.makeMove(m);
         const score = this.quiesce(alpha, beta, true, variant, qDepth + 1);
         this.restoreState(snap);
+        if (this.searchAborted) return beta;
         if (score <= alpha) return alpha;
         if (score < beta) beta = score;
       }
@@ -1681,12 +2165,62 @@ class ChessEngine {
     }
   }
 
-  // Iterative Deepening Alpha-Beta with Zobrist Transposition Table & Killer Moves
-  searchBestMove(maxDepth, variant = 'standard', useQuiescence = true) {
+  orderMoves(moves, ttBestKey, ply) {
+    const k1 = this.killers[ply]?.[0];
+    const k2 = this.killers[ply]?.[1];
+    moves.sort((a, b) => {
+      const ka = moveKey(a), kb = moveKey(b);
+      if (ttBestKey) {
+        if (ka === ttBestKey) return -1;
+        if (kb === ttBestKey) return 1;
+      }
+      let scoreA = 0, scoreB = 0;
+      if (a.captured) scoreA += 10000 + PIECE_VALUES_MG[a.captured] * 10 - PIECE_VALUES_MG[a.piece];
+      if (b.captured) scoreB += 10000 + PIECE_VALUES_MG[b.captured] * 10 - PIECE_VALUES_MG[b.piece];
+      if (a.promotion) scoreA += 9000;
+      if (b.promotion) scoreB += 9000;
+
+      if (!a.captured) {
+        if (k1 && ka === k1) scoreA += 5000;
+        else if (k2 && ka === k2) scoreA += 4000;
+        else scoreA += (this.historyTable[ka] || 0);
+      }
+      if (!b.captured) {
+        if (k1 && kb === k1) scoreB += 5000;
+        else if (k2 && kb === k2) scoreB += 4000;
+        else scoreB += (this.historyTable[kb] || 0);
+      }
+      return scoreB - scoreA;
+    });
+  }
+
+  // Iterative Deepening with Principal Variation Search (PVS), Null-Move Pruning & LMR
+  searchBestMove(maxDepth, variant = 'standard', timeBudgetMs = 650, sanHistory = [], useBook = true) {
     const color = this.turn;
     const isMax = color === 'w';
     const legal = this.getLegalMoves(color);
-    if (legal.length === 0) return { move: null, eval: isMax ? -99999 : 99999 };
+    if (legal.length === 0) return { move: null, eval: isMax ? -99999 : 99999, ranked: [] };
+
+    // 1. Check Opening Book first for realistic Grandmaster opening theory
+    if (useBook && variant === 'standard' && sanHistory.length <= 10) {
+      const seqKey = sanHistory.map(s => s.replace(/[+#]/g, '')).join(' ');
+      const bookSans = OPENING_BOOK_REPLIES[seqKey];
+      if (bookSans && bookSans.length > 0) {
+        const matchingMoves = [];
+        for (const m of legal) {
+          const san = this.moveToSan(m, legal).replace(/[+#]/g, '');
+          if (bookSans.includes(san)) matchingMoves.push(m);
+        }
+        if (matchingMoves.length > 0) {
+          const chosenBook = matchingMoves[Math.floor(Math.random() * matchingMoves.length)];
+          const snap = this.makeMove(chosenBook);
+          const ev = this.evaluate(variant);
+          this.restoreState(snap);
+          return { move: chosenBook, eval: ev, ranked: [{ move: chosenBook, eval: ev }], fromBook: true };
+        }
+      }
+    }
+
     if (legal.length === 1) {
       const snap = this.makeMove(legal[0]);
       const ev = this.evaluate(variant);
@@ -1694,42 +2228,53 @@ class ChessEngine {
       return { move: legal[0], eval: ev, ranked: [{ move: legal[0], eval: ev }] };
     }
 
+    this.nodesSearched = 0;
+    this.searchAborted = false;
+    this.deadline = performance.now() + timeBudgetMs;
+
     let bestMove = legal[0];
     let bestVal = isMax ? -Infinity : Infinity;
-    let scoredMoves = [];
-    const startTime = performance.now();
-    const timeBudgetMs = 680; // Smooth, responsive cap even at depth 4
+    let ranked = [];
 
     for (let currentDepth = 1; currentDepth <= maxDepth; currentDepth++) {
-      if (currentDepth > 1 && (performance.now() - startTime) > timeBudgetMs) break;
+      if (currentDepth > 1 && performance.now() > this.deadline) break;
 
-      // Order moves: put previous iteration's bestMove first, then MVV-LVA captures
-      legal.sort((a, b) => {
-        if (bestMove && a.from.r === bestMove.from.r && a.from.c === bestMove.from.c && a.to.r === bestMove.to.r && a.to.c === bestMove.to.c) return -1;
-        if (bestMove && b.from.r === bestMove.from.r && b.from.c === bestMove.from.c && b.to.r === bestMove.to.r && b.to.c === bestMove.to.c) return 1;
-        const scoreA = (a.captured ? PIECE_VALUES[a.captured] * 10 - PIECE_VALUES[a.piece] : 0) + (a.promotion ? 850 : 0);
-        const scoreB = (b.captured ? PIECE_VALUES[b.captured] * 10 - PIECE_VALUES[b.piece] : 0) + (b.promotion ? 850 : 0);
-        return scoreB - scoreA;
-      });
+      this.orderMoves(legal, moveKey(bestMove), 0);
 
       let iterBestMove = legal[0];
       let iterBestVal = isMax ? -Infinity : Infinity;
       let alpha = -Infinity;
       let beta = Infinity;
-      const iterScored = [];
+      const iterRanked = [];
 
-      for (const m of legal) {
+      for (let i = 0; i < legal.length; i++) {
+        const m = legal[i];
         const snap = this.makeMove(m);
         let val;
+
         if (variant === 'koth' && m.piece === 'k' && (m.to.r === 3 || m.to.r === 4) && (m.to.c === 3 || m.to.c === 4)) {
           val = isMax ? 95000 : -95000;
+        } else if (i === 0) {
+          val = this.pvs(currentDepth - 1, alpha, beta, !isMax, variant, 1, true);
         } else {
-          val = this.alphabeta(currentDepth - 1, alpha, beta, !isMax, variant, useQuiescence, 1);
+          // Principal Variation Search (zero-window probe first)
+          if (isMax) {
+            val = this.pvs(currentDepth - 1, alpha, alpha + 1, false, variant, 1, true);
+            if (!this.searchAborted && val > alpha && val < beta) {
+              val = this.pvs(currentDepth - 1, alpha, beta, false, variant, 1, true);
+            }
+          } else {
+            val = this.pvs(currentDepth - 1, beta - 1, beta, true, variant, 1, true);
+            if (!this.searchAborted && val < beta && val > alpha) {
+              val = this.pvs(currentDepth - 1, alpha, beta, true, variant, 1, true);
+            }
+          }
         }
         this.restoreState(snap);
 
-        iterScored.push({ move: m, eval: val });
+        if (this.searchAborted && currentDepth > 1) break;
 
+        iterRanked.push({ move: m, eval: val });
         if (isMax) {
           if (val > iterBestVal) { iterBestVal = val; iterBestMove = m; }
           alpha = Math.max(alpha, iterBestVal);
@@ -1739,16 +2284,23 @@ class ChessEngine {
         }
       }
 
-      bestMove = iterBestMove;
-      bestVal = iterBestVal;
-      scoredMoves = iterScored;
+      if (!this.searchAborted || currentDepth === 1) {
+        bestMove = iterBestMove;
+        bestVal = iterBestVal;
+        ranked = iterRanked;
+      }
     }
 
-    scoredMoves.sort((a, b) => isMax ? (b.eval - a.eval) : (a.eval - b.eval));
-    return { move: bestMove, eval: bestVal, ranked: scoredMoves };
+    ranked.sort((a, b) => isMax ? (b.eval - a.eval) : (a.eval - b.eval));
+    return { move: bestMove, eval: bestVal, ranked };
   }
 
-  alphabeta(depth, alpha, beta, isMax, variant, useQuiescence, ply) {
+  pvs(depth, alpha, beta, isMax, variant, ply, allowNull) {
+    if ((this.nodesSearched & 1023) === 0 && performance.now() > this.deadline) {
+      this.searchAborted = true;
+      return this.evaluate(variant);
+    }
+
     const zKey = this.computeZobristKey();
     const ttEntry = this.tt.get(zKey);
     if (ttEntry && ttEntry.depth >= depth) {
@@ -1759,55 +2311,109 @@ class ChessEngine {
     }
 
     const color = isMax ? 'w' : 'b';
-    const legal = this.getLegalMoves(color);
+    const inChk = this.inCheck(color);
 
+    // Check extension
+    if (inChk && ply < 12) depth++;
+
+    if (depth <= 0) {
+      return this.quiesce(alpha, beta, isMax, variant, 0);
+    }
+
+    const legal = this.getLegalMoves(color);
     if (legal.length === 0) {
-      if (this.inCheck(color)) return isMax ? (-90000 + ply * 100) : (90000 - ply * 100);
+      if (inChk) return isMax ? (-90000 + ply * 100) : (90000 - ply * 100);
       return 0; // Stalemate
     }
 
-    if (depth <= 0) {
-      return useQuiescence ? this.quiesce(alpha, beta, isMax, variant, 0) : this.evaluate(variant);
+    // Null-Move Pruning (skip when in check or endgame)
+    if (allowNull && !inChk && depth >= 3 && variant === 'standard') {
+      const savedTurn = this.turn;
+      const savedEp = this.epSquare;
+      this.turn = isMax ? 'b' : 'w';
+      this.epSquare = null;
+      const R = 2;
+      const nullScore = isMax
+        ? this.pvs(depth - 1 - R, beta - 1, beta, false, variant, ply + 1, false)
+        : this.pvs(depth - 1 - R, alpha, alpha + 1, true, variant, ply + 1, false);
+      this.turn = savedTurn;
+      this.epSquare = savedEp;
+
+      if (this.searchAborted) return this.evaluate(variant);
+      if (isMax && nullScore >= beta) return beta;
+      if (!isMax && nullScore <= alpha) return alpha;
     }
 
-    // Move ordering: captures + killer moves
-    const k1 = this.killers[ply]?.[0];
-    legal.sort((a, b) => {
-      const capA = a.captured ? (PIECE_VALUES[a.captured] * 10 - PIECE_VALUES[a.piece]) : 0;
-      const capB = b.captured ? (PIECE_VALUES[b.captured] * 10 - PIECE_VALUES[b.piece]) : 0;
-      if (capA !== capB) return capB - capA;
-      const isK1A = k1 && a.from.r === k1.from.r && a.from.c === k1.from.c && a.to.r === k1.to.r && a.to.c === k1.to.c ? 50 : 0;
-      const isK1B = k1 && b.from.r === k1.from.r && b.from.c === k1.from.c && b.to.r === k1.to.r && b.to.c === k1.to.c ? 50 : 0;
-      return isK1B - isK1A;
-    });
+    this.orderMoves(legal, ttEntry?.bestMoveKey, ply);
 
     const origAlpha = alpha;
+    const origBeta = beta;
     let bestVal = isMax ? -Infinity : Infinity;
+    let bestMoveKey = moveKey(legal[0]);
 
-    for (const m of legal) {
+    for (let i = 0; i < legal.length; i++) {
+      const m = legal[i];
       const snap = this.makeMove(m);
-      const ev = this.alphabeta(depth - 1, alpha, beta, !isMax, variant, useQuiescence, ply + 1);
+      let ev;
+
+      // Late Move Reduction (LMR) for quiet late moves
+      const isQuiet = !m.captured && !m.promotion && !inChk;
+      let reduction = 0;
+      if (depth >= 3 && i >= 4 && isQuiet) {
+        reduction = i >= 10 ? 2 : 1;
+      }
+
+      if (i === 0) {
+        ev = this.pvs(depth - 1, alpha, beta, !isMax, variant, ply + 1, true);
+      } else {
+        if (isMax) {
+          ev = this.pvs(depth - 1 - reduction, alpha, alpha + 1, false, variant, ply + 1, true);
+          if (!this.searchAborted && reduction > 0 && ev > alpha) {
+            ev = this.pvs(depth - 1, alpha, alpha + 1, false, variant, ply + 1, true);
+          }
+          if (!this.searchAborted && ev > alpha && ev < beta) {
+            ev = this.pvs(depth - 1, alpha, beta, false, variant, ply + 1, true);
+          }
+        } else {
+          ev = this.pvs(depth - 1 - reduction, beta - 1, beta, true, variant, ply + 1, true);
+          if (!this.searchAborted && reduction > 0 && ev < beta) {
+            ev = this.pvs(depth - 1, beta - 1, beta, true, variant, ply + 1, true);
+          }
+          if (!this.searchAborted && ev < beta && ev > alpha) {
+            ev = this.pvs(depth - 1, alpha, beta, true, variant, ply + 1, true);
+          }
+        }
+      }
+
       this.restoreState(snap);
+      if (this.searchAborted) return bestVal === Infinity || bestVal === -Infinity ? this.evaluate(variant) : bestVal;
 
       if (isMax) {
-        if (ev > bestVal) bestVal = ev;
+        if (ev > bestVal) { bestVal = ev; bestMoveKey = moveKey(m); }
         alpha = Math.max(alpha, ev);
       } else {
-        if (ev < bestVal) bestVal = ev;
+        if (ev < bestVal) { bestVal = ev; bestMoveKey = moveKey(m); }
         beta = Math.min(beta, ev);
       }
 
       if (beta <= alpha) {
-        if (!m.captured && this.killers[ply]) this.killers[ply][0] = m;
+        if (!m.captured && this.killers[ply]) {
+          const mk = moveKey(m);
+          if (this.killers[ply][0] !== mk) {
+            this.killers[ply][1] = this.killers[ply][0];
+            this.killers[ply][0] = mk;
+          }
+          this.historyTable[mk] = (this.historyTable[mk] || 0) + depth * depth;
+        }
         break;
       }
     }
 
-    if (this.tt.size < 40000) {
+    if (this.tt.size < 65000 && !this.searchAborted) {
       let flag = 'EXACT';
       if (bestVal <= origAlpha) flag = 'UPPER';
-      else if (bestVal >= beta) flag = 'LOWER';
-      this.tt.set(zKey, { depth, val: bestVal, flag });
+      else if (bestVal >= origBeta) flag = 'LOWER';
+      this.tt.set(zKey, { depth, val: bestVal, flag, bestMoveKey });
     }
 
     return bestVal;
@@ -1815,7 +2421,114 @@ class ChessEngine {
 }
 
 // ----------------------------------------------------------------------------
-// 8. APPLICATION STATE & GAME CONTROLLER
+// 9. WIN-PROBABILITY CONVERTER & STRICT 9-TIER MOVE CLASSIFIER
+// ----------------------------------------------------------------------------
+// Converts centipawns into Chess.com / Lichess-style Win Probability % (0..100)
+function cpToWinPercent(cp) {
+  const clamped = Math.max(-1500, Math.min(1500, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamped)) - 1);
+}
+
+/**
+ * Genuine 9-Tier Move Classification:
+ * Compares the player's actual move win% against the engine's best move win%
+ * so moves are strictly & honestly graded (no inflated "Best" spam!).
+ */
+function classifyMoveStrict(move, san, color, bestMoveObj, bestEvalCp, actualAfterCp, secondBestCp, moveIndex, matchedOpening) {
+  // 1. Book Move (First 10 moves matching opening encyclopedia)
+  if (moveIndex < 10 && matchedOpening && matchedOpening.moves.length === moveIndex + 1) {
+    return {
+      key: 'book', code: '📖', label: 'Book Move',
+      colorClass: 'text-amber-300', pillClass: 'bg-amber-500/20 text-amber-300',
+      accuracy: 98, winLoss: 0
+    };
+  }
+
+  // Convert centipawns to mover's Win% perspective
+  const bestWinPct = color === 'w' ? cpToWinPercent(bestEvalCp) : (100 - cpToWinPercent(bestEvalCp));
+  const actualWinPct = color === 'w' ? cpToWinPercent(actualAfterCp) : (100 - cpToWinPercent(actualAfterCp));
+  const secondWinPct = secondBestCp !== null
+    ? (color === 'w' ? cpToWinPercent(secondBestCp) : (100 - cpToWinPercent(secondBestCp)))
+    : bestWinPct - 4;
+
+  const winLoss = Math.max(0, bestWinPct - actualWinPct);
+  const gapToSecond = bestWinPct - secondWinPct;
+  const matchedTopMove = bestMoveObj && moveKey(move) === moveKey(bestMoveObj);
+
+  // 2. Game-Costing Move (💀): > 26% Win% drop (flipped a winning or equal game into lost)
+  if (winLoss > 26.0) {
+    return {
+      key: 'costly', code: '💀', label: 'Game-Costing Move',
+      colorClass: 'text-rose-500', pillClass: 'bg-rose-600/25 text-rose-400',
+      accuracy: 5, winLoss
+    };
+  }
+
+  // 3. Blunder (??): 14.1% – 26.0% Win% drop
+  if (winLoss > 14.0) {
+    return {
+      key: 'blunder', code: '??', label: 'Blunder',
+      colorClass: 'text-red-500', pillClass: 'bg-red-500/20 text-red-400',
+      accuracy: 22, winLoss
+    };
+  }
+
+  // 4. Mistake (?): 6.6% – 14.0% Win% drop
+  if (winLoss > 6.5) {
+    return {
+      key: 'mistake', code: '?', label: 'Mistake',
+      colorClass: 'text-orange-400', pillClass: 'bg-orange-500/20 text-orange-300',
+      accuracy: 52, winLoss
+    };
+  }
+
+  // 5. Inaccurate (?!): 2.6% – 6.5% Win% drop
+  if (winLoss > 2.5) {
+    return {
+      key: 'inaccurate', code: '?!', label: 'Inaccurate',
+      colorClass: 'text-yellow-400', pillClass: 'bg-yellow-500/20 text-yellow-300',
+      accuracy: 76, winLoss
+    };
+  }
+
+  // Now winLoss <= 2.5% (Strong/Top moves!)
+  // 6. Grandmaster (👑): Played top move in a sharp position where alternatives drop > 14% Win% and >= move 8
+  if ((matchedTopMove || winLoss <= 0.4) && gapToSecond >= 14.0 && moveIndex >= 7) {
+    return {
+      key: 'gm', code: '👑', label: 'Grandmaster',
+      colorClass: 'text-purple-400', pillClass: 'bg-purple-500/25 text-purple-300',
+      accuracy: 100, winLoss
+    };
+  }
+
+  // 7. Brilliant (!!): Tactical sacrifice, check, or promotion that matches top move and gains/maintains > 7% edge over 2nd best
+  if ((matchedTopMove || winLoss <= 0.8) && gapToSecond >= 7.5 && (san.includes('+') || san.includes('#') || move.promotion || (move.captured && PIECE_VALUES_MG[move.piece] >= PIECE_VALUES_MG[move.captured]))) {
+    return {
+      key: 'brilliant', code: '!!', label: 'Brilliant',
+      colorClass: 'text-cyan-400', pillClass: 'bg-cyan-500/20 text-cyan-300',
+      accuracy: 100, winLoss
+    };
+  }
+
+  // 8. Great Move (!): Found the only good move when 2nd best drops >= 5.5% Win%
+  if ((matchedTopMove || winLoss <= 1.2) && gapToSecond >= 5.5) {
+    return {
+      key: 'great', code: '!', label: 'Great Move',
+      colorClass: 'text-blue-400', pillClass: 'bg-blue-500/20 text-blue-300',
+      accuracy: 98, winLoss
+    };
+  }
+
+  // 9. Best Move (★): Within 2.5% Win% of top engine move
+  return {
+    key: 'best', code: '★', label: 'Best Move',
+    colorClass: 'text-[#95cc5c]', pillClass: 'bg-[#81b64c]/20 text-[#95cc5c]',
+    accuracy: Math.max(88, Math.round(97 - winLoss * 3)), winLoss
+  };
+}
+
+// ----------------------------------------------------------------------------
+// 10. APPLICATION STATE & GAME CONTROLLER
 // ----------------------------------------------------------------------------
 const engine = new ChessEngine();
 
@@ -1836,6 +2549,7 @@ const gameState = {
   resultText: '',
   resultReason: '',
   winner: null,
+  eloDelta: 0,
   timeControl: { initial: 600, increment: 0 },
   clocks: { w: 600, b: 600 },
   clockTimer: null,
@@ -1843,10 +2557,10 @@ const gameState = {
   puzzleIndex: 0,
   puzzleStreak: 0,
   currentOpening: OPENINGS_DB[0],
-  // Right-click arrows & square annotations
-  userArrows: [], // { from: {r,c}, to: {r,c}, color }
-  userHighlights: {}, // "r,c": "sq-rc-red" | "sq-rc-green" | "sq-rc-yellow"
-  rcStartSq: null
+  userArrows: [],
+  userHighlights: {},
+  rcStartSq: null,
+  chatMessages: []
 };
 
 let configSelection = {
@@ -1857,15 +2571,14 @@ let configSelection = {
 };
 
 // ----------------------------------------------------------------------------
-// 9. INITIALIZATION & KEYBOARD SHORTCUTS
+// 11. INITIALIZATION & KEYBOARD SHORTCUTS
 // ----------------------------------------------------------------------------
 window.addEventListener('DOMContentLoaded', () => {
-  loadCareerData();
+  loadAccounts();
   renderBotGrid();
   setupRightClickArrows();
   startNewGame();
 
-  // Keyboard shortcuts (Left/Right arrows, F to flip, H for hint)
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
     if (e.key === 'ArrowLeft') stepMove(-1);
@@ -1936,6 +2649,7 @@ function launchConfiguredGame() {
 function startNewGame() {
   clearInterval(gameState.clockTimer);
   document.getElementById('puzzleBanner').classList.add('hidden');
+  document.getElementById('sidebarPostGameChat').classList.add('hidden');
   document.getElementById('navPuzzleBtn').classList.remove('bg-[#81b64c]', 'text-white');
 
   if (gameState.variant === 'chess960') {
@@ -1961,9 +2675,11 @@ function startNewGame() {
   gameState.resultText = '';
   gameState.resultReason = '';
   gameState.winner = null;
+  gameState.eloDelta = 0;
   gameState.aiThinking = false;
   gameState.userArrows = [];
   gameState.userHighlights = {};
+  gameState.chatMessages = [];
 
   gameState.currentOpening = {
     eco: gameState.variant === 'chess960' ? '960' : 'A00',
@@ -1994,6 +2710,7 @@ function startNewGame() {
 function startPuzzleMode() {
   closeModal('newGameModal');
   clearInterval(gameState.clockTimer);
+  document.getElementById('sidebarPostGameChat').classList.add('hidden');
   gameState.variant = 'puzzles';
   document.getElementById('navPuzzleBtn').classList.add('bg-[#81b64c]', 'text-white');
   loadPuzzle(gameState.puzzleIndex);
@@ -2033,7 +2750,7 @@ function loadPuzzle(idx) {
 function nextPuzzle() { gameState.puzzleIndex++; loadPuzzle(gameState.puzzleIndex); }
 
 // ----------------------------------------------------------------------------
-// 10. RIGHT-CLICK TACTICAL ARROWS & HIGHLIGHTS (Authentic Chess.com Feature!)
+// 12. RIGHT-CLICK TACTICAL ARROWS & HIGHLIGHTS
 // ----------------------------------------------------------------------------
 function setupRightClickArrows() {
   const boardEl = document.getElementById('chessBoard');
@@ -2043,7 +2760,6 @@ function setupRightClickArrows() {
       const sq = e.target.closest('.square');
       if (sq) gameState.rcStartSq = { r: parseInt(sq.dataset.r, 10), c: parseInt(sq.dataset.c, 10) };
     } else if (e.button === 0) {
-      // Clear right-click annotations on left click
       if (gameState.userArrows.length > 0 || Object.keys(gameState.userHighlights).length > 0) {
         gameState.userArrows = [];
         gameState.userHighlights = {};
@@ -2061,13 +2777,11 @@ function setupRightClickArrows() {
         const color = e.shiftKey ? 'sq-rc-green' : (e.altKey ? 'sq-rc-yellow' : 'sq-rc-red');
 
         if (endSq.r === gameState.rcStartSq.r && endSq.c === gameState.rcStartSq.c) {
-          // Toggle square highlight
           const key = `${endSq.r},${endSq.c}`;
           if (gameState.userHighlights[key] === color) delete gameState.userHighlights[key];
           else gameState.userHighlights[key] = color;
           renderBoard();
         } else {
-          // Toggle arrow
           const arrowColor = e.shiftKey ? 'rgba(129, 182, 76, 0.85)' : (e.altKey ? 'rgba(255, 205, 50, 0.85)' : 'rgba(255, 170, 0, 0.85)');
           const existIdx = gameState.userArrows.findIndex(a =>
             a.from.r === gameState.rcStartSq.r && a.from.c === gameState.rcStartSq.c &&
@@ -2087,7 +2801,7 @@ function renderArrows() {
   const svg = document.getElementById('arrowOverlay');
   const arrowsToDraw = [...gameState.userArrows];
   if (gameState.hintMove) {
-    arrowsToDraw.push({ from: gameState.hintMove.from, to: gameState.hintMove.to, color: 'rgba(129, 182, 76, 0.92)', isHint: true });
+    arrowsToDraw.push({ from: gameState.hintMove.from, to: gameState.hintMove.to, color: 'rgba(129, 182, 76, 0.92)' });
   }
 
   if (arrowsToDraw.length === 0) {
@@ -2134,7 +2848,7 @@ function renderArrows() {
 }
 
 // ----------------------------------------------------------------------------
-// 11. BOARD RENDERING, JUICY PARTICLES & INTERACTION
+// 13. BOARD RENDERING & INTERACTION
 // ----------------------------------------------------------------------------
 function spawnParticles(r, c, color = '#facc15') {
   const wrapper = document.getElementById('boardWrapper');
@@ -2206,18 +2920,15 @@ function renderBoard() {
       if (gameState.selectedSq && gameState.selectedSq.r === r && gameState.selectedSq.c === c) sqDiv.classList.add('sq-selected');
       if (inCheckKingPos && inCheckKingPos.r === r && inCheckKingPos.c === c) sqDiv.classList.add('sq-check');
 
-      // Right-click square highlight
       const rcHighlight = gameState.userHighlights[`${r},${c}`];
       if (rcHighlight) sqDiv.classList.add(rcHighlight);
 
-      // Threat Vision (highlights player's pieces under enemy attack)
       const piece = displayBoard[r][c];
       if (gameState.showThreats && piece && piece.color === gameState.playerColor) {
         const opp = gameState.playerColor === 'w' ? 'b' : 'w';
         if (activeEngine.isSquareAttacked(r, c, opp)) sqDiv.classList.add('sq-threat');
       }
 
-      // Coordinates
       if (fi === 0) {
         const rankSpan = document.createElement('span');
         rankSpan.className = 'absolute top-0.5 left-1 text-[9px] sm:text-[10px] font-bold pointer-events-none opacity-80';
@@ -2330,7 +3041,7 @@ function confirmPromotion(type) {
 }
 
 // ----------------------------------------------------------------------------
-// 12. MOVE EXECUTION, CLASSIFICATION & OPENING DETECTION
+// 14. MOVE EXECUTION, ENGINE EVALUATION & STRICT 9-TIER CLASSIFICATION
 // ----------------------------------------------------------------------------
 function executeMove(move, isPlayer) {
   gameState.hintMove = null;
@@ -2346,15 +3057,18 @@ function executeMove(move, isPlayer) {
       engine.makeMove(move);
       gameState.lastMove = move;
       gameState.puzzleStreak++;
-      careerData.puzzlesSolved++;
-      saveCareerData();
-      if (careerData.puzzlesSolved >= 5) unlockAchievement('puzzle_streak');
+      const u = getActiveUser();
+      u.puzzlesSolved++;
+      u.coins += 15;
+      u.xp += 15;
+      saveAccounts();
+      if (u.puzzlesSolved >= 5) unlockAchievement('puzzle_streak');
 
       document.getElementById('puzzleStreak').textContent = gameState.puzzleStreak;
       sfx.play('brilliant');
       spawnParticles(move.to.r, move.to.c, '#22d3ee');
       renderBoard();
-      setCoachCommentary('Coach Chessy', '🧩', `"BOOM! Solved! Streak: ${gameState.puzzleStreak}. Loading next tactic..."`, { code: '!!', label: 'Brilliant', pillClass: 'bg-cyan-500/20 text-cyan-300' });
+      setCoachCommentary('Coach Chessy', '🧩', `"BOOM! Solved (+15 🪙)! Streak: ${gameState.puzzleStreak}. Loading next tactic..."`, { code: '!!', label: 'Brilliant', pillClass: 'bg-cyan-500/20 text-cyan-300' });
       setTimeout(() => nextPuzzle(), 1350);
     } else {
       sfx.play('check');
@@ -2368,6 +3082,13 @@ function executeMove(move, isPlayer) {
   const legalBefore = engine.getLegalMoves(moverColor);
   const san = engine.moveToSan(move, legalBefore);
   const evalBefore = engine.evaluate(gameState.variant);
+  const sanHistoryBefore = gameState.history.map(h => h.san);
+
+  // Quick 2-ply reference search to find best move & 2nd best move BEFORE playing
+  const refSearch = engine.searchBestMove(2, gameState.variant, 75, sanHistoryBefore, false);
+  const bestRefMove = refSearch.move;
+  const bestRefEval = refSearch.ranked && refSearch.ranked.length > 0 ? refSearch.ranked[0].eval : evalBefore;
+  const secondBestEval = refSearch.ranked && refSearch.ranked.length > 1 ? refSearch.ranked[1].eval : null;
 
   engine.makeMove(move);
   engine.recordPosition();
@@ -2380,23 +3101,43 @@ function executeMove(move, isPlayer) {
   const givesCheck = engine.inCheck(oppColor);
   if (givesCheck) engine.checksGiven[moverColor]++;
 
-  const evalAfter = engine.evaluate(gameState.variant);
+  // Evaluate resulting position with shallow quiescence so tactical hangs are immediately caught
+  const evalAfter = engine.quiesce(-99999, 99999, oppColor === 'w', gameState.variant, 0);
   const moveIndex = gameState.history.length;
 
-  const sanSequence = [...gameState.history.map(h => h.san.replace(/[+#]/g, '')), san.replace(/[+#]/g, '')];
+  const sanSequence = [...sanHistoryBefore.map(s => s.replace(/[+#]/g, '')), san.replace(/[+#]/g, '')];
   const matchedOpening = detectOpening(sanSequence);
   if (matchedOpening) {
     gameState.currentOpening = matchedOpening;
     updateOpeningBanner();
   }
 
-  const classification = classifyMove(move, san, moverColor, evalBefore, evalAfter, moveIndex, matchedOpening);
+  const classification = classifyMoveStrict(
+    move, san, moverColor, bestRefMove, bestRefEval, evalAfter, secondBestEval, moveIndex, matchedOpening
+  );
 
-  // Juicy sensory feedback
-  if (classification.code === '!!') {
+  // Award Coins/XP & Achievements for Player
+  if (isPlayer) {
+    const u = getActiveUser();
+    if (classification.key === 'gm') {
+      u.coins += 15; u.xp += 25;
+      unlockAchievement('gm_move');
+      showToast('👑', 'Grandmaster Move (+15 🪙)', `You found ${san}—the sole top engine move!`);
+    } else if (classification.key === 'brilliant') {
+      u.coins += 12; u.xp += 20;
+      unlockAchievement('brilliant_mind');
+    } else if (classification.key === 'great') {
+      u.coins += 5; u.xp += 10;
+    } else if (classification.key === 'best') {
+      u.xp += 2;
+    }
+    saveAccounts();
+  }
+
+  // Sensory feedback
+  if (classification.key === 'gm' || classification.key === 'brilliant') {
     sfx.play('brilliant');
-    spawnParticles(move.to.r, move.to.c, '#22d3ee');
-    if (isPlayer) unlockAchievement('brilliant_mind');
+    spawnParticles(move.to.r, move.to.c, classification.key === 'gm' ? '#c084fc' : '#22d3ee');
   } else if (givesCheck) {
     sfx.play('check');
     triggerBoardShake();
@@ -2411,9 +3152,11 @@ function executeMove(move, isPlayer) {
   }
 
   const fenAfter = exportCurrentFen();
+  const bestSan = bestRefMove ? engine.moveToSan(bestRefMove, legalBefore) : san;
+
   gameState.history.push({
     san, move, color: moverColor, fen: fenAfter,
-    evalBefore, evalAfter, classification,
+    evalBefore, evalAfter, bestSan, classification,
     openingName: gameState.currentOpening.name
   });
   gameState.viewIndex = gameState.history.length - 1;
@@ -2425,27 +3168,10 @@ function executeMove(move, isPlayer) {
   renderMoveList();
   renderBoard();
 
-  generateDynamicCommentary(move, san, moverColor, classification, givesCheck);
+  generateDynamicCommentary(move, san, moverColor, classification, givesCheck, bestSan);
 
   if (checkGameEndConditions(moverColor, oppColor, move)) return;
   if (engine.turn !== gameState.playerColor && !gameState.isGameOver) triggerAiMove();
-}
-
-function classifyMove(move, san, color, evalBefore, evalAfter, moveIndex, matchedOpening) {
-  if (moveIndex < 12 && matchedOpening && matchedOpening.moves.length === moveIndex + 1) {
-    return { code: '📖', label: 'Book Move', colorClass: 'text-amber-300', pillClass: 'bg-amber-500/20 text-amber-300', accuracy: 98 };
-  }
-
-  const swing = color === 'w' ? (evalAfter - evalBefore) : (evalBefore - evalAfter);
-
-  if (swing <= -250) return { code: '??', label: 'Blunder', colorClass: 'text-red-500', pillClass: 'bg-red-500/20 text-red-400', accuracy: 18 };
-  if (swing <= -130) return { code: '?', label: 'Mistake', colorClass: 'text-orange-400', pillClass: 'bg-orange-500/20 text-orange-300', accuracy: 48 };
-  if (swing <= -60)  return { code: '?!', label: 'Inaccuracy', colorClass: 'text-yellow-400', pillClass: 'bg-yellow-500/20 text-yellow-300', accuracy: 72 };
-  if (swing >= 210 && (move.captured || san.includes('+') || move.promotion)) {
-    return { code: '!!', label: 'Brilliant', colorClass: 'text-cyan-400', pillClass: 'bg-cyan-500/20 text-cyan-300', accuracy: 100 };
-  }
-  if (swing >= 90)   return { code: '!', label: 'Great Move', colorClass: 'text-blue-400', pillClass: 'bg-blue-500/20 text-blue-300', accuracy: 97 };
-  return { code: '★', label: 'Best Move', colorClass: 'text-[#95cc5c]', pillClass: 'bg-[#81b64c]/20 text-[#95cc5c]', accuracy: 94 };
 }
 
 function detectOpening(sanSequence) {
@@ -2462,27 +3188,30 @@ function detectOpening(sanSequence) {
   return bestMatch;
 }
 
-function generateDynamicCommentary(move, san, moverColor, classification, givesCheck) {
+function generateDynamicCommentary(move, san, moverColor, classification, givesCheck, bestSan) {
   const isPlayerMove = moverColor === gameState.playerColor;
   const bot = gameState.bot;
 
   if (isPlayerMove) {
-    if (classification.code === '!!') setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.brilliant}"`, classification);
-    else if (classification.code === '??') setCoachCommentary('Coach Chessy', '🎓', `"Watch out! ${san} was a blunder—it left material vulnerable or allowed a tactical counter-blow."`, classification);
-    else if (classification.code === '?') setCoachCommentary('Coach Chessy', '🎓', `"${san} is a mistake. Keep your pieces defended and watch your opponent's threats."`, classification);
-    else if (classification.code === '📖') setCoachCommentary('Coach Chessy', '📖', `"Book theory! ${gameState.currentOpening.name} (${gameState.currentOpening.eco}). ${gameState.currentOpening.strategy}"`, classification);
+    if (classification.key === 'gm') setCoachCommentary(bot.name, bot.avatar, `"GRANDMASTER MOVE!! ${san} was the only move to maintain full control!"`, classification);
+    else if (classification.key === 'brilliant') setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.brilliant}"`, classification);
+    else if (classification.key === 'costly') setCoachCommentary('Coach Chessy', '💀', `"Game-Costing Move! ${san} dropped ${classification.winLoss.toFixed(0)}% win probability. ${bestSan} was much safer!"`, classification);
+    else if (classification.key === 'blunder') setCoachCommentary('Coach Chessy', '🎓', `"Blunder! ${san} allows a major counter-strike. Better was ${bestSan}."`, classification);
+    else if (classification.key === 'mistake') setCoachCommentary('Coach Chessy', '🎓', `"Mistake with ${san}. Consider ${bestSan} to keep your pieces coordinated."`, classification);
+    else if (classification.key === 'inaccurate') setCoachCommentary('Coach Chessy', '🎓', `"Slightly inaccurate (${san}). ${bestSan} kept slightly tighter central control."`, classification);
+    else if (classification.key === 'book') setCoachCommentary('Coach Chessy', '📖', `"Book theory! ${gameState.currentOpening.name} (${gameState.currentOpening.eco}). ${gameState.currentOpening.strategy}"`, classification);
     else if (move.castle) setCoachCommentary('Coach Chessy', '🏰', `"Clean castling! Your King is tucked safely away and your Rook enters the game."`, classification);
     else if (move.captured) setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.captured}"`, classification);
     else if (givesCheck) setCoachCommentary('Coach Chessy', '⚡', `"Check with ${san}! Forcing moves seize the initiative."`, classification);
   } else {
-    if (classification.code === '??') setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.blunder}"`, classification);
+    if (classification.key === 'blunder' || classification.key === 'costly') setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.blunder}"`, classification);
     else if (givesCheck) setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.check}"`, classification);
     else if (move.captured) setCoachCommentary(bot.name, bot.avatar, `"${bot.quotes.capture}"`, classification);
     else {
       const tips = [
-        `I played ${san} to coordinate my pieces. What's your next move?`,
-        `${san}! Always scan for checks, captures, and threats before committing.`,
-        `Developing with ${san}. Keep control of the central dark and light squares!`
+        `I played ${san}. What's your plan here?`,
+        `${san}! Look for weak squares and active piece outposts.`,
+        `Developing with ${san}. Keep an eye on tactical forks and pins!`
       ];
       setCoachCommentary(bot.name, bot.avatar, `"${tips[gameState.history.length % tips.length]}"`, classification);
     }
@@ -2490,14 +3219,14 @@ function generateDynamicCommentary(move, san, moverColor, classification, givesC
 }
 
 // ----------------------------------------------------------------------------
-// 13. AI TURN EXECUTION
+// 15. AI TURN EXECUTION
 // ----------------------------------------------------------------------------
 function triggerAiMove() {
   gameState.aiThinking = true;
   document.getElementById('aiThinkingBadge').classList.remove('hidden');
   document.getElementById('aiThinkingBadge').classList.add('flex');
 
-  const delay = Math.min(650, 220 + gameState.bot.depth * 110);
+  const delay = Math.min(480, 160 + gameState.bot.depth * 45);
   setTimeout(() => {
     if (gameState.isGameOver) return;
     const bot = gameState.bot;
@@ -2512,10 +3241,11 @@ function triggerAiMove() {
     if (Math.random() < bot.blunderRate) {
       chosenMove = legal[Math.floor(Math.random() * legal.length)];
     } else {
-      const result = engine.searchBestMove(bot.depth, gameState.variant, bot.quiesce);
-      if (result.ranked && result.ranked.length > 1 && bot.rating < 1900 && Math.random() < 0.22) {
+      const sanHist = gameState.history.map(h => h.san);
+      const result = engine.searchBestMove(bot.depth, gameState.variant, bot.timeMs, sanHist, bot.useBook);
+      if (!result.fromBook && result.ranked && result.ranked.length > 1 && bot.rating < 1800 && Math.random() < 0.2) {
         const diff = Math.abs(result.ranked[0].eval - result.ranked[1].eval);
-        chosenMove = diff < 55 ? result.ranked[1].move : result.move;
+        chosenMove = diff < 50 ? result.ranked[1].move : result.move;
       } else {
         chosenMove = result.move;
       }
@@ -2529,7 +3259,7 @@ function triggerAiMove() {
 }
 
 // ----------------------------------------------------------------------------
-// 14. GAME END CONDITIONS, ELO PROGRESSION & ACHIEVEMENTS
+// 16. GAME END CONDITIONS, HONEST FIDE ELO UPDATES & REWARDS
 // ----------------------------------------------------------------------------
 function checkGameEndConditions(moverColor, oppColor, lastMove) {
   if (gameState.variant === 'koth' && lastMove.piece === 'k') {
@@ -2565,31 +3295,603 @@ function endGame(winner, title, reason) {
   clearInterval(gameState.clockTimer);
   sfx.play('gameover');
 
-  // Update career stats & Elo
+  const u = getActiveUser();
+  let delta = 0;
+
   if (gameState.history.length >= 2) {
-    careerData.games++;
-    const expected = 1 / (1 + Math.pow(10, (gameState.bot.rating - careerData.elo) / 400));
+    // Honest FIDE Elo Calculation (K=32 for <2100, K=24 above)
+    const K = u.elo < 2100 ? 32 : 24;
+    const expected = 1 / (1 + Math.pow(10, (gameState.bot.rating - u.elo) / 400));
+    let actualScore = 0.5;
+
     if (winner === gameState.playerColor) {
-      careerData.wins++;
-      careerData.elo += Math.max(8, Math.round(32 * (1 - expected)));
+      actualScore = 1.0;
+      u.wins++;
+      u.coins += 40 + Math.floor(gameState.bot.rating / 50);
+      u.xp += 60;
       unlockAchievement('first_win');
       if (gameState.bot.id === 'tina') unlockAchievement('tactical_slayer');
       if (gameState.bot.id === 'greg') unlockAchievement('gambit_tamer');
-      if (gameState.bot.id === 'sofia' || gameState.bot.id === 'magnus') unlockAchievement('master_slayer');
+      if (gameState.bot.id === 'sofia') unlockAchievement('im_slayer');
+      if (gameState.bot.id === 'magnus' || gameState.bot.id === 'stockfish') unlockAchievement('gm_slayer');
       if (gameState.variant === 'koth') unlockAchievement('hill_king');
       if (gameState.variant === 'threecheck') unlockAchievement('triple_threat');
-    } else if (winner !== 'draw') {
-      careerData.elo = Math.max(400, careerData.elo + Math.min(-6, Math.round(32 * (0 - expected))));
+    } else if (winner === 'draw') {
+      actualScore = 0.5;
+      u.draws++;
+      u.coins += 15;
+      u.xp += 25;
+    } else {
+      actualScore = 0.0;
+      u.losses++;
+      u.coins += 5;
+      u.xp += 10;
     }
-    saveCareerData();
+
+    // Queen Odds is unrated so you can't farm Elo unfairly; all other modes adjust Elo honestly
+    if (gameState.variant !== 'queenodds') {
+      delta = Math.round(K * (actualScore - expected));
+      if (actualScore === 1.0 && delta < 2) delta = 2;
+      if (actualScore === 0.0 && delta > -2) delta = -2;
+      u.elo = Math.max(300, u.elo + delta);
+    }
+
+    gameState.eloDelta = delta;
+    if (u.elo >= 1200) unlockAchievement('elo_1200');
+
+    u.matchLog.unshift({
+      date: new Date().toLocaleDateString(),
+      opponent: `${gameState.bot.name} (${gameState.bot.rating})`,
+      result: winner === gameState.playerColor ? 'WIN' : (winner === 'draw' ? 'DRAW' : 'LOSS'),
+      delta,
+      newElo: u.elo,
+      opening: gameState.currentOpening.name
+    });
+    if (u.matchLog.length > 25) u.matchLog.pop();
+    saveAccounts();
   }
 
-  setCoachCommentary('Coach Chessy', '📊', `"${title} (${reason}). Inspect your Accuracy % and interactive Advantage Graph!"`, null);
-  setTimeout(() => openReviewModal(), 750);
+  // Reveal Post-Game Interactive Chat Bar in Sidebar
+  document.getElementById('sidebarPostGameChat').classList.remove('hidden');
+
+  const deltaStr = delta !== 0 ? ` (${delta > 0 ? '+' : ''}${delta} Elo → ${u.elo})` : '';
+  setCoachCommentary(gameState.bot.name, gameState.bot.avatar, `"${title} (${reason})${deltaStr}. Ask me anything about the game below or open Full Review!"`, null);
+  setTimeout(() => openReviewModal(true), 700);
 }
 
 // ----------------------------------------------------------------------------
-// 15. CLOCKS, HINTS, THREAT VISION & CONTROLS
+// 17. INTERACTIVE POST-GAME AI COACH CHAT (CONTEXT-AWARE OF ACTUAL GAME MOVES)
+// ----------------------------------------------------------------------------
+function initPostGameChat() {
+  if (gameState.chatMessages.length > 0) return;
+  const bot = gameState.bot;
+  const playerMoves = gameState.history.filter(h => h.color === gameState.playerColor);
+  const wMoves = gameState.history.filter(h => h.color === 'w');
+  const bMoves = gameState.history.filter(h => h.color === 'b');
+  const avgAcc = (arr) => arr.length === 0 ? 100 : (arr.reduce((s, m) => s + m.classification.accuracy, 0) / arr.length);
+  const pAcc = avgAcc(playerMoves).toFixed(1);
+
+  const blunders = playerMoves.filter(m => m.classification.key === 'blunder' || m.classification.key === 'costly');
+  const gems = playerMoves.filter(m => m.classification.key === 'gm' || m.classification.key === 'brilliant' || m.classification.key === 'great');
+
+  let intro = `Good game! You played the <strong>${gameState.currentOpening.name} (${gameState.currentOpening.eco})</strong> with <strong>${pAcc}% accuracy</strong>. `;
+  if (gems.length > 0) intro += `I loved your ${gems[0].classification.label.toLowerCase()} move <strong>${gems[0].san}</strong>! `;
+  if (blunders.length > 0) {
+    const bIdx = gameState.history.indexOf(blunders[0]);
+    const moveNum = Math.floor(bIdx / 2) + 1;
+    intro += `However, move ${moveNum} (<strong>${blunders[0].san}</strong>) was a ${blunders[0].classification.label.toLowerCase()}—<strong>${blunders[0].bestSan}</strong> was stronger. Ask me about any move # or click a quick prompt below!`;
+  } else {
+    intro += `Very clean play with zero major blunders! Ask me about any move # or how to improve.`;
+  }
+
+  gameState.chatMessages.push({ sender: 'bot', text: intro });
+}
+
+function generatePostGameReply(userQuery) {
+  const q = userQuery.toLowerCase().trim();
+  const hist = gameState.history;
+  const playerMoves = hist.filter(h => h.color === gameState.playerColor);
+  const bot = gameState.bot;
+
+  if (hist.length === 0) {
+    return "We haven't played any moves yet! Make a few moves on the board first and then let's analyze them together.";
+  }
+
+  // 1. Check if user asked about a specific move number (e.g. "move 12" or "12")
+  const moveNumMatch = q.match(/(?:move\s*)?#?(\d+)/);
+  if (moveNumMatch) {
+    const mNum = parseInt(moveNumMatch[1], 10);
+    const whiteIdx = (mNum - 1) * 2;
+    const blackIdx = whiteIdx + 1;
+    if (whiteIdx >= 0 && whiteIdx < hist.length) {
+      const wM = hist[whiteIdx];
+      const bM = hist[blackIdx];
+      setTimeout(() => { jumpToMove(whiteIdx); }, 150);
+      let resp = `<strong>Move ${mNum}:</strong> White played <strong>${wM.san}</strong> [${wM.classification.code} ${wM.classification.label}]`;
+      if (wM.bestSan && wM.bestSan !== wM.san && wM.classification.winLoss > 2.5) {
+        resp += ` (Engine preferred <strong>${wM.bestSan}</strong>, saving ${wM.classification.winLoss.toFixed(1)}% win probability). `;
+      } else {
+        resp += `. `;
+      }
+      if (bM) {
+        resp += `Black replied <strong>${bM.san}</strong> [${bM.classification.code} ${bM.classification.label}]`;
+        if (bM.bestSan && bM.bestSan !== bM.san && bM.classification.winLoss > 2.5) {
+          resp += ` (Better was <strong>${bM.bestSan}</strong>).`;
+        }
+      }
+      resp += ` <em>(Jumped board to Move ${mNum}!)</em>`;
+      return resp;
+    } else {
+      return `This game only lasted ${Math.ceil(hist.length / 2)} moves! Try asking about a move between 1 and ${Math.ceil(hist.length / 2)}.`;
+    }
+  }
+
+  // 2. Worst blunder / turning point
+  if (q.includes('blunder') || q.includes('mistake') || q.includes('worst') || q.includes('turning') || q.includes('lose') || q.includes('lost')) {
+    let worst = null, worstLoss = -1, worstIdx = -1;
+    hist.forEach((h, idx) => {
+      if (h.color === gameState.playerColor && h.classification.winLoss > worstLoss) {
+        worstLoss = h.classification.winLoss;
+        worst = h;
+        worstIdx = idx;
+      }
+    });
+    if (!worst || worstLoss <= 2.5) {
+      return "Impressive! You didn't commit any significant blunders in this game—every move stayed within 2.5% of the engine's top choice!";
+    }
+    const mNum = Math.floor(worstIdx / 2) + 1;
+    setTimeout(() => jumpToMove(worstIdx), 150);
+    return `Your biggest turning point was on <strong>Move ${mNum} (${worst.san})</strong>, classified as a <strong>${worst.classification.label} (${worst.classification.code})</strong>, dropping <strong>${worstLoss.toFixed(1)}%</strong> win probability. Playing <strong>${worst.bestSan}</strong> instead kept your position solid! <em>(Board jumped to Move ${mNum}.)</em>`;
+  }
+
+  // 3. Missed tactics / best moves
+  if (q.includes('tactic') || q.includes('miss') || q.includes('brilliant') || q.includes('best')) {
+    const missed = playerMoves.filter(m => m.classification.winLoss >= 6.5 && m.bestSan !== m.san);
+    if (missed.length === 0) {
+      return "You spotted all key tactical resources cleanly! To push even higher, look for intermediate checks ('zwischenzugs') before recapturing pieces.";
+    }
+    const first = missed[0];
+    const idx = hist.indexOf(first);
+    const mNum = Math.floor(idx / 2) + 1;
+    setTimeout(() => jumpToMove(idx), 150);
+    return `On <strong>Move ${mNum}</strong>, you played <strong>${first.san}</strong>, missing the stronger tactical resource <strong>${first.bestSan}</strong> (${first.classification.winLoss.toFixed(1)}% win% swing). Check the board at Move ${mNum} and click <strong>Hint</strong> to visualize it!`;
+  }
+
+  // 4. Opening feedback
+  if (q.includes('opening') || q.includes('start') || q.includes('book')) {
+    const op = gameState.currentOpening;
+    return `We entered the <strong>${op.name} (${op.eco})</strong>. ${op.strategy} Key master plans in this line: <strong>${(op.plan || []).join(' • ')}</strong>.`;
+  }
+
+  // 5. How to beat this bot / improve
+  if (q.includes('beat') || q.includes('improve') || q.includes('tip') || q.includes('advice')) {
+    return `<strong>How to defeat ${bot.name} (${bot.rating}):</strong> ${bot.advice} Also check the <strong>Elo Key & Decoder</strong> in the Academy tab to see what skills unlock the next rating bracket!`;
+  }
+
+  // Default smart summary
+  const blundersCount = playerMoves.filter(m => m.classification.key === 'blunder' || m.classification.key === 'costly').length;
+  return `In this ${hist.length}-ply battle (${gameState.currentOpening.name}), you had ${blundersCount} major blunder(s). Try asking me: <em>"What happened on move 8?"</em>, <em>"Where did I miss a tactic?"</em>, or <em>"How can I beat you?"</em>`;
+}
+
+function askPostGameCoach(question) {
+  initPostGameChat();
+  gameState.chatMessages.push({ sender: 'user', text: question });
+  const reply = generatePostGameReply(question);
+  gameState.chatMessages.push({ sender: 'bot', text: reply });
+  renderPostGameChatFeed();
+
+  // Also echo latest answer into sidebar coach bubble
+  const plainReply = reply.replace(/<[^>]*>/g, '');
+  setCoachCommentary(gameState.bot.name, gameState.bot.avatar, plainReply, null);
+}
+
+function handleSidebarChatSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById('sidebarChatInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  askPostGameCoach(val);
+}
+
+function handleReviewChatSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById('reviewChatInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  askPostGameCoach(val);
+}
+
+function renderPostGameChatFeed() {
+  const feed = document.getElementById('postGameChatFeed');
+  if (!feed) return;
+  feed.innerHTML = gameState.chatMessages.map(msg => {
+    if (msg.sender === 'user') {
+      return `
+        <div class="flex justify-end">
+          <div class="bg-[#81b64c] text-white font-medium px-3 py-2 rounded-2xl rounded-br-none max-w-[85%] shadow">
+            ${msg.text}
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="flex items-start gap-2">
+        <span class="text-base mt-0.5">${gameState.bot.avatar}</span>
+        <div class="bg-[#302e2b] border border-[#3e3c38] text-neutral-200 px-3 py-2 rounded-2xl rounded-tl-none max-w-[88%] leading-relaxed">
+          ${msg.text}
+        </div>
+      </div>
+    `;
+  }).join('');
+  feed.scrollTop = feed.scrollHeight;
+}
+
+// ----------------------------------------------------------------------------
+// 18. CHESSY ACADEMY & LEGENDS MODAL (ELO KEY, 9 MOVES, OPENINGS, CHECKMATES)
+// ----------------------------------------------------------------------------
+function openAcademyModal(defaultTab = 'elo') {
+  document.getElementById('academyModal').classList.remove('hidden');
+  switchAcademyTab(defaultTab);
+}
+
+function switchAcademyTab(tab) {
+  ['elo', 'moves', 'openings', 'checkmates'].forEach(t => {
+    const btn = document.getElementById(`tabBtn-${t}`);
+    if (btn) {
+      btn.className = t === tab
+        ? 'academy-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#81b64c] text-white'
+        : 'academy-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#302e2b] text-neutral-300 hover:bg-[#3c3a37]';
+    }
+  });
+
+  const content = document.getElementById('academyContent');
+  const u = getActiveUser();
+
+  if (tab === 'elo') {
+    content.innerHTML = `
+      <div class="bg-[#302e2b] border border-[#81b64c]/40 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#95cc5c]">Your Live Rating & FIDE Formula</div>
+          <p class="text-xs text-neutral-300 mt-1">New accounts begin honestly at <strong>800 Elo</strong>. Rated games update via standard Elo expectation: <code>ΔR = K × (Score − Expected)</code>. Beating higher-rated bots yields big jumps; beating 400-rated bots yields +2 Elo.</p>
+        </div>
+        <div class="bg-[#211f1c] border border-[#45423e] rounded-xl px-4 py-2.5 text-center shrink-0">
+          <div class="text-[10px] text-neutral-400 uppercase font-bold">Your Elo</div>
+          <div class="text-2xl font-black mono text-[#95cc5c]">${u.elo}</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        ${ELO_LADDER.map(tier => {
+          const isCurrent = u.elo >= tier.min && u.elo <= tier.max;
+          return `
+            <div class="p-3.5 rounded-xl border transition ${isCurrent ? 'bg-[#81b64c]/15 border-[#81b64c] shadow-md' : 'bg-[#302e2b] border-[#3e3c38]'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${tier.badge}</span>
+                  <span class="font-extrabold text-sm text-white">${tier.title}</span>
+                  <span class="mono text-xs font-bold px-2 py-0.5 rounded bg-[#211f1c] text-amber-300 border border-[#45423e]">${tier.min} – ${tier.max === 3200 ? '2800+' : tier.max} Elo</span>
+                  ${isCurrent ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#81b64c] text-white">You Are Here</span>' : ''}
+                </div>
+                <span class="text-[11px] font-semibold text-neutral-300">Rival: <strong>${tier.bot}</strong></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] mt-2">
+                <div class="bg-[#211f1c] p-2 rounded-lg"><span class="text-[#95cc5c] font-bold">✓ Strengths:</span> <span class="text-neutral-300">${tier.strengths}</span></div>
+                <div class="bg-[#211f1c] p-2 rounded-lg"><span class="text-orange-400 font-bold">⚠ Weaknesses:</span> <span class="text-neutral-300">${tier.weaknesses}</span></div>
+                <div class="bg-[#211f1c] p-2 rounded-lg"><span class="text-sky-400 font-bold">🎯 Next Step:</span> <span class="text-neutral-300">${tier.focus}</span></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (tab === 'moves') {
+    content.innerHTML = `
+      <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3.5 text-xs text-neutral-300">
+        <strong>How Chessy Grades Every Move:</strong> Before each move, the engine evaluates the position in centipawns and converts it into <strong>Win Probability %</strong>. Your move is compared against the engine's top move—so <strong>Best (★)</strong>, <strong>Brilliant (!!)</strong>, and <strong>Grandmaster (👑)</strong> badges are genuinely earned!
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${MOVE_TIERS_LEGEND.map(t => `
+          <div class="p-3.5 rounded-xl border ${t.bg} flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#211f1c] border border-[#45423e] flex items-center justify-center text-lg font-black ${t.color} shrink-0">
+              ${t.code}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm ${t.color}">${t.label}</span>
+                <span class="text-[10px] mono font-bold px-1.5 py-0.5 rounded bg-[#211f1c] text-neutral-300">${t.reward}</span>
+              </div>
+              <div class="text-[10px] font-bold text-neutral-400 mt-0.5">${t.threshold}</div>
+              <p class="text-[11px] text-neutral-200 mt-1 leading-relaxed">${t.desc}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'openings') {
+    const families = [...new Set(OPENINGS_DB.map(o => o.family))];
+    content.innerHTML = families.map(fam => {
+      const items = OPENINGS_DB.filter(o => o.family === fam);
+      return `
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#95cc5c] border-b border-[#383632] pb-1">${fam}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${items.map(op => `
+              <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3 text-xs">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#211f1c] text-[#95cc5c]">${op.eco}</span>
+                    <span class="font-bold text-white">${op.name}</span>
+                  </div>
+                  <span class="text-[10px] mono text-neutral-400">${op.wdl}</span>
+                </div>
+                <div class="mono text-[11px] text-amber-300 mb-1">1. ${op.moves.join(' ')}</div>
+                <p class="text-[11px] text-neutral-300 leading-relaxed">${op.strategy}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else if (tab === 'checkmates') {
+    content.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        ${CHECKMATE_PATTERNS.map(pat => `
+          <div class="bg-[#302e2b] border border-[#3e3c38] rounded-xl p-3.5 flex gap-3 items-center">
+            <div class="w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-[#45423e] grid grid-cols-8 grid-rows-8">
+              ${renderMiniFenBoard(pat.fen)}
+            </div>
+            <div class="min-w-0 text-xs">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="font-extrabold text-sm text-white">${pat.name}</span>
+              </div>
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-[#211f1c] text-amber-300 mb-1.5">${pat.difficulty}</span>
+              <p class="text-[11px] text-neutral-300 leading-relaxed">${pat.desc}</p>
+              <p class="text-[10px] text-[#95cc5c] mt-1 font-medium">💡 ${pat.howToSpot}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function renderMiniFenBoard(fenPlacement) {
+  const unicodeMap = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+  const rows = fenPlacement.split('/');
+  let html = '';
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (/\d/.test(ch)) {
+        const empty = parseInt(ch, 10);
+        for (let k = 0; k < empty; k++) {
+          const light = (r + c) % 2 === 0;
+          html += `<div class="${light ? 'bg-[#ebecd0]' : 'bg-[#779556]'}"></div>`;
+          c++;
+        }
+      } else {
+        const light = (r + c) % 2 === 0;
+        const color = ch === ch.toUpperCase() ? 'w' : 'b';
+        const sym = unicodeMap[color + ch.toUpperCase()] || '';
+        html += `<div class="${light ? 'bg-[#ebecd0]' : 'bg-[#779556]'} flex items-center justify-center text-[10px] leading-none font-bold ${color === 'w' ? 'text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]' : 'text-neutral-900'}">${sym}</div>`;
+        c++;
+      }
+    }
+  }
+  return html;
+}
+
+// ----------------------------------------------------------------------------
+// 19. MULTI-ACCOUNT MANAGEMENT & REWARDS SHOP
+// ----------------------------------------------------------------------------
+function openAccountModal() {
+  renderAccountModalContent();
+  document.getElementById('accountModal').classList.remove('hidden');
+}
+
+function renderAccountModalContent() {
+  const u = getActiveUser();
+  const level = Math.floor(u.xp / 100) + 1;
+  const tier = ELO_LADDER.find(t => u.elo >= t.min && u.elo <= t.max) || ELO_LADDER[1];
+
+  document.getElementById('activeAccountCard').innerHTML = `
+    <div class="flex items-center gap-3.5">
+      <div class="w-14 h-14 rounded-2xl bg-[#211f1c] border border-[#81b64c] flex items-center justify-center text-3xl">${u.avatar}</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-black text-lg text-white">${u.name}</span>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#81b64c]/20 text-[#95cc5c]">Level ${level}</span>
+        </div>
+        <div class="text-xs text-neutral-300 mt-0.5">${tier.badge} ${tier.title} • <span class="text-amber-300 font-bold">🪙 ${u.coins} Coins</span></div>
+        <div class="text-[11px] text-neutral-400 mt-0.5">Record: <strong class="text-white">${u.wins}W</strong> / <strong class="text-neutral-300">${u.draws}D</strong> / <strong class="text-red-400">${u.losses}L</strong> • Puzzles: <strong>${u.puzzlesSolved}</strong></div>
+      </div>
+    </div>
+    <div class="bg-[#211f1c] border border-[#45423e] rounded-xl px-4 py-2.5 text-center">
+      <div class="text-[10px] font-bold uppercase text-neutral-400">Official Elo</div>
+      <div class="text-2xl font-black mono text-[#95cc5c]">${u.elo}</div>
+    </div>
+  `;
+
+  document.getElementById('accountListContainer').innerHTML = Object.values(accountsStore.users).map(acc => {
+    const active = acc.id === accountsStore.activeId;
+    return `
+      <div class="flex items-center justify-between p-2 rounded-lg border ${active ? 'bg-[#81b64c]/20 border-[#81b64c]' : 'bg-[#302e2b] border-[#3e3c38]'}">
+        <button type="button" onclick="switchAccount('${acc.id}')" class="flex items-center gap-2 text-left flex-1 min-w-0">
+          <span class="text-lg">${acc.avatar}</span>
+          <div class="truncate">
+            <div class="text-xs font-bold text-white truncate">${acc.name} ${acc.pin ? '🔒' : ''}</div>
+            <div class="text-[10px] mono text-neutral-400">${acc.elo} Elo • 🪙 ${acc.coins}</div>
+          </div>
+        </button>
+        ${active ? '<span class="text-[10px] font-bold text-[#95cc5c] px-2">Active</span>' : `<button type="button" onclick="switchAccount('${acc.id}')" class="text-[10px] font-bold px-2 py-1 rounded bg-[#211f1c] hover:bg-[#3c3a37] text-white">Switch</button>`}
+      </div>
+    `;
+  }).join('');
+
+  const logEl = document.getElementById('matchHistoryLog');
+  if (!u.matchLog || u.matchLog.length === 0) {
+    logEl.innerHTML = `<div class="text-neutral-500 italic">No rated games played on this account yet. Finish a game to log Elo changes!</div>`;
+  } else {
+    logEl.innerHTML = u.matchLog.map(m => `
+      <div class="flex items-center justify-between bg-[#302e2b] px-2.5 py-1.5 rounded-lg">
+        <div>
+          <span class="font-bold ${m.result === 'WIN' ? 'text-[#95cc5c]' : (m.result === 'DRAW' ? 'text-amber-300' : 'text-red-400')}">${m.result}</span>
+          <span class="text-neutral-300"> vs ${m.opponent}</span>
+          <span class="text-[10px] text-neutral-500"> (${m.opening})</span>
+        </div>
+        <div class="mono font-bold ${m.delta >= 0 ? 'text-[#95cc5c]' : 'text-red-400'}">
+          ${m.delta >= 0 ? '+' : ''}${m.delta} → ${m.newElo}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function createNewAccount(e) {
+  e.preventDefault();
+  const name = document.getElementById('newAccName').value.trim();
+  const avatar = document.getElementById('newAccAvatar').value;
+  const pin = document.getElementById('newAccPin').value.trim();
+  if (!name) return;
+
+  const id = 'acc_' + Date.now();
+  accountsStore.users[id] = {
+    id, name, avatar, pin,
+    elo: 800,
+    coins: 150,
+    xp: 0,
+    wins: 0, losses: 0, draws: 0, puzzlesSolved: 0,
+    unlockedTrophies: [],
+    ownedBoards: ['theme-green', 'theme-walnut'],
+    ownedPieces: ['pieces-neo'],
+    activeBoard: 'theme-green',
+    activePieces: 'pieces-neo',
+    matchLog: []
+  };
+  accountsStore.activeId = id;
+  saveAccounts();
+  document.getElementById('newAccName').value = '';
+  document.getElementById('newAccPin').value = '';
+  renderAccountModalContent();
+  showToast(avatar, `Welcome, ${name}!`, 'Account created at 800 starting Elo with 150 🪙.');
+}
+
+function switchAccount(id) {
+  const target = accountsStore.users[id];
+  if (!target) return;
+  accountsStore.activeId = id;
+  saveAccounts();
+  renderAccountModalContent();
+  showToast(target.avatar, `Switched to ${target.name}`, `Loaded ${target.elo} Elo & ${target.coins} 🪙.`);
+}
+
+function openShopModal() {
+  renderShopContent();
+  document.getElementById('shopModal').classList.remove('hidden');
+}
+
+function renderShopContent() {
+  const u = getActiveUser();
+  document.getElementById('shopCoinBalance').textContent = u.coins;
+
+  document.getElementById('shopBoardsGrid').innerHTML = SHOP_BOARDS.map(b => {
+    const owned = u.ownedBoards.includes(b.id);
+    const equipped = u.activeBoard === b.id;
+    return `
+      <div class="bg-[#302e2b] border ${equipped ? 'border-[#81b64c]' : 'border-[#3e3c38]'} rounded-xl p-3 flex flex-col justify-between gap-2 text-center">
+        <div class="w-12 h-12 mx-auto rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 border border-black/40 shadow">
+          <div style="background:${b.c1}"></div><div style="background:${b.c2}"></div>
+          <div style="background:${b.c2}"></div><div style="background:${b.c1}"></div>
+        </div>
+        <div class="font-bold text-xs text-white">${b.name}</div>
+        ${equipped
+          ? `<span class="py-1.5 rounded-lg bg-[#81b64c]/20 text-[#95cc5c] text-[11px] font-bold">✓ Equipped</span>`
+          : owned
+            ? `<button onclick="equipBoard('${b.id}')" class="py-1.5 rounded-lg bg-[#211f1c] hover:bg-[#3c3a37] text-white text-[11px] font-bold">Equip</button>`
+            : `<button onclick="buyBoard('${b.id}', ${b.price})" class="py-1.5 rounded-lg ${u.coins >= b.price ? 'bg-amber-500 hover:bg-amber-400 text-neutral-950' : 'bg-[#211f1c] text-neutral-500 cursor-not-allowed'} text-[11px] font-extrabold">🪙 ${b.price}</button>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('shopPiecesGrid').innerHTML = SHOP_PIECES.map(p => {
+    const owned = u.ownedPieces.includes(p.id);
+    const equipped = u.activePieces === p.id;
+    return `
+      <div class="bg-[#302e2b] border ${equipped ? 'border-[#81b64c]' : 'border-[#3e3c38]'} rounded-xl p-3 flex flex-col justify-between gap-2 text-center">
+        <div class="text-3xl py-1">${p.icon}</div>
+        <div class="font-bold text-xs text-white">${p.name}</div>
+        ${equipped
+          ? `<span class="py-1.5 rounded-lg bg-[#81b64c]/20 text-[#95cc5c] text-[11px] font-bold">✓ Equipped</span>`
+          : owned
+            ? `<button onclick="equipPieces('${p.id}')" class="py-1.5 rounded-lg bg-[#211f1c] hover:bg-[#3c3a37] text-white text-[11px] font-bold">Equip</button>`
+            : `<button onclick="buyPieces('${p.id}', ${p.price})" class="py-1.5 rounded-lg ${u.coins >= p.price ? 'bg-amber-500 hover:bg-amber-400 text-neutral-950' : 'bg-[#211f1c] text-neutral-500 cursor-not-allowed'} text-[11px] font-extrabold">🪙 ${p.price}</button>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function buyBoard(id, price) {
+  const u = getActiveUser();
+  if (u.coins < price || u.ownedBoards.includes(id)) return;
+  u.coins -= price;
+  u.ownedBoards.push(id);
+  u.activeBoard = id;
+  saveAccounts();
+  unlockAchievement('collector');
+  sfx.play('trophy');
+  renderShopContent();
+}
+function equipBoard(id) {
+  const u = getActiveUser();
+  u.activeBoard = id;
+  saveAccounts();
+  renderShopContent();
+}
+function buyPieces(id, price) {
+  const u = getActiveUser();
+  if (u.coins < price || u.ownedPieces.includes(id)) return;
+  u.coins -= price;
+  u.ownedPieces.push(id);
+  u.activePieces = id;
+  saveAccounts();
+  sfx.play('trophy');
+  renderShopContent();
+}
+function equipPieces(id) {
+  const u = getActiveUser();
+  u.activePieces = id;
+  saveAccounts();
+  renderShopContent();
+}
+
+function openAchievementsModal() {
+  syncAccountUI();
+  const u = getActiveUser();
+  const grid = document.getElementById('achievementsGrid');
+  grid.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
+    const isUnlocked = u.unlockedTrophies.includes(ach.id);
+    return `
+      <div class="p-3 rounded-xl border flex items-center gap-3 ${isUnlocked ? 'bg-[#81b64c]/15 border-[#81b64c] text-white' : 'bg-[#302e2b]/60 border-[#3e3c38] text-neutral-500 opacity-65'}">
+        <div class="text-2xl ${isUnlocked ? '' : 'grayscale'}">${ach.icon}</div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold ${isUnlocked ? 'text-white' : 'text-neutral-400'}">${ach.title}</span>
+            <span class="text-[10px] mono font-bold text-amber-300">+${ach.reward} 🪙</span>
+          </div>
+          <div class="text-[11px] text-neutral-400 mt-0.5">${ach.desc}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('achievementsModal').classList.remove('hidden');
+}
+
+// ----------------------------------------------------------------------------
+// 20. CLOCKS, HINTS, THREAT VISION & CONTROLS
 // ----------------------------------------------------------------------------
 function startClockLoop() {
   updateClockDisplays();
@@ -2636,7 +3938,7 @@ function updateClockDisplays() {
 }
 
 function askCoachHint() {
-  if (gameState.isGameOver || gameState.aiThinking) return;
+  if (gameState.aiThinking) return;
 
   if (gameState.variant === 'puzzles') {
     const puz = TACTICAL_PUZZLES[gameState.puzzleIndex % TACTICAL_PUZZLES.length];
@@ -2646,19 +3948,26 @@ function askCoachHint() {
     return;
   }
 
-  const res = engine.searchBestMove(3, gameState.variant, true);
+  // Also works when inspecting historical moves!
+  let targetEng = engine;
+  if (gameState.viewIndex >= 0 && gameState.viewIndex < gameState.history.length - 1) {
+    targetEng = new ChessEngine();
+    targetEng.loadFen(gameState.history[gameState.viewIndex].fen);
+  }
+
+  const res = targetEng.searchBestMove(4, gameState.variant, 350, [], false);
   if (!res.move) return;
   gameState.hintMove = res.move;
   renderArrows();
 
-  const legal = engine.getLegalMoves(engine.turn);
-  const san = engine.moveToSan(res.move, legal);
-  let reason = "improves piece coordination and controls key central squares.";
-  if (res.move.castle) reason = "tucks your King into safety and connects your Rooks.";
+  const legal = targetEng.getLegalMoves(targetEng.turn);
+  const san = targetEng.moveToSan(res.move, legal);
+  let reason = "maximizes piece activity and controls key central squares.";
+  if (res.move.castle) reason = "tucks the King into safety and connects the Rooks.";
   else if (res.move.captured) reason = "wins material cleanly.";
   else if (san.includes('+')) reason = "delivers a forcing check to seize the initiative.";
 
-  setCoachCommentary('Coach Chessy', '💡', `"Coach recommends ${san} (shown by the green arrow) — this ${reason}"`, { code: '★', label: 'Coach Hint', pillClass: 'bg-sky-500/20 text-sky-300' });
+  setCoachCommentary('Coach Chessy', '💡', `"Engine Top Choice: ${san} (green arrow) — this ${reason}"`, { code: '★', label: 'Top Choice', pillClass: 'bg-sky-500/20 text-sky-300' });
 }
 
 function toggleThreats() {
@@ -2714,6 +4023,7 @@ function flipBoard() {
 function jumpToMove(idx) {
   if (gameState.history.length === 0) return;
   gameState.viewIndex = Math.max(-1, Math.min(gameState.history.length - 1, idx));
+  gameState.hintMove = null;
   renderMoveList();
   renderBoard();
   updateEvalBar(gameState.viewIndex >= 0 ? gameState.history[gameState.viewIndex].evalAfter : 0);
@@ -2722,7 +4032,7 @@ function jumpToMove(idx) {
 function stepMove(delta) { jumpToMove(gameState.viewIndex + delta); }
 
 // ----------------------------------------------------------------------------
-// 16. UI HELPERS & POST-GAME REVIEW
+// 21. UI HELPERS & POST-GAME REVIEW MODAL
 // ----------------------------------------------------------------------------
 function updateEvalBar(cp) {
   const clamped = Math.max(-1000, Math.min(1000, cp));
@@ -2790,12 +4100,12 @@ function renderMoveList() {
     html += `
       <div class="grid grid-cols-12 items-center px-3 py-1.5">
         <span class="col-span-2 mono text-neutral-500 font-semibold">${moveNum}.</span>
-        <button onclick="jumpToMove(${i})" class="col-span-5 text-left px-2 py-1 rounded flex items-center justify-between ${wActive}">
+        <button onclick="jumpToMove(${i})" class="col-span-5 text-left px-2 py-1 rounded flex items-center justify-between ${wActive}" title="${wMove.classification.label}">
           <span class="mono font-semibold">${wMove.san}</span>
           <span class="text-[11px] font-extrabold ${wMove.classification.colorClass}">${wMove.classification.code}</span>
         </button>
         ${bMove ? `
-          <button onclick="jumpToMove(${i + 1})" class="col-span-5 text-left px-2 py-1 rounded flex items-center justify-between ${bActive}">
+          <button onclick="jumpToMove(${i + 1})" class="col-span-5 text-left px-2 py-1 rounded flex items-center justify-between ${bActive}" title="${bMove.classification.label}">
             <span class="mono font-semibold">${bMove.san}</span>
             <span class="text-[11px] font-extrabold ${bMove.classification.colorClass}">${bMove.classification.code}</span>
           </button>
@@ -2808,6 +4118,7 @@ function renderMoveList() {
 }
 
 function updatePlayerHeaders() {
+  const u = getActiveUser();
   const topIsBot = (!gameState.boardFlipped && gameState.playerColor === 'w') || (gameState.boardFlipped && gameState.playerColor === 'b');
   const bot = gameState.bot;
 
@@ -2815,19 +4126,19 @@ function updatePlayerHeaders() {
     document.getElementById('topAvatar').textContent = bot.avatar;
     document.getElementById('topName').textContent = bot.name;
     document.getElementById('topRating').textContent = bot.rating;
-    document.getElementById('bottomAvatar').textContent = '😎';
-    document.getElementById('bottomName').textContent = 'You';
-    document.getElementById('bottomRating').textContent = careerData.elo;
+    document.getElementById('bottomAvatar').textContent = u.avatar;
+    document.getElementById('bottomName').textContent = u.name;
+    document.getElementById('bottomRating').textContent = u.elo;
   } else {
     document.getElementById('bottomAvatar').textContent = bot.avatar;
     document.getElementById('bottomName').textContent = bot.name;
     document.getElementById('bottomRating').textContent = bot.rating;
-    document.getElementById('topAvatar').textContent = '😎';
-    document.getElementById('topName').textContent = 'You';
-    document.getElementById('topRating').textContent = careerData.elo;
+    document.getElementById('topAvatar').textContent = u.avatar;
+    document.getElementById('topName').textContent = u.name;
+    document.getElementById('topRating').textContent = u.elo;
   }
 
-  const variantLabels = { standard: 'Standard', chess960: 'Chess960', koth: 'King of the Hill', threecheck: 'Three-Check', queenodds: 'Boss Odds', puzzles: 'Tactical Puzzles' };
+  const variantLabels = { standard: 'Standard (Rated)', chess960: 'Chess960', koth: 'King of the Hill', threecheck: 'Three-Check', queenodds: 'Boss Odds', puzzles: 'Tactical Puzzles' };
   const timeStr = gameState.timeControl.initial === 0 ? '∞' : `${gameState.timeControl.initial / 60}+${gameState.timeControl.increment}`;
   document.getElementById('gameModePill').textContent = `${variantLabels[gameState.variant]} • ${timeStr}`;
   updateVariantBadges();
@@ -2886,16 +4197,6 @@ function updateCapturedPieces() {
   document.getElementById('topMatDiff').textContent = diff < 0 ? `+${Math.abs(diff)}` : '';
 }
 
-function changeTheme(themeClass) {
-  const pieceClass = document.getElementById('pieceStyleSelect').value;
-  document.getElementById('boardWrapper').className = `flex-1 relative ${themeClass} ${pieceClass}`;
-}
-
-function changePieceStyle(pieceClass) {
-  const themeClass = document.getElementById('themeSelect').value;
-  document.getElementById('boardWrapper').className = `flex-1 relative ${themeClass} ${pieceClass}`;
-}
-
 function toggleSound() {
   sfx.enabled = !sfx.enabled;
   document.getElementById('soundBtn').textContent = sfx.enabled ? '🔊' : '🔇';
@@ -2919,15 +4220,24 @@ function exportCurrentFen() {
   return `${rows.join('/')} ${engine.turn} - - ${engine.halfMoveClock} ${engine.fullMoveNumber}`;
 }
 
-// ----------------------------------------------------------------------------
-// 17. POST-GAME REVIEW & INTERACTIVE EVALUATION GRAPH
-// ----------------------------------------------------------------------------
-function openReviewModal() {
+function openReviewModal(autoInitChat = false) {
   document.getElementById('reviewModal').classList.remove('hidden');
   document.getElementById('reviewTitle').textContent = gameState.resultText || 'Live Game Analysis';
   document.getElementById('reviewSubtitle').textContent = gameState.resultReason || `Analyzing ${gameState.history.length} plies played so far`;
   document.getElementById('reviewTrophy').textContent =
     gameState.winner === gameState.playerColor ? '🏆' : (gameState.winner === 'draw' ? '🤝' : '📊');
+
+  const u = getActiveUser();
+  const deltaPill = document.getElementById('reviewEloDeltaPill');
+  if (gameState.isGameOver && gameState.eloDelta !== 0) {
+    deltaPill.textContent = `Rated Elo Update: ${gameState.eloDelta > 0 ? '+' : ''}${gameState.eloDelta} → ${u.elo}`;
+    deltaPill.classList.remove('hidden');
+  } else {
+    deltaPill.classList.add('hidden');
+  }
+
+  document.getElementById('reviewChatAvatar').textContent = gameState.bot.avatar;
+  document.getElementById('reviewChatBotName').textContent = gameState.bot.name;
 
   const wMoves = gameState.history.filter(h => h.color === 'w');
   const bMoves = gameState.history.filter(h => h.color === 'b');
@@ -2938,55 +4248,37 @@ function openReviewModal() {
   document.getElementById('whiteAccuracyStat').textContent = `${wAcc.toFixed(1)}%`;
   document.getElementById('blackAccuracyStat').textContent = `${bAcc.toFixed(1)}%`;
 
-  const estRating = (acc) => Math.round(450 + (acc / 100) * 2050);
+  const estRating = (acc) => Math.round(400 + (acc / 100) * 2200);
   document.getElementById('whiteEstElo').textContent = estRating(wAcc);
   document.getElementById('blackEstElo').textContent = estRating(bAcc);
 
-  const categories = [
-    { code: '!!', label: 'Brilliant', color: 'text-cyan-400' },
-    { code: '!',  label: 'Great Move', color: 'text-blue-400' },
-    { code: '★',  label: 'Best Move', color: 'text-[#95cc5c]' },
-    { code: '📖', label: 'Book Move', color: 'text-amber-300' },
-    { code: '?!', label: 'Inaccuracy', color: 'text-yellow-400' },
-    { code: '?',  label: 'Mistake', color: 'text-orange-400' },
-    { code: '??', label: 'Blunder', color: 'text-red-500' }
-  ];
-  const countCode = (arr, code) => arr.filter(m => m.classification.code === code).length;
-
-  document.getElementById('classificationBreakdown').innerHTML = categories.map(cat => `
-    <div class="px-4 py-2 grid grid-cols-3 items-center text-center">
+  const countKey = (arr, k) => arr.filter(m => m.classification.key === k).length;
+  document.getElementById('classificationBreakdown').innerHTML = MOVE_TIERS_LEGEND.map(cat => `
+    <div class="px-3.5 py-1.5 grid grid-cols-3 items-center text-center">
       <div class="text-left font-semibold flex items-center gap-2">
         <span class="w-5 inline-block font-extrabold ${cat.color}">${cat.code}</span>
         <span class="text-neutral-200">${cat.label}</span>
       </div>
-      <span class="mono font-bold text-white">${countCode(wMoves, cat.code)}</span>
-      <span class="mono font-bold text-neutral-300">${countCode(bMoves, cat.code)}</span>
+      <span class="mono font-bold text-white">${countKey(wMoves, cat.key)}</span>
+      <span class="mono font-bold text-neutral-300">${countKey(bMoves, cat.key)}</span>
     </div>
   `).join('');
 
-  const playerMoves = gameState.playerColor === 'w' ? wMoves : bMoves;
-  const blunders = countCode(playerMoves, '??');
-  const bests = countCode(playerMoves, '★') + countCode(playerMoves, '!') + countCode(playerMoves, '!!');
-
-  document.getElementById('reviewOpeningSummary').textContent = `Opening: ${gameState.currentOpening.eco} — ${gameState.currentOpening.name}`;
-  document.getElementById('reviewCoachTakeaway').textContent =
-    playerMoves.length === 0
-      ? "Play a few moves to generate personalized tactical feedback!"
-      : `You played ${bests} strong/best moves and had ${blunders} blunder(s). Key Strategic Focus: ${gameState.currentOpening.strategy}`;
-
+  initPostGameChat();
+  renderPostGameChatFeed();
   renderEvalGraph();
 }
 
 function jumpToBiggestMistake() {
   if (gameState.history.length === 0) return;
-  let worstIdx = 0, worstSwing = 0;
+  let worstIdx = 0, worstLoss = -1;
   gameState.history.forEach((h, idx) => {
-    const swing = h.color === 'w' ? (h.evalBefore - h.evalAfter) : (h.evalAfter - h.evalBefore);
-    if (swing > worstSwing) { worstSwing = swing; worstIdx = idx; }
+    if (h.classification.winLoss > worstLoss) { worstLoss = h.classification.winLoss; worstIdx = idx; }
   });
   closeModal('reviewModal');
   jumpToMove(worstIdx);
-  setCoachCommentary('Coach Chessy', '⚡', `"Turning point on move ${Math.floor(worstIdx / 2) + 1} (${gameState.history[worstIdx].san}): Click 'Hint' to see the engine's top alternative!"`, null);
+  const h = gameState.history[worstIdx];
+  setCoachCommentary('Coach Chessy', '⚡', `"Turning point on move ${Math.floor(worstIdx / 2) + 1} (${h.san}): Engine preferred ${h.bestSan}. Click 'Hint' to see it on the board!"`, null);
 }
 
 function renderEvalGraph() {
