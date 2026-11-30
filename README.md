@@ -1,6 +1,6 @@
-# ♟️ Chessy
+# ♟️ Rookly
 
-**Chessy** is a sleek, browser-based chess game inspired by Chess.com—featuring charismatic AI opponents, live opening & strategy detection, move-by-move coaching, multiple chess variants, and post-game performance reviews.
+**Rookly** is a sleek, browser-based chess game inspired by Chess.com—featuring charismatic AI opponents, live opening & strategy detection, move-by-move coaching, multiple chess variants, and post-game performance reviews.
 
 Playable directly in the browser with zero build tools or backend dependencies required.
 
@@ -51,9 +51,9 @@ Playable directly in the browser with zero build tools or backend dependencies r
 Download the game.html file and double-click in file manager to open in browser.
 
 ### Play Locally
-Because Chessy is built as a self-contained web application, running it locally takes seconds:
+Because Rookly is built as a self-contained web application, running it locally takes seconds:
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/yourusername/chessy.git](https://github.com/404henryyynotfound/chessy.git)
-   cd chessy
+   git clone [https://github.com/yourusername/Rookly.git](https://github.com/404henryyynotfound/Rookly.git)
+   cd Rookly
