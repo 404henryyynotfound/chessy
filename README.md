@@ -47,10 +47,13 @@ Playable directly in the browser with zero build tools or backend dependencies r
 
 ## 🚀 Getting Started
 
+### Play in the Browser
+Download the game.html file and double-click in file manager to open in browser.
+
 ### Play Locally
 Because Chessy is built as a self-contained web application, running it locally takes seconds:
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/yourusername/chessy.git](https://github.com/yourusername/chessy.git)
+   git clone [https://github.com/yourusername/chessy.git](https://github.com/404henryyynotfound/chessy.git)
    cd chessy
