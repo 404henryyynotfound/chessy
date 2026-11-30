@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rookly — Play, Learn & Master Chess</title>
+  <!-- Custom Rookly SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 16h6v5h5v-5h6v5h5v-5h6v9l-4 4v15l5 5v4H17v-4l5-5V29l-4-4v-9z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='10' r='3' fill='%23fde047'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top center, #1c2229 0%, #121519 100%);
+      color: #f3f4f6;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #16191e; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: #323944; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #46505e; }
+
+    /* Glass Panels */
+    .rookly-card {
+      background: rgba(24, 28, 34, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Board Themes */
+    .theme-green .sq-light { background-color: #e9edcc; }
+    .theme-green .sq-dark  { background-color: #6f9654; }
+
+    .theme-walnut .sq-light { background-color: #f0d9b5; }
+    .theme-walnut .sq-dark  { background-color: #b58863; }
+
+    .theme-ocean .sq-light { background-color: #dee3e6; }
+    .theme-ocean .sq-dark  { background-color: #4b7399; }
+
+    .theme-royal .sq-light { background-color: #e8e0f5; }
+    .theme-royal .sq-dark  { background-color: #7c5295; }
+
+    .theme-obsidian .sq-light { background-color: #9ca3af; }
+    .theme-obsidian .sq-dark  { background-color: #374151; }
+
+    .theme-emerald .sq-light { background-color: #d1fae5; }
+    .theme-emerald .sq-dark  { background-color: #059669; }
+
+    .theme-cyber .sq-light { background-color: #1e293b; }
+    .theme-cyber .sq-dark  { background-color: #0f172a; box-shadow: inset 0 0 0 0.5px rgba(56, 189, 248, 0.25); }
+
+    .theme-sakura .sq-light { background-color: #fce7f3; }
+    .theme-sakura .sq-dark  { background-color: #db2777; }
+
+    /* Square Highlights */
+    .sq-selected { box-shadow: inset 0 0 0 4px rgba(16, 185, 129, 0.95) !important; background-color: rgba(16, 185, 129, 0.38) !important; }
+    .sq-last-move { background-color: rgba(250, 204, 21, 0.42) !important; }
+    .sq-check { background: radial-gradient(circle, rgba(239,68,68,0.95) 0%, rgba(185,28,28,0.65) 60%, transparent 100%) !important; }
+    .sq-threat { box-shadow: inset 0 0 0 3px rgba(249, 115, 22, 0.92) !important; }
+    .sq-premove { background-color: rgba(168, 85, 247, 0.42) !important; box-shadow: inset 0 0 0 2px rgba(192, 132, 252, 0.85) !important; }
+
+    /* Piece Styles */
+    .pieces-neo .piece-svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); transition: transform 0.1s ease; }
+    .pieces-glass .piece-svg { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6)) drop-shadow(0 2px 3px rgba(0,0,0,0.6)); opacity: 0.92; }
+    .pieces-retro .piece-svg { filter: contrast(1.25) saturate(1.2) drop-shadow(2px 2px 0px rgba(0,0,0,0.75)); }
+    .pieces-royal .piece-svg { filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.58)) drop-shadow(0 3px 4px rgba(0,0,0,0.65)); }
+
+    .chess-sq:hover .piece-svg { transform: scale(1.05); }
+
+    /* Animations */
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .shake-anim { animation: boardShake 0.3s ease-in-out; }
+
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      10% { opacity: 1; transform: translateY(0) scale(1); }
+      90% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+    .toast-anim { animation: toastSlide 3.5s ease forwards; }
+
+    @keyframes legendaryPulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(192, 132, 252, 0.85), 0 0 12px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 12px rgba(232, 121, 249, 1), 0 0 22px rgba(250, 204, 21, 0.95); }
+    }
+    .badge-legendary { animation: legendaryPulse 1.5s infinite ease-in-out; }
+
+    @keyframes mythicShimmer {
+      0% { transform: scale(1); box-shadow: 0 0 8px #f43f5e, 0 0 16px #facc15; }
+      50% { transform: scale(1.12); box-shadow: 0 0 14px #ec4899, 0 0 24px #38bdf8; }
+      100% { transform: scale(1); box-shadow: 0 0 8px #f43f5e, 0 0 16px #facc15; }
+    }
+    .badge-mythic { animation: mythicShimmer 1.3s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Drag Ghost Element -->
+  <div id="dragGhost" class="fixed pointer-events-none z-50 hidden w-14 h-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
+
+  <!-- Top Navbar with Custom Rookly Brand Mark -->
+  <header class="bg-[#14171d]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <!-- Rookly Brand Logo SVG -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-300/30 shrink-0">
+        <svg viewBox="0 0 64 64" class="w-7 h-7">
+          <circle cx="32" cy="10" r="3.5" fill="#fde047"/>
+          <path d="M17 17h6v5h6v-5h6v5h6v-5h6v9l-4 4v15l5 5v4H16v-4l5-5V30l-4-4v-9z" fill="#ffffff"/>
+          <rect x="23" y="49" width="18" height="3" rx="1.5" fill="#065f46"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-emerald-100 to-emerald-300 bg-clip-text text-transparent">Rookly</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Rookly AI</span>
+        </div>
+        <div id="coachLevelBadge" class="text-[11px] text-slate-400 font-medium">🌱 Rookly AI • Starter Mode</div>
+      </div>
+    </div>
+
+    <!-- Navigation & Quick Tools -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <button onclick="openNewGameModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/50 transition flex items-center gap-1.5">
+        <span>⚔️</span><span>New Match</span>
+      </button>
+      <button onclick="openPracticeModal()" class="px-2.5 py-1.5 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-emerald-300 font-semibold text-xs sm:text-sm transition flex items-center gap-1">
+        <span>🎓</span><span class="hidden sm:inline">Practice Lab</span>
+      </button>
+      <button onclick="openAcademyModal('elo')" class="px-2.5 py-1.5 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-sky-300 font-semibold text-xs sm:text-sm transition flex items-center gap-1">
+        <span>📚</span><span class="hidden sm:inline">Academy</span>
+      </button>
+      <button onclick="openShopModal()" class="px-2.5 py-1.5 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-amber-300 font-semibold text-xs sm:text-sm transition flex items-center gap-1">
+        <span>🛍️</span><span class="hidden sm:inline">Boutique</span>
+      </button>
+      <button onclick="claimDailyChest()" id="dailyChestBtn" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/25 to-yellow-500/15 hover:from-amber-500/35 hover:to-yellow-500/25 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm transition flex items-center gap-1" title="Claim Daily Rookly Chest">
+        <span>🎁</span><span id="streakLabel">1d</span>
+      </button>
+      <button onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+        <span id="navAvatar">♜</span>
+        <span id="navUsername" class="max-w-[85px] truncate">Guest</span>
+        <span id="navElo" class="mono text-xs px-1.5 py-0.5 rounded-md bg-black/40 text-emerald-300 font-bold">800</span>
+        <span class="mono text-xs text-amber-300 font-bold">🪙<span id="navCoins">150</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Practice Mode Banner (Visible only during Practice Sessions) -->
+  <div id="practiceBanner" class="hidden bg-gradient-to-r from-emerald-950 via-[#152924] to-emerald-950 border-b border-emerald-500/40 px-4 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🎓</span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="practiceTitle" class="font-extrabold text-sm text-emerald-300">Rookly Practice Lab</span>
+            <span id="practiceProgress" class="mono text-xs px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-200 border border-emerald-500/40">Step 1/4</span>
+          </div>
+          <p id="practicePrompt" class="text-xs text-emerald-100/90 mt-0.5">Follow Rookly AI's guided line to master this pattern.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="showPracticeStepHint()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">💡 Show Move</button>
+        <button onclick="exitPracticeMode()" class="px-3 py-1.5 rounded-lg bg-[#1e232b] hover:bg-[#2b323d] border border-white/15 text-gray-200 text-xs font-bold transition">Exit Practice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Column: Strategy Radar + Rookly AI Live Chat (3 cols on lg) -->
+    <section class="lg:col-span-3 flex flex-col gap-3 order-2 lg:order-1">
+      <!-- Live Opening & Checkmate Pattern Radar -->
+      <div class="rookly-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base">🧭</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Rookly Strategy Radar</h2>
+          </div>
+          <span id="ecoBadge" class="mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-black/40 text-emerald-300 border border-emerald-500/30">A00</span>
+        </div>
+
+        <div id="openingName" class="font-bold text-sm text-white leading-snug">Starting Position</div>
+        <p id="openingPlan" class="text-xs text-slate-400 mt-1 leading-relaxed">Control the center (e4/d4), develop knights before bishops, and castle early for king safety.</p>
+
+        <!-- Checkmate Pattern Detector -->
+        <div id="mateRadarBox" class="mt-2.5 p-2.5 rounded-xl bg-black/30 border border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">🎯 Checkmate Net Radar</span>
+            <span id="mateConfidence" class="mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">Scanning</span>
+          </div>
+          <div id="matePatternName" class="text-xs font-bold text-white mt-1">Open Development Phase</div>
+          <div id="matePatternDesc" class="text-[11px] text-slate-400 mt-0.5">Bring pieces toward the enemy king to form mating nets.</div>
+        </div>
+
+        <!-- Tactical Motifs Tags -->
+        <div id="motifTags" class="flex flex-wrap gap-1.5 mt-2.5">
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">⚖️ Balanced Center</span>
+        </div>
+      </div>
+
+      <!-- Adaptive Rookly AI & Opponent Live Chat -->
+      <div class="rookly-card rounded-2xl p-3.5 flex flex-col h-[375px]">
+        <div class="flex items-center justify-between pb-2 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span id="chatBotAvatar" class="text-lg">🤖</span>
+            <div>
+              <div id="chatHeaderTitle" class="text-xs font-extrabold text-white">Rookly AI & Bot Chat</div>
+              <div id="chatSubTitle" class="text-[10px] text-slate-400">Live & post-game strategy mentor</div>
+            </div>
+          </div>
+          <button onclick="askCoachQuick('How am I doing right now?')" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold transition">Eval</button>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto py-2.5 space-y-2 text-xs pr-1"></div>
+
+        <!-- Quick Question Pills -->
+        <div class="flex gap-1.5 overflow-x-auto pb-2 pt-1">
+          <button onclick="askCoachQuick('What is my best plan here?')" class="shrink-0 text-[10px] px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10">💡 Best Plan</button>
+          <button onclick="askCoachQuick('What checkmate pattern should I aim for?')" class="shrink-0 text-[10px] px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-rose-200 border border-white/10">🎯 Mate Net</button>
+          <button onclick="askCoachQuick('Analyze my last move')" class="shrink-0 text-[10px] px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-amber-200 border border-white/10">🔍 Last Move</button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="flex gap-1.5">
+          <input id="chatInput" type="text" placeholder="Ask Rookly AI (e.g. 'move 8', 'plan')..." class="flex-1 bg-black/40 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs transition">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Center Column: Evaluation Bar + Interactive Board + Player Bars (6 cols on lg) -->
+    <section class="lg:col-span-6 flex flex-col items-center order-1 lg:order-2">
+      <div class="w-full max-w-[600px]">
+        <!-- Top Player Bar (Opponent) -->
+        <div class="rookly-card rounded-t-2xl px-3.5 py-2 flex items-center justify-between border-b-0">
+          <div class="flex items-center gap-2.5">
+            <div id="topAvatar" class="w-9 h-9 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-xl">🤖</div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="topName" class="font-bold text-sm text-white">TacticalTina</span>
+                <span id="topRating" class="mono text-xs px-1.5 py-0.5 rounded bg-black/40 text-amber-300 font-bold">1350</span>
+                <span id="variantBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">Variant</span>
+              </div>
+              <div class="flex items-center gap-1.5 h-4">
+                <span id="topCaptured" class="text-xs text-slate-300"></span>
+                <span id="topMatDiff" class="mono text-[10px] font-bold text-emerald-300"></span>
+              </div>
+            </div>
+          </div>
+          <div id="topClock" class="mono text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl bg-black/40 border border-white/10 text-slate-300">
+            10:00
+          </div>
+        </div>
+
+        <!-- Board + Eval Bar Wrapper -->
+        <div class="flex items-stretch bg-[#101317] border-x border-white/10 p-1.5 sm:p-2 gap-2">
+          <!-- Evaluation Bar -->
+          <div class="w-5 sm:w-6 rounded-lg bg-[#0b0d10] border border-white/10 overflow-hidden flex flex-col justify-between relative shrink-0" title="Rookly AI Evaluation">
+            <div id="evalBlackFill" class="bg-[#2a3038] w-full transition-all duration-300" style="height: 50%;"></div>
+            <div id="evalWhiteFill" class="bg-[#f3f4f6] w-full transition-all duration-300 flex-1"></div>
+            <span id="evalScoreText" class="mono absolute inset-x-0 top-1 text-[9px] font-extrabold text-center text-white mix-blend-difference">0.0</span>
+          </div>
+
+          <!-- 8x8 Chessboard Container -->
+          <div id="boardWrapper" class="relative flex-1 aspect-square rounded-xl overflow-hidden shadow-2xl theme-green pieces-neo">
+            <div id="chessBoard" class="w-full h-full grid grid-cols-8 grid-rows-8"></div>
+            <!-- SVG Overlay for Tactical Arrows & Premoves -->
+            <svg id="boardArrowsSvg" viewBox="0 0 800 800" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar (User) -->
+        <div class="rookly-card rounded-b-2xl px-3.5 py-2 flex items-center justify-between border-t-0">
+          <div class="flex items-center gap-2.5">
+            <div id="bottomAvatar" class="w-9 h-9 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center text-xl">♜</div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="bottomName" class="font-bold text-sm text-white">Guest</span>
+                <span id="bottomRating" class="mono text-xs px-1.5 py-0.5 rounded bg-black/40 text-emerald-300 font-bold">800</span>
+                <span id="threeCheckBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Checks: 0 - 0</span>
+              </div>
+              <div class="flex items-center gap-1.5 h-4">
+                <span id="bottomCaptured" class="text-xs text-slate-300"></span>
+                <span id="bottomMatDiff" class="mono text-[10px] font-bold text-emerald-300"></span>
+              </div>
+            </div>
+          </div>
+          <div id="bottomClock" class="mono text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl bg-black/40 border border-emerald-500/50 text-white">
+            10:00
+          </div>
+        </div>
+
+        <!-- Board Action Controls -->
+        <div class="mt-2.5 grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+          <button onclick="requestCoachHint()" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-amber-300 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Rookly AI Hint (H)">
+            <span>💡</span><span>Hint</span>
+          </button>
+          <button onclick="toggleThreats()" id="threatBtn" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-orange-300 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Toggle Threat Radar">
+            <span>🎯</span><span>Threats</span>
+          </button>
+          <button onclick="toggleFogOfWar()" id="fogBtn" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-purple-300 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Toggle Fog of War">
+            <span>🌫️</span><span>Fog</span>
+          </button>
+          <button onclick="flipBoard()" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-gray-200 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Flip Board (F)">
+            <span>🔄</span><span>Flip</span>
+          </button>
+          <button onclick="stepHistory(-1)" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-gray-200 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Previous Move (Left Arrow)">
+            <span>◀️</span><span>Back</span>
+          </button>
+          <button onclick="stepHistory(1)" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-gray-200 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Next Move (Right Arrow)">
+            <span>▶️</span><span>Next</span>
+          </button>
+          <button onclick="toggleSound()" id="soundBtn" class="py-2 px-2 rounded-xl bg-[#1e232b] hover:bg-[#272e38] border border-white/10 text-sky-300 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Toggle Sound">
+            <span>🔊</span><span>Sound</span>
+          </button>
+          <button onclick="resignGame()" class="py-2 px-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition" title="Resign Current Match">
+            <span>🏳️</span><span>Resign</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Move History + Move Scheduler + Quick Modes (3 cols on lg) -->
+    <section class="lg:col-span-3 flex flex-col gap-3 order-3">
+      <!-- Move History & 14-Tier Classifications -->
+      <div class="rookly-card rounded-2xl p-3.5 flex flex-col h-[315px]">
+        <div class="flex items-center justify-between pb-2 border-b border-white/10">
+          <div class="flex items-center gap-1.5">
+            <span>📜</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Move Log & Grades</h2>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="openFenModal()" class="text-[10px] px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-sky-300 border border-white/10 font-bold">FEN</button>
+            <button onclick="openReviewModal()" id="reviewBtn" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold">📊 Review</button>
+          </div>
+        </div>
+
+        <div id="moveHistoryList" class="flex-1 overflow-y-auto py-2 space-y-1 text-xs mono pr-1">
+          <div class="text-slate-500 text-center py-8 font-sans">Click or drag any piece to begin your Rookly match!</div>
+        </div>
+      </div>
+
+      <!-- Move Scheduler / Premove Queue -->
+      <div class="rookly-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span>⚡</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Move Scheduler (Premoves)</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer" title="Automatically promote pawns to Queen">
+              <input type="checkbox" id="autoQueenCheck" checked class="accent-emerald-500 rounded" />
+              <span>Auto-Q</span>
+            </label>
+            <button onclick="clearPremoveQueue()" id="clearPremoveBtn" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Clear</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-2">Queue up to 3 premoves while the AI thinks—or right-click squares/drag to draw tactical arrows.</p>
+        <div id="premoveQueueList" class="flex flex-wrap gap-1.5 min-h-[26px] items-center">
+          <span class="text-[11px] text-slate-500 italic">No premoves queued</span>
+        </div>
+      </div>
+
+      <!-- Quick Modes & Trainers -->
+      <div class="rookly-card rounded-2xl p-3.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">⚡ Instant Launchers</h2>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          <button onclick="quickStartBullet()" class="p-2 rounded-xl bg-black/30 hover:bg-white/5 border border-white/10 text-left transition">
+            <div class="font-bold text-amber-300">⚡ 1+0 Bullet</div>
+            <div class="text-[10px] text-slate-400">Ultrafast 60s duel</div>
+          </button>
+          <button onclick="startPuzzleMode()" class="p-2 rounded-xl bg-black/30 hover:bg-white/5 border border-white/10 text-left transition">
+            <div class="font-bold text-sky-300">🧩 Tactical Puzzle</div>
+            <div class="text-[10px] text-slate-400">Find the winning shot</div>
+          </button>
+          <button onclick="startEndgameDrill()" class="p-2 rounded-xl bg-black/30 hover:bg-white/5 border border-white/10 text-left transition">
+            <div class="font-bold text-emerald-300">🏰 Endgame Drill</div>
+            <div class="text-[10px] text-slate-400">Convert winning endgames</div>
+          </button>
+          <button onclick="openAcademyModal('tiers')" class="p-2 rounded-xl bg-black/30 hover:bg-white/5 border border-white/10 text-left transition">
+            <div class="font-bold text-purple-300">🌟 14 Move Tiers</div>
+            <div class="text-[10px] text-slate-400">Mythic to Game-Costing</div>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Promotion Chooser Modal (Shown when Auto-Q is unchecked) -->
+  <div id="promoModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl p-5 max-w-xs w-full text-center">
+      <h3 class="text-base font-extrabold text-white mb-3">Promote Pawn To:</h3>
+      <div class="grid grid-cols-4 gap-2">
+        <button onclick="resolvePromotionChoice('Q')" class="p-3 rounded-xl bg-white/5 hover:bg-emerald-500/25 border border-white/15 text-2xl font-bold">♛<div class="text-[10px] mt-1">Queen</div></button>
+        <button onclick="resolvePromotionChoice('R')" class="p-3 rounded-xl bg-white/5 hover:bg-emerald-500/25 border border-white/15 text-2xl font-bold">♜<div class="text-[10px] mt-1">Rook</div></button>
+        <button onclick="resolvePromotionChoice('B')" class="p-3 rounded-xl bg-white/5 hover:bg-emerald-500/25 border border-white/15 text-2xl font-bold">♝<div class="text-[10px] mt-1">Bishop</div></button>
+        <button onclick="resolvePromotionChoice('N')" class="p-3 rounded-xl bg-white/5 hover:bg-emerald-500/25 border border-white/15 text-2xl font-bold">♞<div class="text-[10px] mt-1">Knight</div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. New Game Setup Modal -->
+  <div id="newGameModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-lg font-black text-white">⚔️ Configure New Rookly Match</h3>
+        <button onclick="closeModal('newGameModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Choose AI Bot -->
+      <div class="mt-4">
+        <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300">1. Choose AI Opponent (11 Personalities)</label>
+        <div id="botGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2 max-h-52 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Game Mode & Time Control -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div>
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300">2. Game Mode / Variant</label>
+          <select id="modeSelect" class="w-full mt-1.5 bg-[#121519] border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="standard">♟️ Standard Chess (Rated)</option>
+            <option value="chess960">🎲 Chess960 (Fischer Random)</option>
+            <option value="koth">⛰️ King of the Hill (Center Win)</option>
+            <option value="threecheck">💥 Three-Check</option>
+            <option value="queenodds">👑 Queen Odds (Play w/o Queen)</option>
+            <option value="fog">🌫️ Fog of War</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300">3. Time Control</label>
+          <select id="timeSelect" class="w-full mt-1.5 bg-[#121519] border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="30|0">🚀 0.5+0 Ultrabullet (30s)</option>
+            <option value="60|0">⚡ 1+0 Bullet (60s)</option>
+            <option value="60|1">⚡ 1+1 Bullet</option>
+            <option value="180|2">🔥 3+2 Blitz</option>
+            <option value="600|0" selected>⏱️ 10+0 Rapid</option>
+            <option value="0|0">♾️ Unlimited (Casual)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Side Selection -->
+      <div class="mt-4">
+        <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300">4. Play As</label>
+        <div class="grid grid-cols-3 gap-2 mt-1.5">
+          <button type="button" onclick="selectSideChoice('w')" id="sideBtnW" class="side-choice-btn py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs border border-emerald-400">♔ White</button>
+          <button type="button" onclick="selectSideChoice('random')" id="sideBtnR" class="side-choice-btn py-2 rounded-xl bg-black/40 text-gray-300 font-bold text-xs border border-white/15">🎲 Random</button>
+          <button type="button" onclick="selectSideChoice('b')" id="sideBtnB" class="side-choice-btn py-2 rounded-xl bg-black/40 text-gray-300 font-bold text-xs border border-white/15">♚ Black</button>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('newGameModal')" class="px-4 py-2 rounded-xl bg-white/5 text-gray-300 font-bold text-sm">Cancel</button>
+        <button onclick="startConfiguredGame()" class="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg">Start Match ⚔️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Interactive Practice Mode Modal -->
+  <div id="practiceModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-black text-white">🎓 Rookly AI Interactive Practice Lab</h3>
+          <p class="text-xs text-slate-400">Pick an Opening or Checkmate Pattern—Rookly AI will guide you move-by-move!</p>
+        </div>
+        <button onclick="closeModal('practiceModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="flex gap-2 mt-3">
+        <button onclick="switchPracticeTab('openings')" id="pracTabOpenings" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">📖 Opening Lines</button>
+        <button onclick="switchPracticeTab('mates')" id="pracTabMates" class="px-3.5 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs">🎯 Checkmate Drills</button>
+      </div>
+
+      <div id="practiceListContainer" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 3. Post-Game Review & Coach Breakdown Modal -->
+  <div id="reviewModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-3xl w-full p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 id="reviewHeadline" class="text-xl font-black text-white">📊 Rookly Post-Game Analysis</h3>
+          <p id="reviewSubline" class="text-xs text-slate-400">Full 14-Tier Win-Probability Breakdown & Elo Adjustment</p>
+        </div>
+        <button onclick="closeModal('reviewModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Accuracy & Elo Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-bold">White Accuracy</div>
+          <div id="revWhiteAcc" class="mono text-2xl font-black text-white mt-0.5">88.4%</div>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-bold">Black Accuracy</div>
+          <div id="revBlackAcc" class="mono text-2xl font-black text-amber-300 mt-0.5">82.1%</div>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-bold">Rating Change</div>
+          <div id="revEloDelta" class="mono text-2xl font-black text-emerald-300 mt-0.5">+14</div>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-bold">Coins Earned</div>
+          <div id="revCoinsEarned" class="mono text-2xl font-black text-amber-400 mt-0.5">+35 🪙</div>
+        </div>
+      </div>
+
+      <!-- Evaluation Advantage Graph -->
+      <div class="mt-4 bg-black/35 border border-white/10 rounded-xl p-3">
+        <div class="text-xs font-bold text-slate-300 mb-1.5">Advantage Timeline (Click any point to inspect move)</div>
+        <svg id="evalGraphSvg" viewBox="0 0 600 110" class="w-full h-28 bg-[#0e1115] rounded-lg overflow-hidden cursor-pointer"></svg>
+      </div>
+
+      <!-- 14-Tier Move Counts Grid -->
+      <div class="mt-4">
+        <div class="text-xs font-bold text-slate-300 mb-2">Move Classification Breakdown (Your Moves)</div>
+        <div id="revTierBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap justify-between gap-2">
+        <button onclick="jumpToBiggestMistake()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold text-xs">🔍 Jump to Key Mistake</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('reviewModal')" class="px-4 py-2 rounded-xl bg-white/10 text-gray-200 font-bold text-xs">Close & Chat with Rookly AI</button>
+          <button onclick="closeModal('reviewModal'); openNewGameModal();" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs">Play Again ⚔️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Academy & Legends Modal (Elo Key, 14 Move Tiers, Openings, Checkmates) -->
+  <div id="academyModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-3xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-lg font-black text-white">📚 Rookly Academy & Strategy Encyclopedia</h3>
+        <button onclick="closeModal('academyModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        <button onclick="renderAcademyTab('elo')" id="acadTab-elo" class="acad-tab px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">🏅 Elo Key Decoder</button>
+        <button onclick="renderAcademyTab('tiers')" id="acadTab-tiers" class="acad-tab px-3 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs">🌟 14 Move Tiers</button>
+        <button onclick="renderAcademyTab('openings')" id="acadTab-openings" class="acad-tab px-3 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs">📖 Opening Encyclopedia</button>
+        <button onclick="renderAcademyTab('mates')" id="acadTab-mates" class="acad-tab px-3 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs">🎯 Checkmate Patterns</button>
+      </div>
+
+      <div id="academyContent" class="mt-4 space-y-2.5 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 5. Rewards Boutique Modal -->
+  <div id="shopModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-black text-white">🛍️ Rookly Boutique & Customization</h3>
+          <p class="text-xs text-amber-300 font-bold mt-0.5">Your Balance: 🪙 <span id="shopCoinsDisplay">150</span> Rookly Coins</p>
+        </div>
+        <button onclick="closeModal('shopModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="mt-4">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">🎨 Chessboard Themes</h4>
+        <div id="shopBoardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <div class="mt-5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">♟️ Piece Visual Finishes</h4>
+        <div id="shopPiecesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Accounts, Trophies & Surge Deploy Modal -->
+  <div id="accountModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-lg font-black text-white">👤 Rookly Accounts, Trophies & Hosting</h3>
+        <button onclick="closeModal('accountModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Active Profile Card -->
+      <div class="mt-3 bg-black/35 border border-white/10 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="profAvatar" class="w-12 h-12 rounded-2xl bg-[#121519] border border-white/15 flex items-center justify-center text-2xl">♜</div>
+          <div>
+            <div id="profName" class="font-black text-base text-white">Guest</div>
+            <div id="profStats" class="text-xs text-slate-400 mt-0.5">Elo: 800 • W/L/D: 0/0/0 • XP: 0</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="mono text-sm font-black text-amber-300">🪙 <span id="profCoins">150</span> Coins</div>
+          <div id="profTierLabel" class="text-[11px] text-emerald-300 font-bold">Club Contender</div>
+        </div>
+      </div>
+
+      <!-- Switch / Create Account -->
+      <div class="mt-4">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Switch or Create Account</div>
+        <div id="accountSwitchList" class="flex flex-wrap gap-2 mb-3"></div>
+        <form onsubmit="createNewAccount(event)" class="flex flex-wrap gap-2">
+          <select id="newAccAvatar" class="bg-[#121519] border border-white/15 rounded-xl px-2.5 py-1.5 text-sm">
+            <option value="♜">♜</option>
+            <option value="♞">♞</option>
+            <option value="♛">♛</option>
+            <option value="♚">♚</option>
+            <option value="🦊">🦊</option>
+            <option value="🐉">🐉</option>
+            <option value="⚡">⚡</option>
+          </select>
+          <input id="newAccName" type="text" maxlength="18" required placeholder="New username..." class="flex-1 bg-[#121519] border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+          <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs">Create (800 Elo)</button>
+        </form>
+      </div>
+
+      <!-- Recent Match History (Saved in localStorage) -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300">📜 Saved Match History</div>
+          <span class="text-[10px] text-emerald-300 font-semibold">Auto-saved to Browser Storage</span>
+        </div>
+        <div id="accountMatchHistory" class="space-y-1.5 max-h-32 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+
+      <!-- LocalStorage Backup & Restore -->
+      <div class="mt-4 bg-black/35 border border-white/10 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-white">💾 LocalStorage Profile Backup</div>
+          <div class="text-[11px] text-slate-400">Accounts auto-save locally. Export or restore a backup code anytime.</div>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="exportAccountsBackup()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-sky-300 font-bold text-xs">Export JSON</button>
+          <button type="button" onclick="toggleImportBackupBox()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-amber-300 font-bold text-xs">Import JSON</button>
+        </div>
+        <div id="importBackupBox" class="hidden w-full mt-2 flex gap-1.5">
+          <input id="importBackupInput" type="text" placeholder="Paste exported account JSON here..." class="flex-1 bg-[#0e1115] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white mono" />
+          <button type="button" onclick="importAccountsBackup()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white font-bold text-xs">Restore</button>
+        </div>
+      </div>
+
+      <!-- Trophies -->
+      <div class="mt-4">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">🏆 Career Trophies</div>
+        <div id="trophiesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Surge Hosting Box -->
+      <div class="mt-4 bg-[#0e1115] border border-white/10 rounded-xl p-3">
+        <div class="text-xs font-bold text-sky-300">🚀 Deploy Rookly to Surge</div>
+        <p class="text-[11px] text-slate-400 mt-1">Rename this file to <code class="text-white">index.html</code> in your folder and run with your Surge credentials:</p>
+        <pre class="mono text-[11px] bg-black/50 text-emerald-300 p-2 rounded-lg mt-1.5 overflow-x-auto">npx surge . rookly-chess.surge.sh</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. FEN Import / Export Modal -->
+  <div id="fenModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3">
+    <div class="rookly-card rounded-2xl max-w-lg w-full p-5">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <h3 class="text-base font-black text-white">📋 Position FEN Import & Export</h3>
+        <button onclick="closeModal('fenModal')" class="text-gray-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Copy the current board FEN or paste any valid FEN position to analyze and play:</p>
+      <input id="fenInputBox" type="text" class="mono w-full mt-2 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+      <div class="mt-3 flex justify-end gap-2">
+        <button onclick="copyFenToClipboard()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-sky-300 font-bold text-xs">Copy FEN</button>
+        <button onclick="loadFenFromInput()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs">Load Position</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SOUND ENGINE (Web Audio API - Zero External URLs)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'move') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(115, now + 0.06);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'capture') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(285, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.11);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'check') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.setValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'castle') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(310, now + 0.07);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'legendary') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(1046.5, now + 0.16);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'gameover') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.12);
+          osc.frequency.setValueAtTime(659.25, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      if (btn) btn.innerHTML = soundEnabled ? '<span>🔊</span><span>Sound</span>' : '<span>🔇</span><span>Muted</span>';
+      showToast(soundEnabled ? '🔊 Sound effects enabled' : '🔇 Sound effects muted');
+    }
+
+    // =========================================================================
+    // 2. DATA TABLES: 14 MOVE TIERS, BOTS, OPENINGS, CHECKMATES, SHOP, ELO
+    // =========================================================================
+    const MOVE_TIERS = {
+      mythic:      { key: 'mythic',      label: 'Mythic',            icon: '🌟', color: '#f43f5e', bg: 'bg-rose-500/20 text-rose-300 border-rose-500/50', desc: 'Engine-transcending sacrifice or quiet resource that turns a lost/equal game into a forced win.' },
+      legendary:   { key: 'legendary',   label: 'Legendary',         icon: '⚡', color: '#e879f9', bg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/50', desc: 'Extraordinary tactical strike or deep positional blow with zero loss in win probability.' },
+      grandmaster: { key: 'grandmaster', label: 'Grandmaster',       icon: '👑', color: '#facc15', bg: 'bg-amber-500/20 text-amber-300 border-amber-500/50', desc: '2700+ GM-caliber move finding the sole narrow path to maintain dominance.' },
+      brilliant:   { key: 'brilliant',   label: 'Brilliant',         icon: '!!', color: '#22d3ee', bg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50', desc: 'Hard-to-spot tactical shot or piece offer that dramatically improves your position.' },
+      great:       { key: 'great',       label: 'Great Move',        icon: '!',  color: '#38bdf8', bg: 'bg-sky-500/20 text-sky-300 border-sky-500/50', desc: 'Strong critical move that punishes the opponent or secures a clear advantage.' },
+      best:        { key: 'best',        label: 'Best',              icon: '★',  color: '#10b981', bg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50', desc: 'Top Rookly AI recommendation matching optimal play.' },
+      excellent:   { key: 'excellent',   label: 'Excellent',         icon: '👍', color: '#4ade80', bg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', desc: 'Very accurate move keeping nearly full advantage (within 2% win probability).' },
+      good:        { key: 'good',        label: 'Good',              icon: '✓',  color: '#a3e635', bg: 'bg-lime-500/15 text-lime-300 border-lime-500/30', desc: 'Solid, playable move with minor concessions.' },
+      book:        { key: 'book',        label: 'Book',              icon: '📖', color: '#d6b37c', bg: 'bg-amber-700/20 text-amber-200 border-amber-600/40', desc: 'Established opening theory.' },
+      inaccurate:  { key: 'inaccurate',  label: 'Inaccurate',        icon: '?!', color: '#fbbf24', bg: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40', desc: 'Slightly passive or imprecise; lets the opponent equalize (6–11% win% drop).' },
+      missedwin:   { key: 'missedwin',   label: 'Missed Win',        icon: '⚠️', color: '#fb923c', bg: 'bg-orange-500/20 text-orange-300 border-orange-500/40', desc: 'Overlooked a forcing tactic or checkmate sequence.' },
+      mistake:     { key: 'mistake',     label: 'Mistake',           icon: '?',  color: '#f97316', bg: 'bg-orange-600/20 text-orange-300 border-orange-500/50', desc: 'Significant tactical or positional error (12–21% win% drop).' },
+      blunder:     { key: 'blunder',     label: 'Blunder',           icon: '??', color: '#ef4444', bg: 'bg-red-500/20 text-red-300 border-red-500/50', desc: 'Severe oversight losing material or allowing a decisive attack (22–34% win% drop).' },
+      gamecosting: { key: 'gamecosting', label: 'Game-Costing Move', icon: '💀', color: '#dc2626', bg: 'bg-red-900/40 text-red-200 border-red-500/70', desc: 'Catastrophic collapse flipping a won/drawn game into an immediate loss (35%+ win% drop).' }
+    };
+
+    const AI_BOTS = [
+      { id: 'botty',    name: 'Botty',         elo: 400,  avatar: '🐣', depth: 1, noise: 180, budget: 25,  style: 'Beginner',   bio: 'Friendly rookie who loves pushing pawns and occasionally leaves pieces hanging.' },
+      { id: 'bear',     name: 'BlunderBear',   elo: 850,  avatar: '🐻', depth: 2, noise: 115, budget: 35,  style: 'Aggressive', bio: 'Charges forward with early queen and knight raids.' },
+      { id: 'gina',     name: 'GambitGina',    elo: 1100, avatar: '🔥', depth: 2, noise: 75,  budget: 45,  style: 'Gambiteer',  bio: 'Sacrifices pawns for rapid development and open attacking files.' },
+      { id: 'tina',     name: 'TacticalTina',  elo: 1350, avatar: '⚡', depth: 3, noise: 45,  budget: 60,  style: 'Tactician',  bio: 'Sharp eye for forks, pins, and back-rank weaknesses.' },
+      { id: 'ed',       name: 'EndgameEd',     elo: 1550, avatar: '🏰', depth: 3, noise: 30,  budget: 75,  style: 'Endgame',    bio: 'Patient grinder who trades down into favorable rook and pawn endgames.' },
+      { id: 'greg',     name: 'GambitGreg',    elo: 1750, avatar: '🗡️', depth: 3, noise: 20,  budget: 90,  style: 'Attacking',  bio: 'Launches ferocious kingside storms and Greek Gift sacrifices.' },
+      { id: 'paul',     name: 'PositionalPaul',elo: 1925, avatar: '🧭', depth: 4, noise: 12,  budget: 110, style: 'Positional', bio: 'Squeezes space, controls outposts, and restricts your pieces.' },
+      { id: 'sofia',    name: 'IM Sofia',      elo: 2100, avatar: '👩‍🎓', depth: 4, noise: 6,   budget: 130, style: 'Universal',  bio: 'International Master precision with deep opening preparation.' },
+      { id: 'tal',      name: 'MikhailTal-Bot',elo: 2350, avatar: '🧙‍♂️', depth: 4, noise: 4,   budget: 145, style: 'Wizard',     bio: 'Conjures chaotic complications and dazzling sacrifices.' },
+      { id: 'magnus',   name: 'GM Magnus-Bot', elo: 2550, avatar: '👑', depth: 5, noise: 0,   budget: 165, style: 'World Champ',bio: 'Near-flawless calculation and relentless endgame technique.' },
+      { id: 'stockfish',name: 'Rookly Titan',  elo: 2800, avatar: '🦾', depth: 5, noise: 0,   budget: 185, style: 'Silicon',    bio: 'Maximum PVS + Quiescence search strength.' }
+    ];
+
+    const OPENINGS_DB = [
+      { eco: 'C50', name: 'Italian Game', moves: ['e4','e5','Nf3','Nc6','Bc4'], plan: 'Target the vulnerable f7 square, castle quickly, and prepare c3 + d4 to seize the center.' },
+      { eco: 'C51', name: 'Evans Gambit', moves: ['e4','e5','Nf3','Nc6','Bc4','Bc5','b4'], plan: 'Sacrifice the b4 pawn to gain a massive tempo with c3 and d4 against Black’s center.' },
+      { eco: 'C57', name: 'Italian: Fried Liver Attack', moves: ['e4','e5','Nf3','Nc6','Bc4','Nf6','Ng5'], plan: 'Launch an immediate double attack on f7 with Knight and Bishop!' },
+      { eco: 'C60', name: 'Ruy Lopez (Spanish Game)', moves: ['e4','e5','Nf3','Nc6','Bb5'], plan: 'Pressure Nc6 to undermine Black’s e5 pawn while building a classical c3-d4 center.' },
+      { eco: 'C65', name: 'Ruy Lopez: Berlin Defense', moves: ['e4','e5','Nf3','Nc6','Bb5','Nf6'], plan: 'Solid counterattack against e4 aiming for a rock-solid endgame structure.' },
+      { eco: 'C25', name: 'Vienna Game', moves: ['e4','e5','Nc3'], plan: 'Delay Nf3 to keep the f2-f4 pawn break open for a fierce kingside attack.' },
+      { eco: 'C30', name: "King's Gambit", moves: ['e4','e5','f4'], plan: 'Deflect Black’s e5 pawn to open the f-file for White’s rook and rapid development.' },
+      { eco: 'C00', name: 'French Defense', moves: ['e4','e6'], plan: 'Establish a resilient pawn chain (e6-d5) and counterattack White’s center with ...c5.' },
+      { eco: 'C15', name: 'French: Winawer Variation', moves: ['e4','e6','d4','d5','Nc3','Bb4'], plan: 'Pin the c3 knight to double White’s pawns and target the weakened c4/e4 squares.' },
+      { eco: 'B10', name: 'Caro-Kann Defense', moves: ['e4','c6'], plan: 'Support ...d5 with the c-pawn so the light-squared bishop remains free outside the pawn chain.' },
+      { eco: 'B12', name: 'Caro-Kann: Advance Variation', moves: ['e4','c6','d4','d5','e5'], plan: 'Gain space with e5; Black strikes back with ...Bf5 and ...c5.' },
+      { eco: 'B20', name: 'Sicilian Defense', moves: ['e4','c5'], plan: 'Fight for d4 asymmetrically with the c-pawn, creating sharp imbalance and queenside counterplay.' },
+      { eco: 'B90', name: 'Sicilian: Najdorf Variation', moves: ['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6'], plan: 'Control b5 and prepare ...e5 or ...b5 queenside expansion in the sharpest Sicilian battleground.' },
+      { eco: 'B70', name: 'Sicilian: Dragon Variation', moves: ['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','g6'], plan: 'Fianchetto the dark-squared bishop on g7 to breathe fire down the h8-a1 diagonal.' },
+      { eco: 'B22', name: 'Sicilian: Alapin Variation', moves: ['e4','c5','c3'], plan: 'Prepare d4 with a pawn to establish a dominant two-pawn center without entering Open Sicilian theory.' },
+      { eco: 'B01', name: 'Scandinavian Defense', moves: ['e4','d5'], plan: 'Immediately challenge e4 and develop the light-squared bishop to f5 or g4.' },
+      { eco: 'B07', name: 'Pirc Defense', moves: ['e4','d6','d4','Nf6','Nc3','g6'], plan: 'Allow White a broad pawn center temporarily, then undermine it with ...Bg7, ...c5, or ...e5.' },
+      { eco: 'D00', name: "Queen's Pawn Game", moves: ['d4','d5'], plan: 'Classical central struggle; develop pieces harmoniously and prepare c4 or Bf4.' },
+      { eco: 'D02', name: 'London System', moves: ['d4','d5','Nf3','Nf6','Bf4'], plan: 'Build a rock-solid pyramid (d4-e3-c3) with Bf4 outside the chain and plant a knight on e5.' },
+      { eco: 'D06', name: "Queen's Gambit", moves: ['d4','d5','c4'], plan: 'Offer the c-pawn to lure Black’s d5 pawn away from the center.' },
+      { eco: 'D37', name: "Queen's Gambit Declined", moves: ['d4','d5','c4','e6','Nc3','Nf6'], plan: 'Maintain a classical stronghold on d5 and prepare the freeing ...c5 pawn break.' },
+      { eco: 'D20', name: "Queen's Gambit Accepted", moves: ['d4','d5','c4','dxc4'], plan: 'Surrender the center temporarily in exchange for rapid piece activity and ...c5.' },
+      { eco: 'E00', name: 'Catalan Opening', moves: ['d4','Nf6','c4','e6','g3'], plan: 'Combine Queen’s Gambit pressure with a powerful fianchetto bishop on g2.' },
+      { eco: 'E60', name: "King's Indian Defense", moves: ['d4','Nf6','c4','g6'], plan: 'Let White build a big center, then smash it with ...e5 and launch a kingside pawn storm.' },
+      { eco: 'E20', name: 'Nimzo-Indian Defense', moves: ['d4','Nf6','c4','e6','Nc3','Bb4'], plan: 'Control e4 with pieces rather than pawns and double White’s c-pawns.' },
+      { eco: 'D80', name: 'Grünfeld Defense', moves: ['d4','Nf6','c4','g6','Nc3','d5'], plan: 'Challenge White’s center immediately with ...d5 and pressure d4 with ...Bg7 and ...c5.' },
+      { eco: 'A80', name: 'Dutch Defense', moves: ['d4','f5'], plan: 'Clamp down on e4 from the flank and build a kingside attack.' },
+      { eco: 'A10', name: 'English Opening', moves: ['c4'], plan: 'Control d5 from the flank and transpose into flexible hypermodern setups.' },
+      { eco: 'A04', name: 'Réti Opening', moves: ['Nf3','d5','c4'], plan: 'Hypermodern control of the center using pieces and flank pawn breaks.' },
+      { eco: 'A02', name: "Bird's Opening", moves: ['f4'], plan: 'Seize the e5 square early and aim for a reversed Dutch attack.' },
+      { eco: 'C42', name: "Petrov's Defense", moves: ['e4','e5','Nf3','Nf6'], plan: 'Symmetrical counterattack on e4 leading to active piece play.' },
+      { eco: 'C44', name: 'Scotch Game', moves: ['e4','e5','Nf3','Nc6','d4'], plan: 'Open the center early to give White’s bishops and queen open diagonals.' }
+    ];
+
+    const CHECKMATE_PATTERNS = [
+      { id: 'scholars',  name: "Scholar's / f7 Battery Mate", motif: 'Queen + Bishop aiming at f7/f2', desc: 'A Queen and Bishop team up on the weakest square near the uncastled king (f7 or f2).', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 2 3', solution: ['Qxf7#'] },
+      { id: 'backrank',  name: 'Back-Rank Corridor Mate',    motif: 'Rook/Queen on 8th/1st rank', desc: 'The enemy king is trapped behind its own unmoved pawns while a Rook or Queen delivers mate along the back rank.', fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', solution: ['Rd8#'] },
+      { id: 'smothered', name: 'Smothered Mate',              motif: 'Knight jump + boxed-in King', desc: 'A lone Knight checkmates a king completely surrounded ("smothered") by its own pieces.', fen: '6rk/5Npp/8/8/8/8/6PP/6K1 w - - 0 1', solution: ['Nh6+','Kh8','Qg8+','Rxg8','Nf7#'] },
+      { id: 'arabian',   name: 'Arabian Mate',                motif: 'Rook + Knight corner synergy', desc: 'A Rook and Knight trap the enemy king in the corner: the Knight covers the escape square and protects the Rook.', fen: '7k/8/5N2/8/8/8/8/R5K1 w - - 0 1', solution: ['Ra8#'] },
+      { id: 'anastasia', name: "Anastasia's Mate",            motif: 'Knight on e7 + Rook on h-file', desc: 'A Knight on e7 cuts off the g8/g6 escape squares while a Rook delivers mate down the open h-file.', fen: '5rk1/4Nppp/8/8/8/8/7R/6K1 w - - 0 1', solution: ['Rxh7'] },
+      { id: 'epaulette', name: 'Epaulette Mate',              motif: 'King flanked by two own Rooks', desc: 'Two friendly Rooks stand on either side of the King like shoulder epaulettes, blocking its lateral escape.', fen: '3rkr2/8/8/4Q3/8/8/8/6K1 w - - 0 1', solution: ['Qe6#'] },
+      { id: 'bodens',    name: "Boden's Two-Bishops Mate",    motif: 'Criss-crossing Bishop diagonals', desc: 'Two Bishops slice across intersecting diagonals to checkmate a king hemmed in by friendly pieces.', fen: '2kr4/pp1p4/8/8/5B2/3B4/8/6K1 w - - 0 1', solution: ['Ba6#'] },
+      { id: 'opera',     name: 'Opera Mate',                  motif: 'Rook on d8 protected by Bishop', desc: 'Named after Paul Morphy’s famous Opera House game: a Bishop guards the Rook delivering back-rank mate.', fen: '4k3/4p3/8/6B1/8/8/8/3R2K1 w - - 0 1', solution: ['Rd8#'] },
+      { id: 'greekgift', name: 'Greek Gift h7 Sacrifice',     motif: 'Bxh7+ followed by Ng5+ & Qh5', desc: 'Classic Bishop sacrifice on h7/h2 that rips open the castled king’s shelter.', fen: 'r1bq1rk1/pppn1ppp/4pn2/8/2BP4/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 1', solution: ['Bxh7+'] },
+      { id: 'dovetail',  name: 'Dovetail (Cozio) Mate',       motif: 'Queen contact mate with 2 blocked escapes', desc: 'The Queen delivers a point-blank kiss of death diagonally while two friendly pieces block the king’s tail squares.', fen: '8/8/8/8/4pk2/5p2/4Q3/6K1 w - - 0 1', solution: ['Qe3#'] },
+      { id: 'ladder',    name: 'Rolling Ladder Mate',         motif: 'Dual Rooks/Queens file-by-file', desc: 'Two heavy pieces alternate checks rank-by-rank, herding the lone king to the edge of the board.', fen: '4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1', solution: ['Ra8+','Kd7','Rb7+'] },
+      { id: 'qn_kiss',   name: 'Queen + Knight Contact Mate', motif: 'Queen on g7/h7 guarded by Knight', desc: 'A Knight outpost on f5/g5 supports the Queen landing directly adjacent to the enemy king.', fen: '6k1/5p1p/6p1/5N2/8/8/6Q1/6K1 w - - 0 1', solution: ['Qg7#'] }
+    ];
+
+    const ELO_LADDER = [
+      { range: '0 – 599',    title: 'Novice Explorer',    color: 'text-gray-300',   desc: 'Learning piece movement, basic captures, and avoiding one-move blunders.' },
+      { range: '600 – 899',  title: 'Club Contender',     color: 'text-emerald-300',desc: 'Developing pieces toward the center, castling early, and spotting basic forks.' },
+      { range: '900 – 1199', title: 'Tactical Apprentice',color: 'text-sky-300',    desc: 'Recognizing pins, skewers, back-rank threats, and simple opening principles.' },
+      { range: '1200 – 1499',title: 'Tournament Player',  color: 'text-cyan-300',   desc: 'Consistent calculation 2–3 plies deep, solid opening repertoires, and endgame conversion.' },
+      { range: '1500 – 1799',title: 'Club Strategist',    color: 'text-amber-300',  desc: 'Understanding pawn structures, weak squares, bishop pairs, and multi-move combinations.' },
+      { range: '1800 – 2099',title: 'Candidate Master',   color: 'text-orange-300', desc: 'Deep positional prophylaxis, sacrifice evaluation, and accurate rook endgames.' },
+      { range: '2100 – 2399',title: 'National / IM Tier', color: 'text-fuchsia-300',desc: 'Near-zero tactical oversight, encyclopedic theory, and surgical endgame technique.' },
+      { range: '2400+',      title: 'Grandmaster Titan',  color: 'text-rose-400',   desc: 'Elite mastery capable of trading blows with Grandmaster and Rookly Titan engines.' }
+    ];
+
+    const TACTICAL_PUZZLES = [
+      { title: 'Back-Rank Knock-Out', fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', solution: ['Rd8#'], hint: 'Black’s king has no luft (breathing room) on the back rank!' },
+      { title: 'Royal Fork!', fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1', solution: ['Nc7+'], hint: 'Look for a Knight jump that checks the King and attacks the a8 Rook simultaneously.' },
+      { title: 'Arabian Corner Trap', fen: '7k/8/5N2/8/8/8/8/R5K1 w - - 0 1', solution: ['Ra8#'], hint: 'Your Knight on f6 already covers g8 and protects a8!' },
+      { title: 'Smothered Magic', fen: '6rk/5Npp/8/8/8/8/6PP/6K1 w - - 0 1', solution: ['Nh6+','Kh8','Qg8+','Rxg8','Nf7#'], hint: 'Deliver a discovered double check with Nh6+ first!' },
+      { title: 'Epaulette Checkmate', fen: '3rkr2/8/8/4Q3/8/8/8/6K1 w - - 0 1', solution: ['Qe6#'], hint: 'Black’s own Rooks on d8 and f8 block the King’s escape squares!' }
+    ];
+
+    const ENDGAME_DRILLS = [
+      { title: 'Lucena / Rook & Pawn Promotion', fen: '8/4P1k1/8/8/8/8/4R3/4K3 w - - 0 1', hint: 'Escort your e7 pawn to promotion with your Rook and King!' },
+      { title: 'Two-Rook Ladder Mate', fen: '4k3/8/8/8/8/8/R7/1R4K1 w - - 0 1', hint: 'Push the Black King step-by-step to the 8th rank using alternating Rook checks.' },
+      { title: 'Queen & King Box Mate', fen: '4k3/8/8/8/8/8/4Q3/4K3 w - - 0 1', hint: 'Shrink the box around the enemy King with your Queen, then bring your King up to deliver mate (avoid stalemate!).' }
+    ];
+
+    const SHOP_BOARDS = [
+      { id: 'theme-green',    name: 'Rookly Emerald',   cost: 0,   swatches: ['#e9edcc','#6f9654'] },
+      { id: 'theme-walnut',   name: 'Classic Walnut',   cost: 0,   swatches: ['#f0d9b5','#b58863'] },
+      { id: 'theme-ocean',    name: 'Arctic Ocean',     cost: 100, swatches: ['#dee3e6','#4b7399'] },
+      { id: 'theme-royal',    name: 'Royal Amethyst',   cost: 150, swatches: ['#e8e0f5','#7c5295'] },
+      { id: 'theme-obsidian', name: 'Obsidian Slate',   cost: 200, swatches: ['#9ca3af','#374151'] },
+      { id: 'theme-emerald',  name: 'Jade Tournament',  cost: 250, swatches: ['#d1fae5','#059669'] },
+      { id: 'theme-cyber',    name: 'Cyber Neon',       cost: 350, swatches: ['#1e293b','#0f172a'] },
+      { id: 'theme-sakura',   name: 'Sakura Blossom',   cost: 400, swatches: ['#fce7f3','#db2777'] }
+    ];
+
+    const SHOP_PIECES = [
+      { id: 'pieces-neo',   name: 'Neo Staunton',  cost: 0,   icon: '♜' },
+      { id: 'pieces-glass', name: 'Frost Glass',   cost: 150, icon: '💎' },
+      { id: 'pieces-retro', name: 'Arcade Retro',  cost: 220, icon: '👾' },
+      { id: 'pieces-royal', name: 'Golden Crown',  cost: 350, icon: '👑' }
+    ];
+
+    const ACHIEVEMENTS_LIST = [
+      { id: 'first_win',   icon: '🏆', title: 'First Victory',     desc: 'Win your first match in Rookly.' },
+      { id: 'brilliant_1', icon: '!!', title: 'Spark of Genius',   desc: 'Play a Brilliant, Legendary, or Mythic move.' },
+      { id: 'legendary_1', icon: '⚡', title: 'Legendary Tactician',desc: 'Land a Legendary or Mythic move!' },
+      { id: 'bullet_win',  icon: '🚀', title: 'Speed Demon',       desc: 'Win a Bullet or Ultrabullet game.' },
+      { id: 'practice_1',  icon: '🎓', title: 'Dedicated Student', desc: 'Complete an Opening or Checkmate drill.' },
+      { id: 'elo_1000',    icon: '📈', title: '1000 Elo Club',     desc: 'Reach 1000 Elo rating.' }
+    ];
+
+    // =========================================================================
+    // 3. CUSTOM SVG CHESS PIECES
+    // =========================================================================
+    const PIECE_SVGS = {
+      wP: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      wR: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="#fff" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></svg>`,
+      wN: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#fff"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#fff"/><circle cx="14.5" cy="15.5" r="1.2" fill="#1a1816"/></g></svg>`,
+      wB: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></svg>`,
+      wQ: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="#fff" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>`,
+      wK: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#1a1816" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`,
+      bP: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#23262d" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      bR: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="#23262d" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z"/><path d="M14 29.5v-13h17v13H14z"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#e5e7eb" stroke-width="1.2"/></g></svg>`,
+      bN: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#23262d"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#23262d"/><circle cx="14.5" cy="15.5" r="1.2" fill="#e5e7eb" stroke="none"/><path d="M24.5 10.5l-.5 1.5s6 1.5 9 13.5 1.5 13 1.5 13" stroke="#e5e7eb" stroke-width="1.2"/></g></svg>`,
+      bB: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g fill="#23262d"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#e5e7eb" stroke-width="1.4"/></g></svg>`,
+      bQ: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="#23262d" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none" stroke="#e5e7eb" stroke-width="1.2"/></g></svg>`,
+      bK: `<svg viewBox="0 0 45 45" class="piece-svg w-[82%] h-[82%]"><g fill="none" stroke="#0b0d10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#23262d"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#23262d"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#e5e7eb" stroke-width="1.2"/></g></svg>`
+    };
+
+    // =========================================================================
+    // 4. HIGH-SPEED CHESS ENGINE (PVS + Quiescence + Piece-Square Tables)
+    // =========================================================================
+    const PIECE_VALUES = { P: 100, N: 320, B: 335, R: 500, Q: 920, K: 20000 };
+
+    const PST = {
+      P: [
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [55, 55, 55, 55, 55, 55, 55, 55],
+        [14, 14, 24, 34, 34, 24, 14, 14],
+        [ 6,  6, 12, 28, 28, 12,  6,  6],
+        [ 0,  0,  4, 24, 24,  4,  0,  0],
+        [ 5, -4,-10,  0,  0,-10, -4,  5],
+        [ 5, 10, 10,-22,-22, 10, 10,  5],
+        [ 0,  0,  0,  0,  0,  0,  0,  0]
+      ],
+      N: [
+        [-50,-40,-30,-30,-30,-30,-40,-50],
+        [-40,-20,  0,  2,  2,  0,-20,-40],
+        [-30,  2, 14, 18, 18, 14,  2,-30],
+        [-30,  5, 18, 24, 24, 18,  5,-30],
+        [-30,  2, 16, 22, 22, 16,  2,-30],
+        [-30,  5, 12, 16, 16, 12,  5,-30],
+        [-40,-20,  0,  5,  5,  0,-20,-40],
+        [-50,-40,-30,-30,-30,-30,-40,-50]
+      ],
+      B: [
+        [-20,-10,-10,-10,-10,-10,-10,-20],
+        [-10,  2,  0,  0,  0,  0,  2,-10],
+        [-10,  4,  8, 12, 12,  8,  4,-10],
+        [-10,  6,  6, 12, 12,  6,  6,-10],
+        [-10,  2, 12, 12, 12, 12,  2,-10],
+        [-10, 10, 10, 10, 10, 10, 10,-10],
+        [-10,  6,  0,  0,  0,  0,  6,-10],
+        [-20,-10,-10,-10,-10,-10,-10,-20]
+      ],
+      R: [
+        [  0,  0,  0,  2,  2,  0,  0,  0],
+        [  8, 14, 14, 14, 14, 14, 14,  8],
+        [ -5,  0,  0,  0,  0,  0,  0, -5],
+        [ -5,  0,  0,  0,  0,  0,  0, -5],
+        [ -5,  0,  0,  0,  0,  0,  0, -5],
+        [ -5,  0,  0,  0,  0,  0,  0, -5],
+        [ -5,  0,  0,  0,  0,  0,  0, -5],
+        [  0,  0,  2,  8,  8,  2,  0,  0]
+      ],
+      Q: [
+        [-20,-10,-10, -5, -5,-10,-10,-20],
+        [-10,  0,  0,  0,  0,  0,  0,-10],
+        [-10,  0,  6,  6,  6,  6,  0,-10],
+        [ -5,  0,  6,  8,  8,  6,  0, -5],
+        [  0,  0,  6,  8,  8,  6,  0, -5],
+        [-10,  6,  6,  6,  6,  6,  0,-10],
+        [-10,  0,  6,  0,  0,  0,  0,-10],
+        [-20,-10,-10, -5, -5,-10,-10,-20]
+      ],
+      K: [
+        [-30,-40,-40,-50,-50,-40,-40,-30],
+        [-30,-40,-40,-50,-50,-40,-40,-30],
+        [-30,-40,-40,-50,-50,-40,-40,-30],
+        [-30,-40,-40,-50,-50,-40,-40,-30],
+        [-20,-30,-30,-40,-40,-30,-30,-20],
+        [-10,-20,-20,-20,-20,-20,-20,-10],
+        [ 20, 20, -5, -5, -5, -5, 20, 20],
+        [ 20, 32, 12, -5,  0, -5, 32, 20]
+      ]
+    };
+
+    class ChessEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.board = [
+          ['bR','bN','bB','bQ','bK','bB','bN','bR'],
+          ['bP','bP','bP','bP','bP','bP','bP','bP'],
+          [null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null],
+          ['wP','wP','wP','wP','wP','wP','wP','wP'],
+          ['wR','wN','wB','wQ','wK','wB','wN','wR']
+        ];
+        this.turn = 'w';
+        this.castling = { wK: true, wQ: true, bK: true, bQ: true };
+        this.ep = null;
+        this.halfMoves = 0;
+        this.fullMoves = 1;
+        this.checksGiven = { w: 0, b: 0 };
+        this.nodes = 0;
+        this.deadline = 0;
+        this.aborted = false;
+      }
+
+      loadFen(fen) {
+        try {
+          const parts = fen.trim().split(/\s+/);
+          const rows = parts[0].split('/');
+          if (rows.length !== 8) return false;
+          const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+          for (let r = 0; r < 8; r++) {
+            let c = 0;
+            for (const ch of rows[r]) {
+              if (/\d/.test(ch)) c += parseInt(ch, 10);
+              else {
+                const color = ch === ch.toUpperCase() ? 'w' : 'b';
+                const type = ch.toUpperCase();
+                if (!'PNBRQK'.includes(type) || c > 7) return false;
+                b[r][c++] = color + type;
+              }
+            }
+            if (c !== 8) return false;
+          }
+          this.board = b;
+          this.turn = parts[1] === 'b' ? 'b' : 'w';
+          const cStr = parts[2] || '-';
+          this.castling = {
+            wK: cStr.includes('K'),
+            wQ: cStr.includes('Q'),
+            bK: cStr.includes('k'),
+            bQ: cStr.includes('q')
+          };
+          if (parts[3] && parts[3] !== '-') {
+            this.ep = algebraicToCoord(parts[3]);
+          } else {
+            this.ep = null;
+          }
+          this.halfMoves = parseInt(parts[4] || '0', 10) || 0;
+          this.fullMoves = parseInt(parts[5] || '1', 10) || 1;
+          this.checksGiven = { w: 0, b: 0 };
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      getFen() {
+        let rows = [];
+        for (let r = 0; r < 8; r++) {
+          let empty = 0, rowStr = '';
+          for (let c = 0; c < 8; c++) {
+            const p = this.board[r][c];
+            if (!p) empty++;
+            else {
+              if (empty > 0) { rowStr += empty; empty = 0; }
+              rowStr += p[0] === 'w' ? p[1] : p[1].toLowerCase();
+            }
+          }
+          if (empty > 0) rowStr += empty;
+          rows.push(rowStr);
+        }
+        let cStr = '';
+        if (this.castling.wK) cStr += 'K';
+        if (this.castling.wQ) cStr += 'Q';
+        if (this.castling.bK) cStr += 'k';
+        if (this.castling.bQ) cStr += 'q';
+        if (!cStr) cStr = '-';
+        const epStr = this.ep ? coordToAlgebraic(this.ep.r, this.ep.c) : '-';
+        return `${rows.join('/')} ${this.turn} ${cStr} ${epStr} ${this.halfMoves} ${this.fullMoves}`;
+      }
+
+      setupChess960() {
+        this.reset();
+        const back = Array(8).fill(null);
+        const darkSq = [1, 3, 5, 7];
+        const lightSq = [0, 2, 4, 6];
+        back[darkSq[Math.floor(Math.random() * 4)]] = 'B';
+        back[lightSq[Math.floor(Math.random() * 4)]] = 'B';
+        const empty1 = back.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+        back[empty1[Math.floor(Math.random() * empty1.length)]] = 'Q';
+        const empty2 = back.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+        const n1 = empty2.splice(Math.floor(Math.random() * empty2.length), 1)[0];
+        const n2 = empty2.splice(Math.floor(Math.random() * empty2.length), 1)[0];
+        back[n1] = 'N'; back[n2] = 'N';
+        const rem = back.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+        back[rem[0]] = 'R'; back[rem[1]] = 'K'; back[rem[2]] = 'R';
+        for (let c = 0; c < 8; c++) {
+          this.board[0][c] = 'b' + back[c];
+          this.board[7][c] = 'w' + back[c];
+        }
+        this.castling = { wK: false, wQ: false, bK: false, bQ: false };
+      }
+
+      inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+      findKing(color) {
+        const target = color + 'K';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (this.board[r][c] === target) return { r, c };
+          }
+        }
+        return null;
+      }
+
+      isSquareAttacked(r, c, byColor) {
+        const b = this.board;
+        const pDir = byColor === 'w' ? 1 : -1;
+        for (const dc of [-1, 1]) {
+          const pr = r + pDir, pc = c + dc;
+          if (this.inBounds(pr, pc) && b[pr][pc] === byColor + 'P') return true;
+        }
+        const kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of kn) {
+          const nr = r + dr, nc = c + dc;
+          if (this.inBounds(nr, nc) && b[nr][nc] === byColor + 'N') return true;
+        }
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const kr = r + dr, kc = c + dc;
+            if (this.inBounds(kr, kc) && b[kr][kc] === byColor + 'K') return true;
+          }
+        }
+        const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of ortho) {
+          let nr = r + dr, nc = c + dc;
+          while (this.inBounds(nr, nc)) {
+            const p = b[nr][nc];
+            if (p) {
+              if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true;
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+        const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        for (const [dr, dc] of diag) {
+          let nr = r + dr, nc = c + dc;
+          while (this.inBounds(nr, nc)) {
+            const p = b[nr][nc];
+            if (p) {
+              if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true;
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+        return false;
+      }
+
+      isInCheck(color) {
+        const k = this.findKing(color);
+        if (!k) return false;
+        return this.isSquareAttacked(k.r, k.c, color === 'w' ? 'b' : 'w');
+      }
+
+      generatePseudoMoves(color) {
+        const moves = [];
+        const b = this.board;
+        const enemy = color === 'w' ? 'b' : 'w';
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = b[r][c];
+            if (!p || p[0] !== color) continue;
+            const type = p[1];
+
+            if (type === 'P') {
+              const dir = color === 'w' ? -1 : 1;
+              const startRow = color === 'w' ? 6 : 1;
+              const promRow = color === 'w' ? 0 : 7;
+              const r1 = r + dir;
+              if (this.inBounds(r1, c) && !b[r1][c]) {
+                if (r1 === promRow) {
+                  for (const pr of ['Q','R','B','N']) moves.push({ from:{r,c}, to:{r:r1,c}, piece:p, promo:pr });
+                } else {
+                  moves.push({ from:{r,c}, to:{r:r1,c}, piece:p });
+                  const r2 = r + 2 * dir;
+                  if (r === startRow && !b[r2][c]) {
+                    moves.push({ from:{r,c}, to:{r:r2,c}, piece:p, doublePawn:true });
+                  }
+                }
+              }
+              for (const dc of [-1, 1]) {
+                const tc = c + dc;
+                if (!this.inBounds(r1, tc)) continue;
+                const target = b[r1][tc];
+                if (target && target[0] === enemy) {
+                  if (r1 === promRow) {
+                    for (const pr of ['Q','R','B','N']) moves.push({ from:{r,c}, to:{r:r1,c:tc}, piece:p, captured:target, promo:pr });
+                  } else {
+                    moves.push({ from:{r,c}, to:{r:r1,c:tc}, piece:p, captured:target });
+                  }
+                } else if (this.ep && this.ep.r === r1 && this.ep.c === tc) {
+                  moves.push({ from:{r,c}, to:{r:r1,c:tc}, piece:p, captured: enemy + 'P', isEp:true });
+                }
+              }
+            } else if (type === 'N') {
+              for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+                const nr = r + dr, nc = c + dc;
+                if (!this.inBounds(nr, nc)) continue;
+                const t = b[nr][nc];
+                if (!t || t[0] === enemy) moves.push({ from:{r,c}, to:{r:nr,c:nc}, piece:p, captured:t || null });
+              }
+            } else if (type === 'K') {
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (!dr && !dc) continue;
+                  const nr = r + dr, nc = c + dc;
+                  if (!this.inBounds(nr, nc)) continue;
+                  const t = b[nr][nc];
+                  if (!t || t[0] === enemy) moves.push({ from:{r,c}, to:{r:nr,c:nc}, piece:p, captured:t || null });
+                }
+              }
+              const homeRow = color === 'w' ? 7 : 0;
+              if (r === homeRow && c === 4 && !this.isSquareAttacked(homeRow, 4, enemy)) {
+                if ((color === 'w' ? this.castling.wK : this.castling.bK) &&
+                    !b[homeRow][5] && !b[homeRow][6] && b[homeRow][7] === color + 'R' &&
+                    !this.isSquareAttacked(homeRow, 5, enemy) && !this.isSquareAttacked(homeRow, 6, enemy)) {
+                  moves.push({ from:{r,c}, to:{r:homeRow,c:6}, piece:p, castle:'K' });
+                }
+                if ((color === 'w' ? this.castling.wQ : this.castling.bQ) &&
+                    !b[homeRow][3] && !b[homeRow][2] && !b[homeRow][1] && b[homeRow][0] === color + 'R' &&
+                    !this.isSquareAttacked(homeRow, 3, enemy) && !this.isSquareAttacked(homeRow, 2, enemy)) {
+                  moves.push({ from:{r,c}, to:{r:homeRow,c:2}, piece:p, castle:'Q' });
+                }
+              }
+            } else {
+              const dirs = type === 'R' ? [[-1,0],[1,0],[0,-1],[0,1]]
+                         : type === 'B' ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+                         : [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+              for (const [dr, dc] of dirs) {
+                let nr = r + dr, nc = c + dc;
+                while (this.inBounds(nr, nc)) {
+                  const t = b[nr][nc];
+                  if (!t) {
+                    moves.push({ from:{r,c}, to:{r:nr,c:nc}, piece:p });
+                  } else {
+                    if (t[0] === enemy) moves.push({ from:{r,c}, to:{r:nr,c:nc}, piece:p, captured:t });
+                    break;
+                  }
+                  nr += dr; nc += dc;
+                }
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      makeMove(m) {
+        const undo = {
+          from: { ...m.from },
+          to: { ...m.to },
+          piece: this.board[m.from.r][m.from.c],
+          captured: this.board[m.to.r][m.to.c],
+          castling: { ...this.castling },
+          ep: this.ep ? { ...this.ep } : null,
+          halfMoves: this.halfMoves,
+          fullMoves: this.fullMoves,
+          isEp: m.isEp || false,
+          castle: m.castle || null,
+          promo: m.promo || null
+        };
+
+        const p = undo.piece;
+        const color = p[0];
+        this.board[m.from.r][m.from.c] = null;
+
+        if (m.isEp) {
+          const capRow = color === 'w' ? m.to.r + 1 : m.to.r - 1;
+          undo.epCaptured = this.board[capRow][m.to.c];
+          this.board[capRow][m.to.c] = null;
+        }
+
+        if (m.castle) {
+          const row = m.from.r;
+          if (m.castle === 'K') {
+            this.board[row][5] = this.board[row][7];
+            this.board[row][7] = null;
+          } else {
+            this.board[row][3] = this.board[row][0];
+            this.board[row][0] = null;
+          }
+        }
+
+        this.board[m.to.r][m.to.c] = m.promo ? (color + m.promo) : p;
+
+        if (p === 'wK') { this.castling.wK = false; this.castling.wQ = false; }
+        if (p === 'bK') { this.castling.bK = false; this.castling.bQ = false; }
+        if ((m.from.r === 7 && m.from.c === 0) || (m.to.r === 7 && m.to.c === 0)) this.castling.wQ = false;
+        if ((m.from.r === 7 && m.from.c === 7) || (m.to.r === 7 && m.to.c === 7)) this.castling.wK = false;
+        if ((m.from.r === 0 && m.from.c === 0) || (m.to.r === 0 && m.to.c === 0)) this.castling.bQ = false;
+        if ((m.from.r === 0 && m.from.c === 7) || (m.to.r === 0 && m.to.c === 7)) this.castling.bK = false;
+
+        this.ep = m.doublePawn ? { r: (m.from.r + m.to.r) / 2, c: m.from.c } : null;
+        this.halfMoves = (p[1] === 'P' || undo.captured) ? 0 : this.halfMoves + 1;
+        if (color === 'b') this.fullMoves++;
+        this.turn = color === 'w' ? 'b' : 'w';
+        return undo;
+      }
+
+      unmakeMove(u) {
+        const color = u.piece[0];
+        this.turn = color;
+        this.castling = u.castling;
+        this.ep = u.ep;
+        this.halfMoves = u.halfMoves;
+        this.fullMoves = u.fullMoves;
+        this.board[u.from.r][u.from.c] = u.piece;
+        this.board[u.to.r][u.to.c] = u.captured;
+
+        if (u.isEp) {
+          this.board[u.to.r][u.to.c] = null;
+          const capRow = color === 'w' ? u.to.r + 1 : u.to.r - 1;
+          this.board[capRow][u.to.c] = u.epCaptured;
+        }
+        if (u.castle) {
+          const row = u.from.r;
+          if (u.castle === 'K') {
+            this.board[row][7] = this.board[row][5];
+            this.board[row][5] = null;
+          } else {
+            this.board[row][0] = this.board[row][3];
+            this.board[row][3] = null;
+          }
+        }
+      }
+
+      generateLegalMoves(color = this.turn) {
+        const pseudo = this.generatePseudoMoves(color);
+        const legal = [];
+        for (const m of pseudo) {
+          const u = this.makeMove(m);
+          if (!this.isInCheck(color)) legal.push(m);
+          this.unmakeMove(u);
+        }
+        return legal;
+      }
+
+      evaluate() {
+        let score = 0;
+        let wBishops = 0, bBishops = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = this.board[r][c];
+            if (!p) continue;
+            const isW = p[0] === 'w';
+            const type = p[1];
+            const val = PIECE_VALUES[type];
+            const pstRow = isW ? r : 7 - r;
+            const pos = PST[type][pstRow][c];
+            if (isW) {
+              score += val + pos;
+              if (type === 'B') wBishops++;
+            } else {
+              score -= val + pos;
+              if (type === 'B') bBishops++;
+            }
+          }
+        }
+        if (wBishops >= 2) score += 35;
+        if (bBishops >= 2) score -= 35;
+        return score;
+      }
+
+      orderMoves(moves) {
+        return moves.sort((a, b) => {
+          const sa = (a.captured ? 10 * PIECE_VALUES[a.captured[1]] - PIECE_VALUES[a.piece[1]] : 0) + (a.promo ? 800 : 0);
+          const sb = (b.captured ? 10 * PIECE_VALUES[b.captured[1]] - PIECE_VALUES[b.piece[1]] : 0) + (b.promo ? 800 : 0);
+          return sb - sa;
+        });
+      }
+
+      quiescence(alpha, beta, colorSign, qDepth = 0) {
+        this.nodes++;
+        if ((this.nodes & 63) === 0 && performance.now() > this.deadline) {
+          this.aborted = true;
+          return colorSign * this.evaluate();
+        }
+        const standPat = colorSign * this.evaluate();
+        if (standPat >= beta || qDepth >= 2) return standPat;
+        if (standPat > alpha) alpha = standPat;
+
+        const captures = this.orderMoves(this.generateLegalMoves(this.turn).filter(m => m.captured || m.promo));
+        for (const m of captures) {
+          const u = this.makeMove(m);
+          const score = -this.quiescence(-beta, -alpha, -colorSign, qDepth + 1);
+          this.unmakeMove(u);
+          if (this.aborted) return alpha;
+          if (score >= beta) return beta;
+          if (score > alpha) alpha = score;
+        }
+        return alpha;
+      }
+
+      alphaBeta(depth, alpha, beta, colorSign) {
+        this.nodes++;
+        if ((this.nodes & 63) === 0 && performance.now() > this.deadline) {
+          this.aborted = true;
+          return colorSign * this.evaluate();
+        }
+        const legal = this.generateLegalMoves(this.turn);
+        if (legal.length === 0) {
+          if (this.isInCheck(this.turn)) return -29000 - depth * 10;
+          return 0;
+        }
+        if (depth <= 0) return this.quiescence(alpha, beta, colorSign, 0);
+
+        this.orderMoves(legal);
+        let best = -Infinity;
+        for (let i = 0; i < legal.length; i++) {
+          const u = this.makeMove(legal[i]);
+          let score;
+          if (i === 0) {
+            score = -this.alphaBeta(depth - 1, -beta, -alpha, -colorSign);
+          } else {
+            score = -this.alphaBeta(depth - 1, -alpha - 1, -alpha, -colorSign);
+            if (score > alpha && score < beta && !this.aborted) {
+              score = -this.alphaBeta(depth - 1, -beta, -alpha, -colorSign);
+            }
+          }
+          this.unmakeMove(u);
+          if (this.aborted) return best === -Infinity ? alpha : best;
+          if (score > best) best = score;
+          if (score > alpha) alpha = score;
+          if (alpha >= beta) break;
+        }
+        return best;
+      }
+
+      findBestMove(maxDepth = 3, budgetMs = 90, noise = 0) {
+        const legal = this.generateLegalMoves(this.turn);
+        if (legal.length === 0) return { move: null, evalCp: 0, secondEvalCp: 0 };
+        if (legal.length === 1) return { move: legal[0], evalCp: this.evaluate(), secondEvalCp: this.evaluate() };
+
+        this.nodes = 0;
+        this.aborted = false;
+        this.deadline = performance.now() + budgetMs;
+        const colorSign = this.turn === 'w' ? 1 : -1;
+
+        let scoredMoves = legal.map(m => ({ move: m, score: 0 }));
+        this.orderMoves(legal);
+
+        for (let d = 1; d <= maxDepth; d++) {
+          const currentRound = [];
+          for (const m of legal) {
+            const u = this.makeMove(m);
+            const sc = -this.alphaBeta(d - 1, -30000, 30000, -colorSign);
+            this.unmakeMove(u);
+            if (this.aborted) break;
+            currentRound.push({ move: m, score: sc });
+          }
+          if (!this.aborted && currentRound.length === legal.length) {
+            currentRound.sort((a, b) => b.score - a.score);
+            scoredMoves = currentRound;
+          } else {
+            break;
+          }
+        }
+
+        let chosen = scoredMoves[0];
+        if (noise > 0 && scoredMoves.length > 1) {
+          const noisy = scoredMoves.map(item => ({
+            move: item.move,
+            score: item.score,
+            noisyScore: item.score + (Math.random() - 0.5) * noise * 2
+          }));
+          noisy.sort((a, b) => b.noisyScore - a.noisyScore);
+          chosen = noisy[0];
+        }
+
+        const whiteCp = chosen.score * colorSign;
+        const secondCp = (scoredMoves[1] ? scoredMoves[1].score : chosen.score) * colorSign;
+        return { move: chosen.move, evalCp: whiteCp, secondEvalCp: secondCp, bestMove: scoredMoves[0].move };
+      }
+
+      moveToSan(m, legalBefore = null) {
+        if (m.castle === 'K') return 'O-O';
+        if (m.castle === 'Q') return 'O-O-O';
+        const type = m.piece[1];
+        const dest = coordToAlgebraic(m.to.r, m.to.c);
+        let san = '';
+        if (type === 'P') {
+          if (m.captured || m.isEp) san += 'abcdefgh'[m.from.c] + 'x';
+          san += dest;
+          if (m.promo) san += '=' + m.promo;
+        } else {
+          san += type;
+          const peers = (legalBefore || this.generateLegalMoves(m.piece[0])).filter(o =>
+            o.piece === m.piece && o.to.r === m.to.r && o.to.c === m.to.c && (o.from.r !== m.from.r || o.from.c !== m.from.c)
+          );
+          if (peers.length > 0) {
+            if (!peers.some(o => o.from.c === m.from.c)) san += 'abcdefgh'[m.from.c];
+            else if (!peers.some(o => o.from.r === m.from.r)) san += (8 - m.from.r);
+            else san += coordToAlgebraic(m.from.r, m.from.c);
+          }
+          if (m.captured) san += 'x';
+          san += dest;
+        }
+        const u = this.makeMove(m);
+        const opp = m.piece[0] === 'w' ? 'b' : 'w';
+        if (this.isInCheck(opp)) {
+          const oppMoves = this.generateLegalMoves(opp);
+          san += oppMoves.length === 0 ? '#' : '+';
+        }
+        this.unmakeMove(u);
+        return san;
+      }
+    }
+
+    function coordToAlgebraic(r, c) { return 'abcdefgh'[c] + (8 - r); }
+    function algebraicToCoord(sq) { return { r: 8 - parseInt(sq[1], 10), c: 'abcdefgh'.indexOf(sq[0]) }; }
+
+    // =========================================================================
+    // 5. WIN-PROBABILITY 14-TIER CLASSIFIER & STRATEGIC RADAR
+    // =========================================================================
+    function cpToWinPct(cp, side) {
+      const signed = side === 'w' ? cp : -cp;
+      const clamped = Math.max(-1500, Math.min(1500, signed));
+      return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamped)) - 1);
+    }
+
+    function classifyMoveStrict({ isBook, side, beforeCp, afterCp, bestCp, move, wasSacrifice }) {
+      if (isBook) return MOVE_TIERS.book;
+
+      const winBefore = cpToWinPct(beforeCp, side);
+      const winAfter  = cpToWinPct(afterCp, side);
+      const winBest   = cpToWinPct(bestCp, side);
+      const winLoss   = Math.max(0, winBest - winAfter);
+      const winGain   = winAfter - winBefore;
+
+      if (winLoss >= 35) return MOVE_TIERS.gamecosting;
+      if (winLoss >= 22) return MOVE_TIERS.blunder;
+      if (winLoss >= 12) return MOVE_TIERS.mistake;
+      if (winLoss >= 6) {
+        if (winBest >= 78 && winAfter < 62) return MOVE_TIERS.missedwin;
+        return MOVE_TIERS.inaccurate;
+      }
+
+      const gapOverSecond = Math.abs(bestCp - beforeCp);
+      if (winLoss <= 0.6 && wasSacrifice && winAfter >= 65 && winBefore <= 68) {
+        return MOVE_TIERS.mythic;
+      }
+      if (winLoss <= 0.8 && (wasSacrifice || (winGain >= 14 && winAfter >= 62))) {
+        return MOVE_TIERS.legendary;
+      }
+      if (winLoss <= 1.0 && gapOverSecond >= 160 && winAfter >= 60) {
+        return MOVE_TIERS.grandmaster;
+      }
+      if (winLoss <= 1.2 && (wasSacrifice || winGain >= 10)) {
+        return MOVE_TIERS.brilliant;
+      }
+      if (winLoss <= 1.5 && (winGain >= 5 || gapOverSecond >= 90)) {
+        return MOVE_TIERS.great;
+      }
+      if (winLoss <= 1.8) return MOVE_TIERS.best;
+      if (winLoss <= 3.5) return MOVE_TIERS.excellent;
+      return MOVE_TIERS.good;
+    }
+
+    function analyzeStrategicState(eng, sanHistory, playerSide) {
+      let matchedOpening = { eco: 'A00', name: 'Unorthodox / Custom Position', plan: 'Develop minor pieces harmoniously, control central squares, and safeguard your King.' };
+      if (sanHistory.length === 0) {
+        matchedOpening = { eco: 'A00', name: 'Starting Position', plan: 'Control the center (e4/d4), develop knights before bishops, and castle early.' };
+      } else {
+        let bestLen = -1;
+        for (const op of OPENINGS_DB) {
+          if (op.moves.length <= sanHistory.length && op.moves.length > bestLen) {
+            let ok = true;
+            for (let i = 0; i < op.moves.length; i++) {
+              if (sanHistory[i] !== op.moves[i]) { ok = false; break; }
+            }
+            if (ok) { bestLen = op.moves.length; matchedOpening = op; }
+          }
+        }
+      }
+
+      const motifs = [];
+      let topMate = { name: 'Development & Central Control', desc: 'Build piece coordination toward the enemy king.', conf: 'Low' };
+
+      const enemySide = playerSide === 'w' ? 'b' : 'w';
+      const eKing = eng.findKing(enemySide);
+      let wB = 0, bB = 0, rooksOn7th = 0;
+      let queenPos = null, knightNearKing = false, bishopCount = 0;
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = eng.board[r][c];
+          if (!p) continue;
+          if (p === 'wB') wB++;
+          if (p === 'bB') bB++;
+          if (p === playerSide + 'Q') queenPos = { r, c };
+          if (p === playerSide + 'B') bishopCount++;
+          if (p === playerSide + 'R' && ((playerSide === 'w' && r === 1) || (playerSide === 'b' && r === 6))) rooksOn7th++;
+          if (p === playerSide + 'N' && eKing && Math.abs(r - eKing.r) <= 3 && Math.abs(c - eKing.c) <= 3) knightNearKing = true;
+        }
+      }
+
+      if ((playerSide === 'w' && wB >= 2) || (playerSide === 'b' && bB >= 2)) motifs.push('⛪ Bishop Pair');
+      if (rooksOn7th > 0) motifs.push('🐗 Rook on 7th Rank');
+      if (eng.isInCheck(enemySide)) motifs.push('💥 Enemy King in Check!');
+
+      if (eKing) {
+        const backRow = enemySide === 'b' ? 0 : 7;
+        const shieldRow = enemySide === 'b' ? 1 : 6;
+        let shieldPawns = 0;
+        for (let dc = -1; dc <= 1; dc++) {
+          const sc = eKing.c + dc;
+          if (sc >= 0 && sc < 8 && eng.board[shieldRow][sc] === enemySide + 'P') shieldPawns++;
+        }
+
+        if (eKing.r === backRow && shieldPawns >= 2) {
+          topMate = { name: 'Back-Rank Corridor Net', desc: 'Enemy king is hemmed in by its own pawns—clear the back rank for a Rook/Queen mate!', conf: 'High' };
+        } else if (queenPos && knightNearKing) {
+          topMate = { name: 'Queen + Knight Contact / Smothered Net', desc: 'Your Queen and Knight are converging near the enemy King—watch for contact or smothered mates!', conf: 'High' };
+        } else if (bishopCount >= 2) {
+          topMate = { name: "Boden's Two-Bishops Crossfire", desc: 'Your two bishops can slice across adjacent diagonals to trap the enemy King.', conf: 'Medium' };
+        } else if (queenPos && (eKing.c === 0 || eKing.c === 7 || eKing.r === 0 || eKing.r === 7)) {
+          topMate = { name: 'Edge Box / Ladder Mate Net', desc: 'Enemy King is near the edge—cut off escape files with your heavy pieces.', conf: 'Medium' };
+        } else if (sanHistory.length <= 10 && eng.board[shieldRow][5] === enemySide + 'P') {
+          topMate = { name: "Scholar's / f7-f2 Diagonal Pressure", desc: 'Aim Queen + Bishop at the vulnerable f7/f2 pawn.', conf: 'Medium' };
+        }
+      }
+
+      if (motifs.length === 0) motifs.push('⚖️ Positional Maneuvering');
+      return { opening: matchedOpening, topMate, motifs };
+    }
+
+    // =========================================================================
+    // 6. ACCOUNTS, STREAK, SHOP & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'rookly_accounts_v1';
+    let accountsStore = { activeId: 'guest', users: {} };
+
+    function defaultUserObj(id, name, avatar) {
+      return {
+        id, name, avatar,
+        elo: 800,
+        coins: 150,
+        xp: 0,
+        wins: 0, losses: 0, draws: 0,
+        streak: 1,
+        lastChestDate: '',
+        theme: 'theme-green',
+        pieceStyle: 'pieces-neo',
+        unlockedThemes: ['theme-green', 'theme-walnut'],
+        unlockedPieces: ['pieces-neo'],
+        achievements: [],
+        matchLog: []
+      };
+    }
+
+    function normalizeUserSchema(id, rawUser) {
+      const base = defaultUserObj(id, rawUser?.name || 'Player', rawUser?.avatar || '♜');
+      return {
+        ...base,
+        ...rawUser,
+        id,
+        unlockedThemes: Array.isArray(rawUser?.unlockedThemes) ? rawUser.unlockedThemes : base.unlockedThemes,
+        unlockedPieces: Array.isArray(rawUser?.unlockedPieces) ? rawUser.unlockedPieces : base.unlockedPieces,
+        achievements: Array.isArray(rawUser?.achievements) ? rawUser.achievements : [],
+        matchLog: Array.isArray(rawUser?.matchLog) ? rawUser.matchLog : []
+      };
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chessy_pro_accounts_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.users && typeof parsed.users === 'object' && Object.keys(parsed.users).length > 0) {
+            const normalizedUsers = {};
+            for (const [uid, uObj] of Object.entries(parsed.users)) {
+              normalizedUsers[uid] = normalizeUserSchema(uid, uObj);
+            }
+            const activeId = normalizedUsers[parsed.activeId] ? parsed.activeId : Object.keys(normalizedUsers)[0];
+            accountsStore = { activeId, users: normalizedUsers };
+            saveAccounts();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage accounts:', e);
+      }
+      accountsStore = {
+        activeId: 'guest',
+        users: { guest: defaultUserObj('guest', 'Guest', '♜') }
+      };
+      saveAccounts();
+    }
+
+    function saveAccounts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(accountsStore));
+      } catch (e) {
+        showToast('⚠️ Browser storage is full or blocked; progress kept in session.');
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        loadAccounts();
+        syncAccountUI();
+      }
+    });
+
+    function getActiveUser() {
+      if (!accountsStore.users[accountsStore.activeId]) {
+        const firstKey = Object.keys(accountsStore.users)[0];
+        if (firstKey) accountsStore.activeId = firstKey;
+      }
+      return accountsStore.users[accountsStore.activeId];
+    }
+
+    function syncAccountUI() {
+      const u = getActiveUser();
+      document.getElementById('navAvatar').textContent = u.avatar;
+      document.getElementById('navUsername').textContent = u.name;
+      document.getElementById('navElo').textContent = u.elo;
+      document.getElementById('navCoins').textContent = u.coins;
+      document.getElementById('streakLabel').textContent = (u.streak || 1) + 'd';
+
+      document.getElementById('bottomAvatar').textContent = u.avatar;
+      document.getElementById('bottomName').textContent = u.name;
+      document.getElementById('bottomRating').textContent = u.elo;
+
+      const badge = document.getElementById('coachLevelBadge');
+      if (u.elo < 950) badge.textContent = '🌱 Rookly AI • Clear Fundamentals';
+      else if (u.elo < 1650) badge.textContent = '⚔️ Rookly AI • Combinations & Plans';
+      else badge.textContent = '👑 Rookly AI • GM Calculation & Prophylaxis';
+
+      const wrap = document.getElementById('boardWrapper');
+      if (wrap) {
+        wrap.className = `relative flex-1 aspect-square rounded-xl overflow-hidden shadow-2xl ${u.theme || 'theme-green'} ${u.pieceStyle || 'pieces-neo'}`;
+      }
+    }
+
+    function unlockAchievement(id) {
+      const u = getActiveUser();
+      if (!u.achievements) u.achievements = [];
+      if (u.achievements.includes(id)) return;
+      u.achievements.push(id);
+      u.coins += 40;
+      u.xp += 50;
+      saveAccounts();
+      syncAccountUI();
+      const ach = ACHIEVEMENTS_LIST.find(a => a.id === id);
+      if (ach) showToast(`🏆 Trophy Unlocked: ${ach.title} (+40 🪙)!`);
+    }
+
+    function claimDailyChest() {
+      const u = getActiveUser();
+      const today = new Date().toISOString().slice(0, 10);
+      if (u.lastChestDate === today) {
+        showToast(`🎁 Daily Rookly Chest already claimed today! Streak: ${u.streak || 1} days.`);
+        return;
+      }
+      u.streak = (u.streak || 0) + 1;
+      u.lastChestDate = today;
+      const bonus = 50 + Math.min(100, u.streak * 10);
+      u.coins += bonus;
+      u.xp += 30;
+      saveAccounts();
+      syncAccountUI();
+      playSound('legendary');
+      showToast(`🎁 Daily Rookly Chest Opened! +${bonus} 🪙 (${u.streak}-day streak)`);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast-anim bg-[#181c22] border border-emerald-500/60 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center gap-2';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    // =========================================================================
+    // 7. GAME STATE, DRAG & DROP, PREMOVE SCHEDULER & CLOCKS
+    // =========================================================================
+    const engine = new ChessEngine();
+    let gameState = {
+      active: true,
+      mode: 'standard',
+      playerSide: 'w',
+      bot: AI_BOTS[3],
+      flipped: false,
+      selectedSq: null,
+      legalFromSelected: [],
+      lastMove: null,
+      moveHistory: [],
+      viewIndex: -1,
+      premoveQueue: [],
+      arrows: [],
+      highlights: {},
+      showThreats: false,
+      fogEnabled: false,
+      aiThinking: false,
+      baseSeconds: 600,
+      incSeconds: 0,
+      clocks: { w: 600, b: 600 },
+      clockTimer: null,
+      practiceData: null,
+      pendingPromoMove: null
+    };
+
+    let dragState = { active: false, from: null, over: null };
+    let rightDragStart = null;
+    let selectedSideModal = 'w';
+
+    function initGame() {
+      loadAccounts();
+      syncAccountUI();
+      populateBotGrid();
+      startNewMatch({
+        bot: AI_BOTS[3],
+        mode: 'standard',
+        side: 'w',
+        baseSeconds: 600,
+        incSeconds: 0
+      });
+    }
+
+    function startNewMatch({ bot, mode, side, baseSeconds, incSeconds, customFen = null }) {
+      clearInterval(gameState.clockTimer);
+      engine.reset();
+      if (mode === 'chess960') engine.setupChess960();
+      if (customFen) engine.loadFen(customFen);
+
+      const chosenSide = side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
+      if (mode === 'queenodds') {
+        if (chosenSide === 'w') engine.board[7][3] = null;
+        else engine.board[0][3] = null;
+      }
+
+      gameState = {
+        ...gameState,
+        active: true,
+        mode,
+        playerSide: chosenSide,
+        bot,
+        flipped: chosenSide === 'b',
+        selectedSq: null,
+        legalFromSelected: [],
+        lastMove: null,
+        moveHistory: [],
+        viewIndex: -1,
+        premoveQueue: [],
+        arrows: [],
+        highlights: {},
+        fogEnabled: mode === 'fog',
+        aiThinking: false,
+        baseSeconds,
+        incSeconds,
+        clocks: { w: baseSeconds, b: baseSeconds },
+        practiceData: mode === 'practice' || mode === 'puzzle' ? gameState.practiceData : null,
+        pendingPromoMove: null
+      };
+
+      document.getElementById('practiceBanner').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('fogBtn').classList.toggle('ring-2', gameState.fogEnabled);
+      updateTopBotUI();
+      syncAccountUI();
+      updateClocksUI();
+      updateMoveHistoryUI();
+      updatePremoveUI();
+      updateRadarUI();
+      renderBoard();
+
+      const chatBox = document.getElementById('chatMessages');
+      chatBox.innerHTML = '';
+      appendChatMessage(bot.avatar, bot.name, `Welcome to Rookly! Ready for a ${mode.toUpperCase()} match. ${bot.bio}`, 'bot');
+
+      if (baseSeconds > 0 && mode !== 'practice' && mode !== 'puzzle') {
+        gameState.clockTimer = setInterval(tickClock, 100);
+      }
+
+      if (gameState.active && engine.turn !== gameState.playerSide && mode !== 'practice') {
+        triggerAiTurn();
+      }
+    }
+
+    function updateTopBotUI() {
+      const b = gameState.bot;
+      document.getElementById('topAvatar').textContent = b.avatar;
+      document.getElementById('topName').textContent = b.name;
+      document.getElementById('topRating').textContent = b.elo;
+      document.getElementById('chatBotAvatar').textContent = b.avatar;
+
+      const vBadge = document.getElementById('variantBadge');
+      if (gameState.mode !== 'standard') {
+        vBadge.textContent = gameState.mode.toUpperCase();
+        vBadge.classList.remove('hidden');
+      } else {
+        vBadge.classList.add('hidden');
+      }
+
+      const tcBadge = document.getElementById('threeCheckBadge');
+      if (gameState.mode === 'threecheck') {
+        tcBadge.textContent = `Checks: W ${engine.checksGiven.w}/3 • B ${engine.checksGiven.b}/3`;
+        tcBadge.classList.remove('hidden');
+      } else {
+        tcBadge.classList.add('hidden');
+      }
+    }
+
+    function tickClock() {
+      if (!gameState.active || gameState.baseSeconds <= 0) return;
+      const side = engine.turn;
+      gameState.clocks[side] = Math.max(0, gameState.clocks[side] - 0.1);
+      updateClocksUI();
+      if (gameState.clocks[side] <= 0) {
+        const winner = side === 'w' ? 'b' : 'w';
+        endGame(winner, 'Time Out!');
+      }
+    }
+
+    function formatClock(sec) {
+      if (gameState.baseSeconds <= 0) return '∞';
+      if (sec < 15) return `0:${sec.toFixed(1).padStart(4, '0')}`;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateClocksUI() {
+      const topSide = gameState.flipped ? 'w' : 'b';
+      const botSide = gameState.flipped ? 'b' : 'w';
+      const topEl = document.getElementById('topClock');
+      const botEl = document.getElementById('bottomClock');
+      topEl.textContent = formatClock(gameState.clocks[topSide]);
+      botEl.textContent = formatClock(gameState.clocks[botSide]);
+
+      topEl.className = `mono text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl border ${engine.turn === topSide ? 'bg-black/60 border-emerald-400 text-white' : 'bg-black/40 border-white/10 text-slate-400'}`;
+      botEl.className = `mono text-base sm:text-lg font-extrabold px-3 py-1 rounded-xl border ${engine.turn === botSide ? 'bg-black/60 border-emerald-400 text-white' : 'bg-black/40 border-white/10 text-slate-400'}`;
+    }
+
+    // =========================================================================
+    // 8. BOARD RENDERING, FOG OF WAR & POINTER DRAG-AND-DROP
+    // =========================================================================
+    function getVisibleSquares() {
+      if (!gameState.fogEnabled) return null;
+      const vis = new Set();
+      const side = gameState.playerSide;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = engine.board[r][c];
+          if (p && p[0] === side) {
+            vis.add(`${r},${c}`);
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (engine.inBounds(r + dr, c + dc)) vis.add(`${r + dr},${c + dc}`);
+              }
+            }
+          }
+        }
+      }
+      for (const m of engine.generateLegalMoves(side)) {
+        vis.add(`${m.to.r},${m.to.c}`);
+      }
+      return vis;
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('chessBoard');
+      if (!boardEl) return;
+      boardEl.innerHTML = '';
+
+      let displayBoard = engine.board;
+      let displayLastMove = gameState.lastMove;
+      let displayBadgeMove = gameState.moveHistory[gameState.moveHistory.length - 1] || null;
+
+      if (gameState.viewIndex >= 0 && gameState.viewIndex < gameState.moveHistory.length) {
+        const snap = gameState.moveHistory[gameState.viewIndex];
+        const tempEng = new ChessEngine();
+        tempEng.loadFen(snap.fenAfter);
+        displayBoard = tempEng.board;
+        displayLastMove = { from: snap.from, to: snap.to };
+        displayBadgeMove = snap;
+      }
+
+      const visSet = getVisibleSquares();
+      const inCheckSide = engine.isInCheck(engine.turn) ? engine.turn : null;
+      const kingSq = inCheckSide ? engine.findKing(inCheckSide) : null;
+      const enemySide = gameState.playerSide === 'w' ? 'b' : 'w';
+
+      for (let idx = 0; idx < 64; idx++) {
+        const dispR = Math.floor(idx / 8);
+        const dispC = idx % 8;
+        const r = gameState.flipped ? 7 - dispR : dispR;
+        const c = gameState.flipped ? 7 - dispC : dispC;
+
+        const sqDiv = document.createElement('div');
+        const isLight = (r + c) % 2 === 0;
+        sqDiv.className = `chess-sq relative flex items-center justify-center cursor-pointer ${isLight ? 'sq-light' : 'sq-dark'}`;
+        sqDiv.dataset.r = r;
+        sqDiv.dataset.c = c;
+
+        if (dispC === 0) {
+          const rankLbl = document.createElement('span');
+          rankLbl.className = `mono text-[10px] font-extrabold absolute top-0.5 left-1 pointer-events-none ${isLight ? 'text-[#5b7d43]' : 'text-[#e9edcc]'}`;
+          rankLbl.textContent = 8 - r;
+          sqDiv.appendChild(rankLbl);
+        }
+        if (dispR === 7) {
+          const fileLbl = document.createElement('span');
+          fileLbl.className = `mono text-[10px] font-extrabold absolute bottom-0.5 right-1 pointer-events-none ${isLight ? 'text-[#5b7d43]' : 'text-[#e9edcc]'}`;
+          fileLbl.textContent = 'abcdefgh'[c];
+          sqDiv.appendChild(fileLbl);
+        }
+
+        if (visSet && !visSet.has(`${r},${c}`)) {
+          sqDiv.style.backgroundColor = '#111418';
+          sqDiv.innerHTML += `<span class="text-white/10 text-xs">🌫️</span>`;
+          boardEl.appendChild(sqDiv);
+          continue;
+        }
+
+        if (displayLastMove && ((displayLastMove.from.r === r && displayLastMove.from.c === c) || (displayLastMove.to.r === r && displayLastMove.to.c === c))) {
+          sqDiv.classList.add('sq-last-move');
+        }
+        if (gameState.selectedSq && gameState.selectedSq.r === r && gameState.selectedSq.c === c) {
+          sqDiv.classList.add('sq-selected');
+        }
+        if (kingSq && kingSq.r === r && kingSq.c === c && gameState.viewIndex === -1) {
+          sqDiv.classList.add('sq-check');
+        }
+        if (gameState.premoveQueue.some(pm => (pm.from.r === r && pm.from.c === c) || (pm.to.r === r && pm.to.c === c))) {
+          sqDiv.classList.add('sq-premove');
+        }
+
+        const customHighlight = gameState.highlights[`${r},${c}`];
+        if (customHighlight) {
+          sqDiv.style.boxShadow = `inset 0 0 0 999px ${customHighlight}`;
+        }
+
+        const piece = displayBoard[r][c];
+        if (piece) {
+          if (gameState.showThreats && piece[0] === gameState.playerSide && engine.isSquareAttacked(r, c, enemySide)) {
+            sqDiv.classList.add('sq-threat');
+          }
+          const pWrap = document.createElement('div');
+          pWrap.className = 'w-full h-full flex items-center justify-center pointer-events-none';
+          pWrap.innerHTML = PIECE_SVGS[piece] || '';
+          sqDiv.appendChild(pWrap);
+        }
+
+        const isLegalTarget = gameState.legalFromSelected.some(m => m.to.r === r && m.to.c === c);
+        if (isLegalTarget) {
+          const dot = document.createElement('div');
+          if (piece) {
+            dot.className = 'absolute inset-1 rounded-full border-4 border-black/25 pointer-events-none';
+          } else {
+            dot.className = 'w-3.5 h-3.5 rounded-full bg-black/25 pointer-events-none';
+          }
+          sqDiv.appendChild(dot);
+        }
+
+        if (displayBadgeMove && displayBadgeMove.to.r === r && displayBadgeMove.to.c === c && displayBadgeMove.tier) {
+          const t = displayBadgeMove.tier;
+          const badge = document.createElement('div');
+          const extraAnim = t.key === 'mythic' ? 'badge-mythic' : (t.key === 'legendary' ? 'badge-legendary' : '');
+          badge.className = `absolute -top-1 -right-1 z-20 px-1.5 py-0.5 rounded-full text-[10px] font-black text-white shadow-md pointer-events-none ${extraAnim}`;
+          badge.style.backgroundColor = t.color;
+          badge.textContent = t.icon;
+          sqDiv.appendChild(badge);
+        }
+
+        sqDiv.addEventListener('pointerdown', (e) => handleSquarePointerDown(e, r, c));
+        sqDiv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        boardEl.appendChild(sqDiv);
+      }
+
+      renderBoardArrows();
+      updateCapturedUI();
+    }
+
+    function handleSquarePointerDown(e, r, c) {
+      getAudioCtx();
+      if (e.button === 2) {
+        rightDragStart = { r, c, shift: e.shiftKey, alt: e.altKey };
+        return;
+      }
+      if (e.button !== 0) return;
+
+      if (gameState.viewIndex !== -1) {
+        gameState.viewIndex = -1;
+        renderBoard();
+      }
+      if (!gameState.active) return;
+
+      if (gameState.arrows.length > 0 || Object.keys(gameState.highlights).length > 0) {
+        gameState.arrows = [];
+        gameState.highlights = {};
+      }
+
+      const piece = engine.board[r][c];
+      const isMyTurn = engine.turn === gameState.playerSide;
+
+      if (gameState.selectedSq) {
+        if (isMyTurn) {
+          const matchedMove = gameState.legalFromSelected.find(m => m.to.r === r && m.to.c === c);
+          if (matchedMove) {
+            gameState.selectedSq = null;
+            gameState.legalFromSelected = [];
+            tryExecutePlayerMove(matchedMove);
+            return;
+          }
+        } else if (gameState.selectedSq.r !== r || gameState.selectedSq.c !== c) {
+          queuePremove(gameState.selectedSq, { r, c });
+          gameState.selectedSq = null;
+          gameState.legalFromSelected = [];
+          renderBoard();
+          return;
+        }
+      }
+
+      if (piece && piece[0] === gameState.playerSide) {
+        gameState.selectedSq = { r, c };
+        gameState.legalFromSelected = isMyTurn
+          ? engine.generateLegalMoves(gameState.playerSide).filter(m => m.from.r === r && m.from.c === c)
+          : [];
+
+        dragState = { active: true, from: { r, c }, over: { r, c } };
+        const ghost = document.getElementById('dragGhost');
+        ghost.innerHTML = PIECE_SVGS[piece] || '';
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        ghost.classList.remove('hidden');
+        renderBoard();
+      } else {
+        gameState.selectedSq = null;
+        gameState.legalFromSelected = [];
+        renderBoard();
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState.active) return;
+      const ghost = document.getElementById('dragGhost');
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (e.button === 2 && rightDragStart) {
+        const targetSq = getSquareFromPoint(e.clientX, e.clientY);
+        if (targetSq) {
+          const color = rightDragStart.shift ? 'rgba(16, 185, 129, 0.8)'
+                      : rightDragStart.alt   ? 'rgba(250, 204, 21, 0.8)'
+                      : 'rgba(239, 68, 68, 0.8)';
+          if (targetSq.r === rightDragStart.r && targetSq.c === rightDragStart.c) {
+            const key = `${targetSq.r},${targetSq.c}`;
+            if (gameState.highlights[key]) delete gameState.highlights[key];
+            else gameState.highlights[key] = color.replace('0.8', '0.45');
+          } else {
+            gameState.arrows.push({ from: { r: rightDragStart.r, c: rightDragStart.c }, to: targetSq, color });
+          }
+          renderBoard();
+        }
+        rightDragStart = null;
+        return;
+      }
+
+      if (!dragState.active) return;
+      const ghost = document.getElementById('dragGhost');
+      ghost.classList.add('hidden');
+      const dropSq = getSquareFromPoint(e.clientX, e.clientY);
+      const from = dragState.from;
+      dragState = { active: false, from: null, over: null };
+
+      if (!dropSq || (dropSq.r === from.r && dropSq.c === from.c)) return;
+
+      if (engine.turn === gameState.playerSide) {
+        const matchedMove = engine.generateLegalMoves(gameState.playerSide).find(m =>
+          m.from.r === from.r && m.from.c === from.c && m.to.r === dropSq.r && m.to.c === dropSq.c
+        );
+        if (matchedMove) {
+          gameState.selectedSq = null;
+          gameState.legalFromSelected = [];
+          tryExecutePlayerMove(matchedMove);
+        }
+      } else {
+        queuePremove(from, dropSq);
+        gameState.selectedSq = null;
+        gameState.legalFromSelected = [];
+        renderBoard();
+      }
+    });
+
+    function getSquareFromPoint(x, y) {
+      const boardEl = document.getElementById('chessBoard');
+      if (!boardEl) return null;
+      const rect = boardEl.getBoundingClientRect();
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+      const dispC = Math.floor(((x - rect.left) / rect.width) * 8);
+      const dispR = Math.floor(((y - rect.top) / rect.height) * 8);
+      const r = gameState.flipped ? 7 - dispR : dispR;
+      const c = gameState.flipped ? 7 - dispC : dispC;
+      return { r, c };
+    }
+
+    function renderBoardArrows() {
+      const svg = document.getElementById('boardArrowsSvg');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const allArrows = [
+        ...gameState.arrows,
+        ...gameState.premoveQueue.map(pm => ({ from: pm.from, to: pm.to, color: 'rgba(192, 132, 252, 0.85)', dashed: true }))
+      ];
+
+      allArrows.forEach((arr) => {
+        const fDispR = gameState.flipped ? 7 - arr.from.r : arr.from.r;
+        const fDispC = gameState.flipped ? 7 - arr.from.c : arr.from.c;
+        const tDispR = gameState.flipped ? 7 - arr.to.r : arr.to.r;
+        const tDispC = gameState.flipped ? 7 - arr.to.c : arr.to.c;
+
+        const x1 = fDispC * 100 + 50, y1 = fDispR * 100 + 50;
+        const x2 = tDispC * 100 + 50, y2 = tDispR * 100 + 50;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLen = 28;
+        const ex = x2 - Math.cos(angle) * 16;
+        const ey = y2 - Math.sin(angle) * 16;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+        line.setAttribute('x2', ex); line.setAttribute('y2', ey);
+        line.setAttribute('stroke', arr.color);
+        line.setAttribute('stroke-width', '14');
+        line.setAttribute('stroke-linecap', 'round');
+        if (arr.dashed) line.setAttribute('stroke-dasharray', '18 14');
+        svg.appendChild(line);
+
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        const p1x = x2, p1y = y2;
+        const p2x = x2 - headLen * Math.cos(angle - Math.PI / 6);
+        const p2y = y2 - headLen * Math.sin(angle - Math.PI / 6);
+        const p3x = x2 - headLen * Math.cos(angle + Math.PI / 6);
+        const p3y = y2 - headLen * Math.sin(angle + Math.PI / 6);
+        poly.setAttribute('points', `${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}`);
+        poly.setAttribute('fill', arr.color);
+        svg.appendChild(poly);
+      });
+    }
+
+    // =========================================================================
+    // 9. PREMOVE SCHEDULER QUEUE
+    // =========================================================================
+    function queuePremove(from, to) {
+      if (gameState.premoveQueue.length >= 3) gameState.premoveQueue.shift();
+      gameState.premoveQueue.push({ from, to, promo: 'Q' });
+      updatePremoveUI();
+      showToast(`⚡ Premove queued: ${coordToAlgebraic(from.r, from.c)} → ${coordToAlgebraic(to.r, to.c)}`);
+    }
+
+    function clearPremoveQueue() {
+      gameState.premoveQueue = [];
+      updatePremoveUI();
+      renderBoard();
+    }
+
+    function updatePremoveUI() {
+      const list = document.getElementById('premoveQueueList');
+      const clearBtn = document.getElementById('clearPremoveBtn');
+      if (!list) return;
+      if (gameState.premoveQueue.length === 0) {
+        list.innerHTML = `<span class="text-[11px] text-slate-500 italic">No premoves queued</span>`;
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      list.innerHTML = gameState.premoveQueue.map((pm, idx) =>
+        `<span class="mono text-[11px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-500/40 font-bold">#${idx + 1} ${coordToAlgebraic(pm.from.r, pm.from.c)}→${coordToAlgebraic(pm.to.r, pm.to.c)}</span>`
+      ).join('');
+    }
+
+    // =========================================================================
+    // 10. MOVE EXECUTION, PROMOTION DIALOG, PRACTICE & FAST AI RESPONSE
+    // =========================================================================
+    function tryExecutePlayerMove(move) {
+      if (move.promo && !document.getElementById('autoQueenCheck')?.checked) {
+        gameState.pendingPromoMove = move;
+        document.getElementById('promoModal').classList.remove('hidden');
+        return;
+      }
+      if (move.promo) move.promo = 'Q';
+      executePlayerMove(move);
+    }
+
+    function resolvePromotionChoice(pieceType) {
+      document.getElementById('promoModal').classList.add('hidden');
+      if (!gameState.pendingPromoMove) return;
+      const m = { ...gameState.pendingPromoMove, promo: pieceType };
+      gameState.pendingPromoMove = null;
+      executePlayerMove(m);
+    }
+
+    function executePlayerMove(move) {
+      if (!gameState.active || engine.turn !== gameState.playerSide) return;
+
+      if (gameState.mode === 'practice' && gameState.practiceData) {
+        const expectedSan = gameState.practiceData.line[gameState.practiceData.step];
+        const playedSan = engine.moveToSan(move);
+        if (playedSan !== expectedSan) {
+          playSound('check');
+          showToast(`🎓 Rookly AI: Try ${expectedSan} instead of ${playedSan}!`);
+          appendChatMessage('🎓', 'Rookly AI', `Not quite! In this drill, play **${expectedSan}** to keep the theme intact. Need a hint? Click "Show Move 💡".`, 'coach');
+          return;
+        }
+      }
+
+      commitMoveAndEvaluate(move, true);
+      if (!gameState.active) return;
+
+      if (gameState.mode === 'practice' && gameState.practiceData) {
+        gameState.practiceData.step++;
+        if (gameState.practiceData.step >= gameState.practiceData.line.length) {
+          completePracticeDrill();
+          return;
+        }
+        const replySan = gameState.practiceData.line[gameState.practiceData.step];
+        const replyMove = findMoveBySan(replySan);
+        if (replyMove) {
+          setTimeout(() => {
+            commitMoveAndEvaluate(replyMove, false);
+            gameState.practiceData.step++;
+            updatePracticeBannerUI();
+            if (gameState.practiceData.step >= gameState.practiceData.line.length) {
+              completePracticeDrill();
+            }
+          }, 220);
+        }
+        return;
+      }
+
+      if (gameState.mode === 'puzzle' && gameState.practiceData) {
+        gameState.practiceData.step++;
+        if (gameState.practiceData.step >= gameState.practiceData.line.length) {
+          const u = getActiveUser();
+          u.coins += 30;
+          u.xp += 35;
+          saveAccounts();
+          syncAccountUI();
+          playSound('legendary');
+          showToast('🧩 Puzzle Solved! +30 🪙');
+          gameState.active = false;
+          return;
+        } else {
+          const replyMove = findMoveBySan(gameState.practiceData.line[gameState.practiceData.step]);
+          if (replyMove) {
+            setTimeout(() => {
+              commitMoveAndEvaluate(replyMove, false);
+              gameState.practiceData.step++;
+            }, 220);
+          }
+          return;
+        }
+      }
+
+      triggerAiTurn();
+    }
+
+    function commitMoveAndEvaluate(move, isPlayer) {
+      const side = engine.turn;
+      const legalBefore = engine.generateLegalMoves(side);
+      const san = engine.moveToSan(move, legalBefore);
+
+      const beforeSearch = engine.findBestMove(2, 28, 0);
+      const beforeCp = beforeSearch.evalCp;
+      const bestCp = beforeSearch.evalCp;
+
+      const movedVal = PIECE_VALUES[move.piece[1]] || 0;
+      const capVal = move.captured ? (PIECE_VALUES[move.captured[1]] || 0) : 0;
+
+      engine.makeMove(move);
+
+      if (gameState.baseSeconds > 0 && gameState.incSeconds > 0) {
+        gameState.clocks[side] += gameState.incSeconds;
+      }
+
+      const opp = side === 'w' ? 'b' : 'w';
+      const gaveCheck = engine.isInCheck(opp);
+      if (gaveCheck) engine.checksGiven[side]++;
+
+      const wasSacrifice = movedVal >= 300 && movedVal > capVal + 150 && engine.isSquareAttacked(move.to.r, move.to.c, opp);
+
+      const afterSearch = engine.findBestMove(2, 28, 0);
+      const afterCp = afterSearch.evalCp;
+
+      const isBook = gameState.moveHistory.length < 10 && OPENINGS_DB.some(op => {
+        const seq = [...gameState.moveHistory.map(h => h.san), san];
+        return seq.length <= op.moves.length && seq.every((s, i) => s === op.moves[i]);
+      });
+
+      const tier = classifyMoveStrict({
+        isBook, side, beforeCp, afterCp, bestCp, move, wasSacrifice
+      });
+
+      if (tier.key === 'mythic' || tier.key === 'legendary' || tier.key === 'brilliant') {
+        playSound('legendary');
+        if (isPlayer) {
+          unlockAchievement('brilliant_1');
+          if (tier.key === 'legendary' || tier.key === 'mythic') unlockAchievement('legendary_1');
+        }
+      } else if (gaveCheck) {
+        playSound('check');
+        document.getElementById('boardWrapper')?.classList.add('shake-anim');
+        setTimeout(() => document.getElementById('boardWrapper')?.classList.remove('shake-anim'), 320);
+      } else if (move.castle) {
+        playSound('castle');
+      } else if (move.captured || move.isEp) {
+        playSound('capture');
+      } else {
+        playSound('move');
+      }
+
+      gameState.lastMove = { from: move.from, to: move.to };
+      gameState.moveHistory.push({
+        san,
+        from: move.from,
+        to: move.to,
+        piece: move.piece,
+        captured: move.captured || null,
+        tier,
+        evalCp: afterCp,
+        fenAfter: engine.getFen(),
+        side
+      });
+
+      updateEvalBar(afterCp);
+      updateMoveHistoryUI();
+      updateRadarUI();
+      updateTopBotUI();
+      renderBoard();
+
+      checkGameTermination(opp);
+    }
+
+    function triggerAiTurn() {
+      if (!gameState.active || gameState.aiThinking) return;
+      gameState.aiThinking = true;
+
+      const isBullet = gameState.baseSeconds > 0 && gameState.clocks[engine.turn] < 15;
+      const delayMs = isBullet ? 25 : 55;
+
+      setTimeout(() => {
+        try {
+          if (!gameState.active || engine.turn === gameState.playerSide) return;
+          const bot = gameState.bot;
+          const depth = isBullet ? Math.min(2, bot.depth) : bot.depth;
+          const budget = isBullet ? 30 : bot.budget;
+          const res = engine.findBestMove(depth, budget, bot.noise);
+          if (res && res.move) {
+            commitMoveAndEvaluate(res.move, false);
+          }
+        } finally {
+          gameState.aiThinking = false;
+          if (gameState.active && engine.turn === gameState.playerSide && gameState.premoveQueue.length > 0) {
+            const pm = gameState.premoveQueue.shift();
+            updatePremoveUI();
+            const legal = engine.generateLegalMoves(gameState.playerSide);
+            const matched = legal.find(m =>
+              m.from.r === pm.from.r && m.from.c === pm.from.c && m.to.r === pm.to.r && m.to.c === pm.to.c
+            );
+            if (matched) {
+              setTimeout(() => executePlayerMove(matched), 15);
+            } else {
+              gameState.premoveQueue = [];
+              updatePremoveUI();
+              renderBoard();
+            }
+          }
+        }
+      }, delayMs);
+    }
+
+    function checkGameTermination(sideToMove) {
+      const legal = engine.generateLegalMoves(sideToMove);
+      if (legal.length === 0) {
+        if (engine.isInCheck(sideToMove)) {
+          const winner = sideToMove === 'w' ? 'b' : 'w';
+          endGame(winner, 'Checkmate!');
+        } else {
+          endGame('draw', 'Stalemate!');
+        }
+        return true;
+      }
+
+      if (gameState.mode === 'threecheck') {
+        if (engine.checksGiven.w >= 3) { endGame('w', 'Three-Check Victory!'); return true; }
+        if (engine.checksGiven.b >= 3) { endGame('b', 'Three-Check Victory!'); return true; }
+      }
+      if (gameState.mode === 'koth') {
+        const wK = engine.findKing('w');
+        const bK = engine.findKing('b');
+        if (wK && (wK.r === 3 || wK.r === 4) && (wK.c === 3 || wK.c === 4)) { endGame('w', 'King of the Hill!'); return true; }
+        if (bK && (bK.r === 3 || bK.r === 4) && (bK.c === 3 || bK.c === 4)) { endGame('b', 'King of the Hill!'); return true; }
+      }
+      if (engine.halfMoves >= 100) {
+        endGame('draw', '50-Move Rule Draw');
+        return true;
+      }
+      return false;
+    }
+
+    function endGame(winner, reason) {
+      if (!gameState.active) return;
+      gameState.active = false;
+      clearInterval(gameState.clockTimer);
+      playSound('gameover');
+
+      const u = getActiveUser();
+      const isWin = winner === gameState.playerSide;
+      const isDraw = winner === 'draw';
+
+      const K = u.elo < 1200 ? 32 : (u.elo < 2000 ? 24 : 16);
+      const expected = 1 / (1 + Math.pow(10, (gameState.bot.elo - u.elo) / 400));
+      const actual = isWin ? 1 : (isDraw ? 0.5 : 0);
+      const delta = gameState.mode === 'practice' || gameState.mode === 'puzzle' ? 0 : Math.round(K * (actual - expected));
+
+      u.elo = Math.max(100, u.elo + delta);
+      if (isWin) {
+        u.wins++;
+        unlockAchievement('first_win');
+        if (gameState.baseSeconds > 0 && gameState.baseSeconds <= 60) unlockAchievement('bullet_win');
+        if (u.elo >= 1000) unlockAchievement('elo_1000');
+      } else if (isDraw) {
+        u.draws++;
+      } else {
+        u.losses++;
+      }
+
+      const coinsEarned = isWin ? 40 : (isDraw ? 15 : 8);
+      u.coins += coinsEarned;
+      u.xp += isWin ? 45 : 15;
+
+      if (!Array.isArray(u.matchLog)) u.matchLog = [];
+      u.matchLog.unshift({
+        date: new Date().toLocaleDateString(),
+        opponent: gameState.bot.name,
+        opponentElo: gameState.bot.elo,
+        mode: gameState.mode,
+        result: isWin ? 'Win' : (isDraw ? 'Draw' : 'Loss'),
+        reason,
+        eloDelta: delta,
+        newElo: u.elo
+      });
+      if (u.matchLog.length > 25) u.matchLog.length = 25;
+
+      saveAccounts();
+      syncAccountUI();
+
+      const headline = isWin ? `🏆 Victory — ${reason}` : (isDraw ? `🤝 Draw — ${reason}` : `💀 Defeat — ${reason}`);
+      appendChatMessage('🎓', 'Rookly AI', `Match complete (**${reason}**). Ask me about any move number (e.g. "move 12") or open the Post-Game Review!`, 'coach');
+      populateReviewModal(headline, delta, coinsEarned);
+      setTimeout(() => document.getElementById('reviewModal').classList.remove('hidden'), 450);
+    }
+
+    function completePracticeDrill() {
+      const u = getActiveUser();
+      u.coins += 25;
+      u.xp += 35;
+      saveAccounts();
+      syncAccountUI();
+      unlockAchievement('practice_1');
+      playSound('legendary');
+      showToast(`🎓 Drill Mastered! +25 🪙 & +35 XP!`);
+      exitPracticeMode();
+    }
+
+    function exitPracticeMode() {
+      document.getElementById('practiceBanner').classList.add('hidden');
+      gameState.mode = 'standard';
+      gameState.practiceData = null;
+    }
+
+    function updateEvalBar(cp) {
+      const clamped = Math.max(-1000, Math.min(1000, cp));
+      const whitePct = 50 + (clamped / 1000) * 46;
+      const blackPct = 100 - whitePct;
+      const bFill = document.getElementById('evalBlackFill');
+      const txt = document.getElementById('evalScoreText');
+      if (bFill) bFill.style.height = `${blackPct}%`;
+      if (txt) {
+        const val = (Math.abs(cp) / 100).toFixed(1);
+        txt.textContent = cp === 0 ? '0.0' : (cp > 0 ? `+${val}` : `-${val}`);
+      }
+    }
+
+    function updateMoveHistoryUI() {
+      const list = document.getElementById('moveHistoryList');
+      if (!list) return;
+      if (gameState.moveHistory.length === 0) {
+        list.innerHTML = `<div class="text-slate-500 text-center py-8 font-sans">Click or drag any piece to begin your Rookly match!</div>`;
+        return;
+      }
+      let html = '';
+      for (let i = 0; i < gameState.moveHistory.length; i += 2) {
+        const moveNum = Math.floor(i / 2) + 1;
+        const wMove = gameState.moveHistory[i];
+        const bMove = gameState.moveHistory[i + 1];
+        const wActive = gameState.viewIndex === i ? 'bg-emerald-500/25 text-white' : 'hover:bg-white/5 text-gray-200';
+        const bActive = bMove && gameState.viewIndex === i + 1 ? 'bg-emerald-500/25 text-white' : 'hover:bg-white/5 text-gray-200';
+
+        html += `
+          <div class="grid grid-cols-12 items-center px-2 py-1 rounded-lg bg-black/25">
+            <span class="col-span-2 text-slate-500 font-bold">${moveNum}.</span>
+            <button type="button" onclick="jumpToPly(${i})" class="col-span-5 text-left px-1.5 py-0.5 rounded flex items-center justify-between ${wActive}">
+              <span class="font-bold">${wMove.san}</span>
+              <span class="text-[10px] px-1 rounded font-black" style="color:${wMove.tier.color}">${wMove.tier.icon}</span>
+            </button>
+            ${bMove ? `
+              <button type="button" onclick="jumpToPly(${i + 1})" class="col-span-5 text-left px-1.5 py-0.5 rounded flex items-center justify-between ${bActive}">
+                <span class="font-bold">${bMove.san}</span>
+                <span class="text-[10px] px-1 rounded font-black" style="color:${bMove.tier.color}">${bMove.tier.icon}</span>
+              </button>
+            ` : `<span class="col-span-5"></span>`}
+          </div>
+        `;
+      }
+      list.innerHTML = html;
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function updateRadarUI() {
+      const sanHistory = gameState.moveHistory.map(h => h.san);
+      const analysis = analyzeStrategicState(engine, sanHistory, gameState.playerSide);
+      const ecoEl = document.getElementById('ecoBadge');
+      const opNameEl = document.getElementById('openingName');
+      const opPlanEl = document.getElementById('openingPlan');
+      const mateConfEl = document.getElementById('mateConfidence');
+      const mateNameEl = document.getElementById('matePatternName');
+      const mateDescEl = document.getElementById('matePatternDesc');
+      const motifsEl = document.getElementById('motifTags');
+
+      if (ecoEl) ecoEl.textContent = analysis.opening.eco;
+      if (opNameEl) opNameEl.textContent = analysis.opening.name;
+      if (opPlanEl) opPlanEl.textContent = analysis.opening.plan;
+      if (mateConfEl) mateConfEl.textContent = analysis.topMate.conf;
+      if (mateNameEl) mateNameEl.textContent = analysis.topMate.name;
+      if (mateDescEl) mateDescEl.textContent = analysis.topMate.desc;
+      if (motifsEl) {
+        motifsEl.innerHTML = analysis.motifs.map(m =>
+          `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">${m}</span>`
+        ).join('');
+      }
+    }
+
+    function updateCapturedUI() {
+      const symbols = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛' };
+      const pts = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
+      const wCaps = [], bCaps = [];
+      let wMat = 0, bMat = 0;
+
+      for (const h of gameState.moveHistory) {
+        if (h.captured) {
+          const val = pts[h.captured[1]] || 0;
+          if (h.side === 'w') { wCaps.push(symbols[h.captured[1]] || ''); wMat += val; }
+          else { bCaps.push(symbols[h.captured[1]] || ''); bMat += val; }
+        }
+      }
+      const topSide = gameState.flipped ? 'w' : 'b';
+      const botSide = gameState.flipped ? 'b' : 'w';
+      const topEl = document.getElementById('topCaptured');
+      const botEl = document.getElementById('bottomCaptured');
+      const topDiffEl = document.getElementById('topMatDiff');
+      const botDiffEl = document.getElementById('bottomMatDiff');
+
+      if (topEl) topEl.textContent = (topSide === 'w' ? wCaps : bCaps).join('');
+      if (botEl) botEl.textContent = (botSide === 'w' ? wCaps : bCaps).join('');
+
+      const diff = wMat - bMat;
+      if (topDiffEl) topDiffEl.textContent = (topSide === 'w' && diff > 0) ? `+${diff}` : (topSide === 'b' && diff < 0) ? `+${-diff}` : '';
+      if (botDiffEl) botDiffEl.textContent = (botSide === 'w' && diff > 0) ? `+${diff}` : (botSide === 'b' && diff < 0) ? `+${-diff}` : '';
+    }
+
+    function appendChatMessage(avatar, sender, text, role = 'coach') {
+      const box = document.getElementById('chatMessages');
+      if (!box) return;
+      const bubbleCls = role === 'user'
+        ? 'bg-emerald-500/20 border-emerald-400/40 text-white ml-4'
+        : role === 'bot'
+          ? 'bg-black/35 border-white/10 text-gray-200 mr-3'
+          : 'bg-sky-950/45 border-sky-500/35 text-sky-100 mr-3';
+
+      const formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
+      const item = document.createElement('div');
+      item.className = `p-2.5 rounded-xl border ${bubbleCls}`;
+      item.innerHTML = `
+        <div class="flex items-center gap-1.5 font-extrabold text-[11px] mb-0.5">
+          <span>${avatar}</span><span>${sender}</span>
+        </div>
+        <div class="leading-relaxed">${formatted}</div>
+      `;
+      box.appendChild(item);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askCoachQuick(q);
+    }
+
+    function askCoachQuick(question) {
+      const u = getActiveUser();
+      appendChatMessage(u.avatar, u.name, question, 'user');
+      const reply = generateAdaptiveCoachReply(question, u.elo);
+      setTimeout(() => {
+        appendChatMessage('🎓', 'Rookly AI', reply, 'coach');
+      }, 150);
+    }
+
+    function generateAdaptiveCoachReply(question, userElo) {
+      const q = question.toLowerCase();
+      const sanHistory = gameState.moveHistory.map(h => h.san);
+      const strat = analyzeStrategicState(engine, sanHistory, gameState.playerSide);
+      const last = gameState.moveHistory[gameState.moveHistory.length - 1];
+
+      const moveMatch = q.match(/move\s*(\d+)/);
+      if (moveMatch) {
+        const mNum = parseInt(moveMatch[1], 10);
+        const plyIdx = (mNum - 1) * 2 + (gameState.playerSide === 'b' ? 1 : 0);
+        const target = gameState.moveHistory[plyIdx];
+        if (target) {
+          jumpToPly(plyIdx);
+          return `On **Move ${mNum}**, you played **${target.san}** (${target.tier.icon} **${target.tier.label}**). ${target.tier.desc}`;
+        }
+        return `Move ${mNum} hasn't been played yet!`;
+      }
+
+      if (q.includes('mate') || q.includes('checkmate')) {
+        return `**Target Pattern:** ${strat.topMate.name}. ${strat.topMate.desc}`;
+      }
+      if (q.includes('plan') || q.includes('opening') || q.includes('strategy')) {
+        return `We are in the **${strat.opening.name} (${strat.opening.eco})**. ${strat.opening.plan}`;
+      }
+      if (q.includes('last') && last) {
+        return `The last move was **${last.san}**, graded **${last.tier.icon} ${last.tier.label}**. ${last.tier.desc}`;
+      }
+
+      const evalCp = last ? last.evalCp : 0;
+      const myEval = gameState.playerSide === 'w' ? evalCp : -evalCp;
+      const status = myEval > 120 ? 'you hold a clear advantage' : myEval < -120 ? 'you are under pressure and should defend actively' : 'the position is finely balanced';
+      if (userElo < 950) {
+        return `Right now ${status}. Focus on **${strat.opening.name}**: keep your King safe, avoid leaving pieces undefended, and look for **${strat.topMate.name}**.`;
+      } else if (userElo < 1650) {
+        return `Evaluation sits at **${(myEval / 100).toFixed(2)}**—${status}. Your strategic priority in **${strat.opening.name}** is: ${strat.opening.plan}`;
+      }
+      return `Rookly AI eval **${(myEval / 100).toFixed(2)}** (${status}). Active motifs: ${strat.motifs.join(', ')}. Watch for **${strat.topMate.name}** transitions.`;
+    }
+
+    function requestCoachHint() {
+      if (!gameState.active || engine.turn !== gameState.playerSide) {
+        showToast('💡 Wait for your turn to request a Rookly AI Hint!');
+        return;
+      }
+      const res = engine.findBestMove(3, 80, 0);
+      if (!res || !res.bestMove) return;
+      const san = engine.moveToSan(res.bestMove);
+      gameState.arrows = [{ from: res.bestMove.from, to: res.bestMove.to, color: 'rgba(16, 185, 129, 0.9)' }];
+      renderBoard();
+      appendChatMessage('💡', 'Rookly AI Hint', `Best move is **${san}** (${coordToAlgebraic(res.bestMove.from.r, res.bestMove.from.c)} → ${coordToAlgebraic(res.bestMove.to.r, res.bestMove.to.c)}).`, 'coach');
+      showToast(`💡 Rookly AI suggests: ${san}`);
+    }
+
+    function toggleThreats() {
+      gameState.showThreats = !gameState.showThreats;
+      document.getElementById('threatBtn')?.classList.toggle('ring-2', gameState.showThreats);
+      renderBoard();
+      showToast(gameState.showThreats ? '🎯 Threat Vision ON' : '🎯 Threat Vision OFF');
+    }
+
+    function toggleFogOfWar() {
+      gameState.fogEnabled = !gameState.fogEnabled;
+      document.getElementById('fogBtn')?.classList.toggle('ring-2', gameState.fogEnabled);
+      renderBoard();
+      showToast(gameState.fogEnabled ? '🌫️ Fog of War ON' : '🌫️ Fog of War OFF');
+    }
+
+    function flipBoard() {
+      gameState.flipped = !gameState.flipped;
+      updateTopBotUI();
+      updateClocksUI();
+      renderBoard();
+    }
+
+    function jumpToPly(idx) {
+      if (idx < 0 || idx >= gameState.moveHistory.length) {
+        gameState.viewIndex = -1;
+      } else {
+        gameState.viewIndex = idx;
+      }
+      updateMoveHistoryUI();
+      renderBoard();
+    }
+
+    function stepHistory(delta) {
+      if (gameState.moveHistory.length === 0) return;
+      if (gameState.viewIndex === -1) {
+        if (delta < 0) jumpToPly(gameState.moveHistory.length - 2);
+        return;
+      }
+      const next = gameState.viewIndex + delta;
+      if (next >= gameState.moveHistory.length - 1) jumpToPly(-1);
+      else if (next >= 0) jumpToPly(next);
+    }
+
+    function resignGame() {
+      if (!gameState.active) return;
+      const winner = gameState.playerSide === 'w' ? 'b' : 'w';
+      endGame(winner, 'Resignation');
+    }
+
+    function findMoveBySan(targetSan) {
+      const legal = engine.generateLegalMoves(engine.turn);
+      for (const m of legal) {
+        if (engine.moveToSan(m, legal) === targetSan) return m;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 13. INTERACTIVE PRACTICE LAB (OPENINGS & CHECKMATE DRILLS)
+    // =========================================================================
+    let currentPracticeTab = 'openings';
+
+    function openPracticeModal() {
+      switchPracticeTab('openings');
+      document.getElementById('practiceModal').classList.remove('hidden');
+    }
+
+    function switchPracticeTab(tab) {
+      currentPracticeTab = tab;
+      document.getElementById('pracTabOpenings').className = tab === 'openings'
+        ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs'
+        : 'px-3.5 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs';
+      document.getElementById('pracTabMates').className = tab === 'mates'
+        ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs'
+        : 'px-3.5 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs';
+
+      const container = document.getElementById('practiceListContainer');
+      if (tab === 'openings') {
+        container.innerHTML = OPENINGS_DB.map((op, idx) => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs text-white">${op.name}</span>
+                <span class="mono text-[10px] text-emerald-300 font-bold">${op.eco}</span>
+              </div>
+              <div class="mono text-[10px] text-amber-300 mt-1">${op.moves.join(' ')}</div>
+              <p class="text-[11px] text-slate-400 mt-1">${op.plan}</p>
+            </div>
+            <div class="flex gap-1.5 mt-2.5">
+              <button onclick="startOpeningPractice(${idx}, 'w')" class="flex-1 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">Play White</button>
+              <button onclick="startOpeningPractice(${idx}, 'b')" class="flex-1 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 font-bold text-[11px]">Play Black</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        container.innerHTML = CHECKMATE_PATTERNS.map((mp, idx) => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="font-bold text-xs text-rose-300">🎯 ${mp.name}</div>
+              <div class="text-[10px] text-amber-300 font-semibold mt-0.5">${mp.motif}</div>
+              <p class="text-[11px] text-slate-400 mt-1">${mp.desc}</p>
+            </div>
+            <button onclick="startCheckmatePractice(${idx})" class="mt-2.5 w-full py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-[11px]">Practice Checkmate</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function startOpeningPractice(idx, side) {
+      const op = OPENINGS_DB[idx];
+      closeModal('practiceModal');
+      gameState.practiceData = { title: op.name, line: op.moves, step: 0, plan: op.plan };
+      startNewMatch({ bot: AI_BOTS[7], mode: 'practice', side, baseSeconds: 0, incSeconds: 0 });
+      updatePracticeBannerUI();
+      if (side === 'b') {
+        const firstMove = findMoveBySan(op.moves[0]);
+        if (firstMove) {
+          setTimeout(() => {
+            commitMoveAndEvaluate(firstMove, false);
+            gameState.practiceData.step = 1;
+            updatePracticeBannerUI();
+          }, 250);
+        }
+      }
+    }
+
+    function startCheckmatePractice(idx) {
+      const mp = CHECKMATE_PATTERNS[idx];
+      closeModal('practiceModal');
+      gameState.practiceData = { title: mp.name, line: mp.solution, step: 0, plan: mp.desc };
+      startNewMatch({ bot: AI_BOTS[7], mode: 'practice', side: 'w', baseSeconds: 0, incSeconds: 0, customFen: mp.fen });
+      updatePracticeBannerUI();
+    }
+
+    function updatePracticeBannerUI() {
+      if (!gameState.practiceData) return;
+      const pd = gameState.practiceData;
+      document.getElementById('practiceTitle').textContent = `🎓 Practice: ${pd.title}`;
+      document.getElementById('practiceProgress').textContent = `Step ${Math.min(pd.step + 1, pd.line.length)}/${pd.line.length}`;
+      document.getElementById('practicePrompt').textContent = pd.plan;
+    }
+
+    function showPracticeStepHint() {
+      if (!gameState.practiceData) return;
+      const expectedSan = gameState.practiceData.line[gameState.practiceData.step];
+      const m = findMoveBySan(expectedSan);
+      if (m) {
+        gameState.arrows = [{ from: m.from, to: m.to, color: 'rgba(16, 185, 129, 0.9)' }];
+        renderBoard();
+        showToast(`💡 Play ${expectedSan}`);
+      }
+    }
+
+    function quickStartBullet() {
+      startNewMatch({ bot: gameState.bot, mode: 'standard', side: 'w', baseSeconds: 60, incSeconds: 0 });
+      showToast('⚡ 1+0 Bullet Match Started!');
+    }
+
+    function startPuzzleMode() {
+      const puz = TACTICAL_PUZZLES[Math.floor(Math.random() * TACTICAL_PUZZLES.length)];
+      gameState.practiceData = { title: puz.title, line: puz.solution, step: 0, plan: puz.hint };
+      startNewMatch({ bot: AI_BOTS[7], mode: 'puzzle', side: 'w', baseSeconds: 0, incSeconds: 0, customFen: puz.fen });
+      appendChatMessage('🧩', 'Tactical Puzzle', `**${puz.title}:** ${puz.hint}`, 'coach');
+      showToast(`🧩 Puzzle: ${puz.title}`);
+    }
+
+    function startEndgameDrill() {
+      const drill = ENDGAME_DRILLS[Math.floor(Math.random() * ENDGAME_DRILLS.length)];
+      startNewMatch({ bot: AI_BOTS[4], mode: 'endgame', side: 'w', baseSeconds: 0, incSeconds: 0, customFen: drill.fen });
+      appendChatMessage('🏰', 'Endgame Trainer', `**${drill.title}:** ${drill.hint}`, 'coach');
+      showToast(`🏰 Endgame Drill: ${drill.title}`);
+    }
+
+    // =========================================================================
+    // 14. POST-GAME REVIEW, ACADEMY, SHOP & ACCOUNT MODALS
+    // =========================================================================
+    function populateReviewModal(headline, delta, coinsEarned) {
+      document.getElementById('reviewHeadline').textContent = headline;
+      document.getElementById('revEloDelta').textContent = (delta >= 0 ? '+' : '') + delta;
+      document.getElementById('revEloDelta').className = `mono text-2xl font-black mt-0.5 ${delta >= 0 ? 'text-emerald-300' : 'text-rose-400'}`;
+      document.getElementById('revCoinsEarned').textContent = `+${coinsEarned} 🪙`;
+
+      const tierWeights = { mythic:100, legendary:100, grandmaster:100, brilliant:100, great:98, best:96, excellent:92, good:84, book:95, inaccurate:68, missedwin:58, mistake:42, blunder:18, gamecosting:5 };
+      let wSum = 0, wCnt = 0, bSum = 0, bCnt = 0;
+      const myCounts = {};
+      Object.keys(MOVE_TIERS).forEach(k => myCounts[k] = 0);
+
+      for (const h of gameState.moveHistory) {
+        const sc = tierWeights[h.tier.key] ?? 80;
+        if (h.side === 'w') { wSum += sc; wCnt++; }
+        else { bSum += sc; bCnt++; }
+        if (h.side === gameState.playerSide) myCounts[h.tier.key]++;
+      }
+
+      document.getElementById('revWhiteAcc').textContent = (wCnt ? (wSum / wCnt).toFixed(1) : '100.0') + '%';
+      document.getElementById('revBlackAcc').textContent = (bCnt ? (bSum / bCnt).toFixed(1) : '100.0') + '%';
+
+      document.getElementById('revTierBreakdown').innerHTML = Object.values(MOVE_TIERS).map(t => `
+        <div class="bg-black/35 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="flex items-center gap-1.5 font-semibold text-gray-200"><span>${t.icon}</span><span>${t.label}</span></span>
+          <span class="mono font-black text-white">${myCounts[t.key] || 0}</span>
+        </div>
+      `).join('');
+
+      const svg = document.getElementById('evalGraphSvg');
+      svg.innerHTML = '';
+      const pts = gameState.moveHistory.map((h, idx) => {
+        const x = (idx / Math.max(1, gameState.moveHistory.length - 1)) * 600;
+        const clamped = Math.max(-800, Math.min(800, h.evalCp));
+        const y = 55 - (clamped / 800) * 50;
+        return `${x},${y}`;
+      });
+      if (pts.length > 1) {
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', pts.join(' '));
+        poly.setAttribute('fill', 'none');
+        poly.setAttribute('stroke', '#10b981');
+        poly.setAttribute('stroke-width', '2.5');
+        svg.appendChild(poly);
+      }
+      const mid = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      mid.setAttribute('x1', '0'); mid.setAttribute('y1', '55');
+      mid.setAttribute('x2', '600'); mid.setAttribute('y2', '55');
+      mid.setAttribute('stroke', 'rgba(255,255,255,0.18)');
+      svg.appendChild(mid);
+    }
+
+    function openReviewModal() {
+      populateReviewModal('📊 Rookly Match Analysis', 0, 0);
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+
+    function jumpToBiggestMistake() {
+      const badKeys = ['gamecosting', 'blunder', 'mistake', 'missedwin', 'inaccurate'];
+      const idx = gameState.moveHistory.findIndex(h => h.side === gameState.playerSide && badKeys.includes(h.tier.key));
+      closeModal('reviewModal');
+      if (idx !== -1) {
+        jumpToPly(idx);
+        showToast(`🔍 Jumped to move ${Math.floor(idx / 2) + 1} (${gameState.moveHistory[idx].san})`);
+      } else {
+        showToast('🌟 Zero major mistakes found in your moves!');
+      }
+    }
+
+    function openAcademyModal(tab = 'elo') {
+      renderAcademyTab(tab);
+      document.getElementById('academyModal').classList.remove('hidden');
+    }
+
+    function renderAcademyTab(tab) {
+      document.querySelectorAll('.acad-tab').forEach(b => {
+        b.className = 'acad-tab px-3 py-1.5 rounded-xl bg-black/40 text-gray-300 font-bold text-xs';
+      });
+      const activeBtn = document.getElementById('acadTab-' + tab);
+      if (activeBtn) activeBtn.className = 'acad-tab px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs';
+
+      const box = document.getElementById('academyContent');
+      if (tab === 'elo') {
+        box.innerHTML = ELO_LADDER.map(tier => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-extrabold ${tier.color}">${tier.title}</div>
+              <div class="text-slate-400 mt-0.5">${tier.desc}</div>
+            </div>
+            <span class="mono font-black px-2.5 py-1 rounded-lg bg-[#121519] text-white shrink-0">${tier.range}</span>
+          </div>
+        `).join('');
+      } else if (tab === 'tiers') {
+        box.innerHTML = Object.values(MOVE_TIERS).map(t => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-2.5 flex items-center gap-3">
+            <span class="px-2 py-1 rounded-lg font-black text-white shrink-0" style="background:${t.color}">${t.icon}</span>
+            <div>
+              <div class="font-extrabold text-white">${t.label}</div>
+              <div class="text-slate-400">${t.desc}</div>
+            </div>
+          </div>
+        `).join('');
+      } else if (tab === 'openings') {
+        box.innerHTML = OPENINGS_DB.map(op => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+            <div class="flex justify-between font-bold text-white">
+              <span>${op.name}</span>
+              <span class="mono text-emerald-300">${op.eco} • ${op.moves.join(' ')}</span>
+            </div>
+            <div class="text-slate-400 mt-1">${op.plan}</div>
+          </div>
+        `).join('');
+      } else {
+        box.innerHTML = CHECKMATE_PATTERNS.map(mp => `
+          <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+            <div class="font-extrabold text-rose-300">🎯 ${mp.name} — <span class="text-amber-300 font-semibold">${mp.motif}</span></div>
+            <div class="text-slate-400 mt-1">${mp.desc}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openShopModal() {
+      const u = getActiveUser();
+      document.getElementById('shopCoinsDisplay').textContent = u.coins;
+      document.getElementById('shopBoardsGrid').innerHTML = SHOP_BOARDS.map(b => {
+        const owned = u.unlockedThemes.includes(b.id);
+        const equipped = u.theme === b.id;
+        return `
+          <div class="bg-black/35 border ${equipped ? 'border-emerald-400' : 'border-white/10'} rounded-xl p-2.5 flex flex-col justify-between">
+            <div>
+              <div class="h-10 rounded-lg overflow-hidden grid grid-cols-2 mb-2 border border-black/30">
+                <div style="background:${b.swatches[0]}"></div>
+                <div style="background:${b.swatches[1]}"></div>
+              </div>
+              <div class="font-bold text-xs text-white">${b.name}</div>
+            </div>
+            <button onclick="buyOrEquipBoard('${b.id}', ${b.cost})" class="mt-2 w-full py-1 rounded-lg font-bold text-[11px] ${equipped ? 'bg-emerald-600 text-white' : owned ? 'bg-white/10 text-gray-200' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+              ${equipped ? 'Equipped ✓' : owned ? 'Equip' : `🪙 ${b.cost}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('shopPiecesGrid').innerHTML = SHOP_PIECES.map(p => {
+        const owned = u.unlockedPieces.includes(p.id);
+        const equipped = u.pieceStyle === p.id;
+        return `
+          <div class="bg-black/35 border ${equipped ? 'border-emerald-400' : 'border-white/10'} rounded-xl p-2.5 flex flex-col justify-between text-center">
+            <div>
+              <div class="text-2xl my-1">${p.icon}</div>
+              <div class="font-bold text-xs text-white">${p.name}</div>
+            </div>
+            <button onclick="buyOrEquipPiece('${p.id}', ${p.cost})" class="mt-2 w-full py-1 rounded-lg font-bold text-[11px] ${equipped ? 'bg-emerald-600 text-white' : owned ? 'bg-white/10 text-gray-200' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+              ${equipped ? 'Equipped ✓' : owned ? 'Equip' : `🪙 ${p.cost}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('shopModal').classList.remove('hidden');
+    }
+
+    function buyOrEquipBoard(id, cost) {
+      const u = getActiveUser();
+      if (!u.unlockedThemes.includes(id)) {
+        if (u.coins < cost) { showToast('❌ Not enough Rookly Coins!'); return; }
+        u.coins -= cost;
+        u.unlockedThemes.push(id);
+        playSound('legendary');
+      }
+      u.theme = id;
+      saveAccounts();
+      syncAccountUI();
+      openShopModal();
+    }
+
+    function buyOrEquipPiece(id, cost) {
+      const u = getActiveUser();
+      if (!u.unlockedPieces.includes(id)) {
+        if (u.coins < cost) { showToast('❌ Not enough Rookly Coins!'); return; }
+        u.coins -= cost;
+        u.unlockedPieces.push(id);
+        playSound('legendary');
+      }
+      u.pieceStyle = id;
+      saveAccounts();
+      syncAccountUI();
+      openShopModal();
+    }
+
+    function openAccountModal() {
+      const u = getActiveUser();
+      document.getElementById('profAvatar').textContent = u.avatar;
+      document.getElementById('profName').textContent = u.name;
+      document.getElementById('profStats').textContent = `Elo: ${u.elo} • W/L/D: ${u.wins}/${u.losses}/${u.draws} • XP: ${u.xp}`;
+      document.getElementById('profCoins').textContent = u.coins;
+
+      const tierObj = ELO_LADDER.find(t => {
+        if (t.range.includes('+')) return u.elo >= 2400;
+        const [lo, hi] = t.range.split('–').map(s => parseInt(s.trim(), 10));
+        return u.elo >= lo && u.elo <= hi;
+      }) || ELO_LADDER[1];
+      document.getElementById('profTierLabel').textContent = tierObj.title;
+
+      const userKeys = Object.keys(accountsStore.users);
+      document.getElementById('accountSwitchList').innerHTML = Object.values(accountsStore.users).map(acc => `
+        <div class="inline-flex items-center rounded-xl border ${acc.id === accountsStore.activeId ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-black/35 border-white/10 text-gray-300'}">
+          <button type="button" onclick="switchAccount('${acc.id}')" class="px-3 py-1.5 text-xs font-bold flex items-center gap-1.5">
+            <span>${acc.avatar}</span><span>${acc.name}</span><span class="mono text-[10px] text-emerald-300">(${acc.elo})</span>
+          </button>
+          ${userKeys.length > 1 ? `<button type="button" onclick="deleteAccount('${acc.id}')" title="Delete Account" class="pr-2.5 pl-1 py-1.5 text-xs text-rose-400 hover:text-rose-300 font-bold">&times;</button>` : ''}
+        </div>
+      `).join('');
+
+      const logBox = document.getElementById('accountMatchHistory');
+      if (logBox) {
+        const logs = u.matchLog || [];
+        logBox.innerHTML = logs.length === 0
+          ? `<div class="text-slate-500 italic py-2">No completed matches saved yet. Play a game to record your Elo history!</div>`
+          : logs.map(m => `
+            <div class="bg-black/35 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <div>
+                <span class="font-bold ${m.result === 'Win' ? 'text-emerald-300' : m.result === 'Draw' ? 'text-amber-300' : 'text-rose-400'}">${m.result}</span>
+                <span class="text-gray-200"> vs ${m.opponent} (${m.opponentElo})</span>
+                <span class="text-[10px] text-slate-400">• ${m.reason}</span>
+              </div>
+              <div class="mono font-bold text-[11px] ${m.eloDelta >= 0 ? 'text-emerald-300' : 'text-rose-400'}">
+                ${m.eloDelta >= 0 ? '+' + m.eloDelta : m.eloDelta} (${m.newElo})
+              </div>
+            </div>
+          `).join('');
+      }
+
+      document.getElementById('trophiesGrid').innerHTML = ACHIEVEMENTS_LIST.map(a => {
+        const has = (u.achievements || []).includes(a.id);
+        return `
+          <div class="p-2.5 rounded-xl border ${has ? 'bg-amber-500/15 border-amber-500/40 text-white' : 'bg-black/35 border-white/10 text-slate-500'}">
+            <div class="font-bold">${a.icon} ${a.title}</div>
+            <div class="text-[10px] mt-0.5">${a.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function switchAccount(id) {
+      accountsStore.activeId = id;
+      saveAccounts();
+      syncAccountUI();
+      openAccountModal();
+      showToast(`👤 Switched to ${getActiveUser().name}`);
+    }
+
+    function createNewAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('newAccName').value.trim();
+      const avatar = document.getElementById('newAccAvatar').value;
+      if (!name) return;
+      const id = 'user_' + Date.now();
+      accountsStore.users[id] = defaultUserObj(id, name, avatar);
+      accountsStore.activeId = id;
+      document.getElementById('newAccName').value = '';
+      saveAccounts();
+      syncAccountUI();
+      openAccountModal();
+      showToast(`✨ Rookly Account "${name}" saved at 800 Elo!`);
+    }
+
+    function deleteAccount(id) {
+      const keys = Object.keys(accountsStore.users);
+      if (keys.length <= 1 || !accountsStore.users[id]) return;
+      const deletedName = accountsStore.users[id].name;
+      delete accountsStore.users[id];
+      if (accountsStore.activeId === id) {
+        accountsStore.activeId = Object.keys(accountsStore.users)[0];
+      }
+      saveAccounts();
+      syncAccountUI();
+      openAccountModal();
+      showToast(`🗑️ Deleted account "${deletedName}"`);
+    }
+
+    function exportAccountsBackup() {
+      const dataStr = JSON.stringify(accountsStore);
+      const temp = document.createElement('textarea');
+      temp.value = dataStr;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('📋 Account backup JSON copied to clipboard!');
+    }
+
+    function toggleImportBackupBox() {
+      document.getElementById('importBackupBox')?.classList.toggle('hidden');
+    }
+
+    function importAccountsBackup() {
+      try {
+        const raw = document.getElementById('importBackupInput').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.users || typeof parsed.users !== 'object') throw new Error('Invalid format');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        loadAccounts();
+        syncAccountUI();
+        openAccountModal();
+        showToast('✅ Accounts restored & saved to localStorage!');
+      } catch (err) {
+        showToast('❌ Invalid backup JSON string.');
+      }
+    }
+
+    let chosenBotId = 'tina';
+    function populateBotGrid() {
+      const grid = document.getElementById('botGrid');
+      if (!grid) return;
+      grid.innerHTML = AI_BOTS.map(b => `
+        <button type="button" onclick="selectBotCard('${b.id}')" id="botCard-${b.id}" class="p-2.5 rounded-xl border text-left transition ${b.id === chosenBotId ? 'bg-emerald-500/20 border-emerald-400' : 'bg-black/35 border-white/10 hover:border-white/25'}">
+          <div class="flex items-center justify-between">
+            <span class="text-lg">${b.avatar}</span>
+            <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 text-amber-300">${b.elo}</span>
+          </div>
+          <div class="font-bold text-xs text-white mt-1">${b.name}</div>
+          <div class="text-[10px] text-slate-400">${b.style}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectBotCard(id) {
+      chosenBotId = id;
+      populateBotGrid();
+    }
+
+    function selectSideChoice(s) {
+      selectedSideModal = s;
+      ['w','random','b'].forEach(k => {
+        const btn = document.getElementById('sideBtn' + k[0].toUpperCase());
+        if (btn) btn.className = `side-choice-btn py-2 rounded-xl font-bold text-xs border ${k === s ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-black/40 text-gray-300 border-white/15'}`;
+      });
+    }
+
+    function openNewGameModal() {
+      populateBotGrid();
+      document.getElementById('newGameModal').classList.remove('hidden');
+    }
+
+    function startConfiguredGame() {
+      const bot = AI_BOTS.find(b => b.id === chosenBotId) || AI_BOTS[3];
+      const mode = document.getElementById('modeSelect').value;
+      const [base, inc] = document.getElementById('timeSelect').value.split('|').map(Number);
+      closeModal('newGameModal');
+      startNewMatch({ bot, mode, side: selectedSideModal, baseSeconds: base, incSeconds: inc });
+    }
+
+    function openFenModal() {
+      document.getElementById('fenInputBox').value = engine.getFen();
+      document.getElementById('fenModal').classList.remove('hidden');
+    }
+
+    function copyFenToClipboard() {
+      const box = document.getElementById('fenInputBox');
+      box.select();
+      document.execCommand('copy');
+      showToast('📋 FEN copied to clipboard!');
+    }
+
+    function loadFenFromInput() {
+      const fen = document.getElementById('fenInputBox').value.trim();
+      const temp = new ChessEngine();
+      if (!temp.loadFen(fen)) {
+        showToast('❌ Invalid FEN string!');
+        return;
+      }
+      closeModal('fenModal');
+      startNewMatch({ bot: gameState.bot, mode: 'standard', side: temp.turn, baseSeconds: 0, incSeconds: 0, customFen: fen });
+      showToast('✅ Custom FEN position loaded!');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowLeft') stepHistory(-1);
+      else if (e.key === 'ArrowRight') stepHistory(1);
+      else if (e.key.toLowerCase() === 'h') requestCoachHint();
+      else if (e.key.toLowerCase() === 'f') flipBoard();
+    });
+
+    window.addEventListener('DOMContentLoaded', initGame);
+  </script>
+</body>
+</html>
